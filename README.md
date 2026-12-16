@@ -1,15 +1,15 @@
 <div align="center">
 
-<img src="src/assets/class.png" width="92" height="92" alt="MacDeck Icon" />
+<img src="docs/logo.png" width="96" height="96" alt="MacDeck Icon" />
 
 # MacDeck
 
 **Master macOS on Windows before you ever buy a Mac.**  
-在 Windows 上提前练熟 macOS 的 **7.28 MB** 单文件液态玻璃交互桌面与实战舱
+在 Windows 上提前练熟 macOS 的 **7.37 MB** 单文件液态玻璃交互桌面与实战舱
 
 [![Release](https://img.shields.io/badge/Release-v12.0.0-087df5?style=flat-square)](https://github.com/Hukerr/macdeck/releases/latest)
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-0078d4?style=flat-square&logo=windows)](https://github.com/Hukerr/macdeck/releases/latest)
-[![Size](https://img.shields.io/badge/Single%20EXE-7.28%20MB-22ae62?style=flat-square)](https://github.com/Hukerr/macdeck/releases/latest)
+[![Size](https://img.shields.io/badge/Single%20EXE-7.37%20MB-22ae62?style=flat-square)](https://github.com/Hukerr/macdeck/releases/latest)
 [![Curriculum](https://img.shields.io/badge/Curriculum-158%20Lessons%20·%201%2C192%20Steps-7c56d0?style=flat-square)](#17-章完整课程地图)
 [![Challenges](https://img.shields.io/badge/Challenges-14%20Scenarios-f48420?style=flat-square)](#17-章完整课程地图)
 [![Runtime](https://img.shields.io/badge/Engine-C%2B%2B17%20%2B%20WebView2-1f2937?style=flat-square)](#从源码编译)
@@ -35,11 +35,11 @@
 
 从 Windows 换到 Mac，最卡手的往往不是性能，而是肌肉记忆：红点关窗应用还在、回车是改名而不是打开、文件搬家不是 `Ctrl+X`、菜单栏会跟着前景窗口变、空格键能直接偷看一切……
 
-**MacDeck**（程序内中文名：**Mac 练习室**）把一整套参考 **macOS Tahoe 26** 设计的液态玻璃桌面、**20+ 仿真系统应用**与 **158 节手把手实操互动课** 塞进了一个 **7.28 MB 的绿色单文件 EXE** 里——无需虚拟机、无需配置环境、双击即练，而且自带真实本地文件、Word（`.docx`）、离线 PDF 引擎与可选 WebView2 在线浏览沙盒。
+**MacDeck**（程序内中文名：**Mac 练习室**）把一整套参考 **macOS Tahoe 26** 设计的液态玻璃桌面、**20+ 仿真系统应用**与 **158 节手把手实操互动课** 塞进了一个 **7.37 MB 的绿色单文件 EXE** 里——无需虚拟机、无需配置环境、双击即练，而且自带真实本地文件、Word（`.docx`）、离线 PDF 引擎与可选 WebView2 在线浏览沙盒。
 
 | 特性 | 说明 |
 |---|---|
-| **极致轻量 · 单文件绿色版** | 纯 C++17 + WebView2 静态链接，188 个前端/课程/素材资源全量内嵌于单一 `7.28 MB` EXE，免安装、无后台常驻、不改系统设置 |
+| **极致轻量 · 单文件绿色版** | 纯 C++17 + WebView2 静态链接，188 个前端/课程/素材资源全量内嵌于单一 `7.37 MB` EXE，免安装、无后台常驻、不改系统设置 |
 | **真动作判定的互动课堂** | 17 章 158 课 1,192 步 + 14 场不限顺序独立实战；每一步监听真实桌面事件、自动定位高亮气泡、支持暂停续学与错误纠正 |
 | **Windows 转岗肌肉记忆专训** | 32 道 Windows 对照、141 组快捷键速查、36 道交互式 Mac 键帽跟练、11 项触控板手势练习；支持用“控制面板”“Win+V”等词反查课程 |
 | **不止是玩具 · 支持真实文档** | 自由桌面支持导入/导出电脑真实文件与真 ZIP，读写编辑 `.txt` / `.rtf` / `.docx` / `.html`，内置离线 PDF 引擎与打印另存可检索 PDF |
@@ -175,14 +175,14 @@
 
 ## 下载与快速开始
 
-1. 前往 [**Releases 页面**](https://github.com/Hukerr/macdeck/releases/latest) 下载 `MacDeck-v12.0.0-win-x64.zip`（解压后为单文件 `Mac练习室.exe`，约 `7.28 MB`）。
+1. 前往 [**Releases 页面**](https://github.com/Hukerr/macdeck/releases/latest) 下载 `MacDeck-v12.0.0-win-x64.zip`（解压后为单文件 `Mac练习室.exe`，约 `7.37 MB`）。
 2. 系统要求：**Windows 10 / 11（64 位 x64）** + **Microsoft Edge WebView2 运行时**（Win11 及大多数 Win10 已自带）。
 3. 首次运行若 Windows SmartScreen 弹出“未知发布者”提示，点击 **更多信息 → 仍要运行** 即可（本地自编译，无商业签名证书）。
 
 ```text
 版本：v12.0.0 (Windows x64)
-EXE 大小：7,635,968 bytes (7.28 MiB)
-SHA-256：BACBD1A5B463388F299FC04A04C24A0ACD3F7D53722E734ADF42854130F1C912
+EXE 大小：7,730,688 bytes (7.37 MiB)
+SHA-256：2DE089E5A7FA64904529D02BA9A6AD4B33D6A39953A0958363C4621EFC34AC4C
 ```
 
 ---

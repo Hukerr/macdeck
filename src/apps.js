@@ -14,7 +14,7 @@ const settingsPages={
   access:["辅助功能","accessibility","#3679ef"],control:["菜单栏","sliders-horizontal","#84878c"],
   dock:["桌面与程序坞","dock","#5678ae"],display:["显示器","monitor","#2589ec"],wall:["墙纸","image","#31a5cf"],
   notifications:["通知","inbox","#ed4257"],sound:["声音","volume-2","#fc5170"],focus:["专注模式","moon","#7967e7"],
-  battery:["电池","battery-full","#45b453"],keyboard:["键盘","keyboard","#777e8a"],pad:["触控板","touchpad","#777e8a"],
+  battery:["电池","battery-full","#45b453"],privacy:["隐私与安全性","lock-keyhole","#2380f5"],keyboard:["键盘","keyboard","#777e8a"],pad:["触控板","touchpad","#777e8a"],
   about:["关于本机","info","#828c9c"]
 };
 function switcher(key,label,description="") {
@@ -47,21 +47,16 @@ function settingsView(w) {
   let body="";
   switch(page){
     case "general":
-      body=button("page:update","软件更新","cloud-download","软件更新","side")+button("page:backup","时间机器","history","时间机器","side")+button("page:continuity","隔空投送与接力","radio","隔空投送与接力","side")+button("page:about","关于本机","info","关于本机","side")+button("page:storage","储存空间","hard-drive","储存空间","side")+
+      body=button("page:update","软件更新","cloud-download","软件更新","side")+button("page:backup","时间机器","history","时间机器","side")+button("page:continuity","隔空投送与接力","radio","隔空投送与接力","side")+button("page:about","关于本机","info","关于本机","side")+button("page:storage","储存空间","hard-drive","储存空间","side")+button("page:loginItems","登录项与扩展","power","登录项与扩展","side")+
         switcher("seconds","显示时间中的秒钟")+switcher("clock12","使用 12 小时制")+
         button("page:keyboard","键盘设置","keyboard","键盘与快捷键","side");
       break;
     case "update":body=softwareUpdateSettings();break;
     case "continuity":body=continuitySettings();break;
     case "backup":body=backupSettings();break;
-    case "storage":{
-      const types=["image","text","pdf","folder","app","zip","dmg","movie"];
-      body=`<h3>练习室文件</h3>${types.map(kind=>{
-        const n=entries().filter(([id,item])=>item.kind===kind&&!trashed(id)).length;
-        return `<div class="setting-line">${fileType({kind})}<strong>${n} 项</strong></div>`;
-      }).join("")}${button("bin","打开废纸篓","trash-2","废纸篓　"+childrenOf("trash").length+" 项","side")}`;
-      break;
-    }
+    case "storage":body=storageProSettings();break;
+    case "privacy":body=privacySettings(w);break;
+    case "loginItems":body=loginItemsSettings();break;
     case "access":body=switcher("highContrast","增强对比度")+switcher("opaque","降低透明度")+switcher("reduce","减弱动态效果")+switcher("shakePointer","摇动鼠标指针以定位","快速左右摇动鼠标，暂时放大指针。");break;
     case "control":body=menuBarPreferences();break;
     case "notifications":body=notificationSettings(w);break;
@@ -222,6 +217,7 @@ function newNote(w){
   signal("newnote",id);
 }
 function calcKey(w,k) {
+  if(typeof calculatorProCommand==="function"){calculatorProCommand("calc",k,w);return;}
   const s=w.state;
   if(k==="AC"||s.value==="错误")Object.assign(s,{value:"0",op:"",prev:0,next:false});
   else if(k==="±"||k==="%")s.value=String(Number(s.value)*(k==="±"?-1:.01));
@@ -250,10 +246,7 @@ function appView(w) {
     case "photos":case "preview":return pdfRecord(w)?pdfView(w,pdfRecord(w)):gallery(w);
     case "safari":return safariView(w);
     case "text":return textView(w);
-    case "calculator":
-      s.value??="0";
-      return titlebar("")+`<output>${s.value}</output><div class="numkeys">${["AC","±","%","/","7","8","9","*","4","5","6","-","1","2","3","+","0",".","="].map(k=>
-        `<button data-do="calc:${k}">${({"*":"×","/":"÷","-":"−"})[k]||k}</button>`).join("")}</div>`;
+    case "calculator":return calculatorProView(w);
     case "reminders":return reminderView(w);
     case "mail":return mailView(w);
     case "messages":return `<div class="split"><aside><div class="titlebar">${traffic()}</div>
@@ -495,6 +488,8 @@ document.addEventListener("input",e=>{
       updateSearchResults(w);
       break;
     case "spot":showResults(value);break;
+    case "calcMath":case "calcConvCat":case "calcConvFrom":case "calcConvTo":
+      calculatorProInput(field,value,w);break;
   }
 });
 function enterField(input,w) {

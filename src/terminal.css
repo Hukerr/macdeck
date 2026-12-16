@@ -1,0 +1,496 @@
+/* Terminal Pro — macOS Tahoe zsh & CLI Toolkit */
+
+.win.terminal{
+  --term-bg:#ffffff;
+  --term-chrome:#f4f4f7;
+  --term-tab-bg:#e8e9ee;
+  --term-tab-active:#ffffff;
+  --term-border:#1a17341a;
+  --term-ink:#1c1e24;
+  --term-muted:#656b78;
+  --term-prompt-user:#0b7a3e;
+  --term-prompt-dir:#0a60c9;
+  --term-prompt-sym:#656b78;
+  --term-dir:#0969da;
+  --term-exec:#15803d;
+  --term-archive:#9333ea;
+  --term-err:#dc2626;
+  --term-warn:#b45309;
+  --term-info:#0e7490;
+  --term-match-bg:#fde68a;
+  --term-match-ink:#7c2d12;
+  --term-select:#007aff33;
+  --term-size:13px;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  background:var(--term-bg);
+  color:var(--term-ink);
+}
+
+/* Basic adapts cleanly to Dark Mode */
+body.dark .win.terminal[data-profile="basic"]{
+  --term-bg:#1e1f23;
+  --term-chrome:#2a2b30;
+  --term-tab-bg:#222328;
+  --term-tab-active:#32333a;
+  --term-border:#ffffff1c;
+  --term-ink:#eceef4;
+  --term-muted:#9ca3af;
+  --term-prompt-user:#4ade80;
+  --term-prompt-dir:#60a5fa;
+  --term-prompt-sym:#9ca3af;
+  --term-dir:#60a5fa;
+  --term-exec:#4ade80;
+  --term-archive:#c084fc;
+  --term-err:#f87171;
+  --term-warn:#fbbf24;
+  --term-info:#38bdf8;
+  --term-match-bg:#f59e0b44;
+  --term-match-ink:#fde68a;
+  --term-select:#38bdf844;
+}
+
+/* Pro — classic macOS translucent obsidian */
+.win.terminal[data-profile="pro"]{
+  --term-bg:rgba(16,17,22,.91);
+  --term-chrome:rgba(28,29,36,.95);
+  --term-tab-bg:rgba(20,21,27,.94);
+  --term-tab-active:rgba(42,44,54,.96);
+  --term-border:#ffffff1c;
+  --term-ink:#f2f2f7;
+  --term-muted:#9aa0ad;
+  --term-prompt-user:#4ade80;
+  --term-prompt-dir:#58a6ff;
+  --term-prompt-sym:#9aa0ad;
+  --term-dir:#58a6ff;
+  --term-exec:#4ade80;
+  --term-archive:#c084fc;
+  --term-err:#f87171;
+  --term-warn:#fbbf24;
+  --term-info:#38bdf8;
+  --term-match-bg:#facc1540;
+  --term-match-ink:#fef08a;
+  --term-select:#58a6ff40;
+  backdrop-filter:blur(24px) saturate(145%);
+}
+
+/* Homebrew — iconic black with phosphor green */
+.win.terminal[data-profile="homebrew"]{
+  --term-bg:rgba(6,11,7,.95);
+  --term-chrome:rgba(13,20,14,.97);
+  --term-tab-bg:rgba(9,15,10,.96);
+  --term-tab-active:rgba(21,36,23,.98);
+  --term-border:#00ff5524;
+  --term-ink:#1ce857;
+  --term-muted:#4da668;
+  --term-prompt-user:#5eff8a;
+  --term-prompt-dir:#38e5ff;
+  --term-prompt-sym:#4da668;
+  --term-dir:#38e5ff;
+  --term-exec:#86efac;
+  --term-archive:#d8b4fe;
+  --term-err:#ff6b6b;
+  --term-warn:#fde047;
+  --term-info:#67e8f9;
+  --term-match-bg:#00e64044;
+  --term-match-ink:#eaffef;
+  --term-select:#00e64038;
+  backdrop-filter:blur(18px);
+}
+
+/* Ocean — deep maritime navy */
+.win.terminal[data-profile="ocean"]{
+  --term-bg:#18355c;
+  --term-chrome:#142c4d;
+  --term-tab-bg:#102542;
+  --term-tab-active:#1f4474;
+  --term-border:#ffffff20;
+  --term-ink:#eef6ff;
+  --term-muted:#9bc0e8;
+  --term-prompt-user:#6ee7b7;
+  --term-prompt-dir:#7dd3fc;
+  --term-prompt-sym:#9bc0e8;
+  --term-dir:#7dd3fc;
+  --term-exec:#6ee7b7;
+  --term-archive:#ddd6fe;
+  --term-err:#fda4af;
+  --term-warn:#fde047;
+  --term-info:#a5f3fc;
+  --term-match-bg:#fde0473d;
+  --term-match-ink:#fef9c3;
+  --term-select:#7dd3fc40;
+}
+
+/* Grass — classic retro forest green */
+.win.terminal[data-profile="grass"]{
+  --term-bg:#124d2a;
+  --term-chrome:#0e3e22;
+  --term-tab-bg:#0b331c;
+  --term-tab-active:#196237;
+  --term-border:#ffffff22;
+  --term-ink:#f2f8e6;
+  --term-muted:#a3cfad;
+  --term-prompt-user:#fde047;
+  --term-prompt-dir:#99f6e4;
+  --term-prompt-sym:#a3cfad;
+  --term-dir:#a7f3d0;
+  --term-exec:#fef08a;
+  --term-archive:#f5d0fe;
+  --term-err:#fca5a5;
+  --term-warn:#fcd34d;
+  --term-info:#bae6fd;
+  --term-match-bg:#fde04744;
+  --term-match-ink:#fefce8;
+  --term-select:#a7f3d03d;
+}
+
+/* Titlebar */
+.win.terminal .titlebar{
+  height:40px;
+  flex:none;
+  padding:0 10px 0 12px;
+  gap:6px;
+  background:var(--term-chrome);
+  color:var(--term-ink);
+  border-bottom:1px solid var(--term-border);
+  min-width:0;
+  overflow:hidden;
+}
+.win.terminal .titlebar b{
+  font-size:13px;
+  font-weight:600;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  color:var(--term-ink);
+}
+.win.terminal .term-title-tools{
+  display:flex;
+  align-items:center;
+  gap:2px;
+  flex:none;
+}
+.win.terminal .titlebar .term-title-tools .tool{
+  height:26px;
+  min-width:26px;
+  padding:0 6px;
+  color:var(--term-ink);
+  border-radius:6px;
+  font-size:12px;
+}
+.win.terminal .titlebar .term-title-tools .tool .ic{
+  width:15px;
+  height:15px;
+}
+.win.terminal .titlebar .term-title-tools .tool:hover{
+  background:color-mix(in srgb,var(--term-ink) 11%,transparent);
+}
+.win.terminal .titlebar .term-title-tools .tool.picked{
+  background:color-mix(in srgb,var(--term-ink) 16%,transparent);
+}
+.win.terminal .term-profile-btn{
+  gap:5px;
+  padding:0 8px;
+}
+.win.terminal .term-profile-dot{
+  width:9px;
+  height:9px;
+  border-radius:50%;
+  border:1px solid color-mix(in srgb,var(--term-ink) 35%,transparent);
+  flex:none;
+}
+.win.terminal .term-profile-label{
+  font-size:11.5px;
+  opacity:.88;
+}
+
+/* Multi-tab bar */
+.win.terminal .tabs.term-tabs{
+  display:flex;
+  align-items:center;
+  flex:none;
+  padding:3px 6px;
+  gap:3px;
+  background:var(--term-tab-bg);
+  border-bottom:1px solid var(--term-border);
+  overflow-x:auto;
+  overflow-y:hidden;
+  scrollbar-width:none;
+  max-width:100%;
+}
+.win.terminal .tabs.term-tabs::-webkit-scrollbar{display:none}
+.win.terminal .tabs.term-tabs [data-tab]{
+  position:relative;
+  flex:1 1 110px;
+  min-width:74px;
+  max-width:230px;
+  height:26px;
+  padding:0 22px;
+  border-radius:7px;
+  font-size:12px;
+  color:var(--term-muted);
+  background:transparent;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  justify-content:center;
+  box-shadow:none;
+}
+.win.terminal .tabs.term-tabs [data-tab]:hover{
+  background:color-mix(in srgb,var(--term-ink) 7%,transparent);
+  color:var(--term-ink);
+}
+.win.terminal .tabs.term-tabs [data-tab].here{
+  background:var(--term-tab-active);
+  color:var(--term-ink);
+  box-shadow:0 1px 3px #00000018,inset 0 0 0 1px var(--term-border);
+}
+.win.terminal .tabs.term-tabs .term-tab-label{
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  min-width:0;
+}
+.win.terminal .tabs.term-tabs .term-tab-close{
+  position:absolute;
+  left:4px;
+  top:50%;
+  transform:translateY(-50%);
+  width:16px;
+  height:16px;
+  border-radius:4px;
+  display:grid;
+  place-items:center;
+  font-size:14px;
+  line-height:1;
+  margin:0;
+  opacity:0;
+  color:var(--term-muted);
+  transition:opacity .12s,background .12s;
+}
+.win.terminal .tabs.term-tabs [data-tab]:hover .term-tab-close,
+.win.terminal .tabs.term-tabs [data-tab].here .term-tab-close,
+.win.terminal .tabs.term-tabs [data-tab]:focus-visible .term-tab-close{
+  opacity:.72;
+}
+.win.terminal .tabs.term-tabs .term-tab-close:hover{
+  opacity:1;
+  background:color-mix(in srgb,var(--term-ink) 14%,transparent);
+  color:var(--term-ink);
+}
+.win.terminal .tabs.term-tabs [data-do="terminalTab"]{
+  flex:0 0 26px;
+  min-width:26px;
+  height:26px;
+  padding:0;
+  border-radius:6px;
+  color:var(--term-ink);
+}
+.win.terminal .tabs.term-tabs [data-do="terminalTab"]:hover{
+  background:color-mix(in srgb,var(--term-ink) 11%,transparent);
+}
+
+/* Interactive Ctrl+R Reverse Search Bar */
+.win.terminal .term-search-bar{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  flex:none;
+  padding:5px 10px;
+  background:var(--term-chrome);
+  border-bottom:1px solid var(--term-border);
+  font-size:12px;
+  color:var(--term-ink);
+  min-width:0;
+  overflow:hidden;
+}
+.win.terminal .term-search-tag{
+  font-family:"Cascadia Mono","SF Mono",Consolas,"Courier New",monospace;
+  font-size:11.5px;
+  color:var(--term-info);
+  flex:none;
+  white-space:nowrap;
+}
+.win.terminal .term-search-input{
+  flex:0 1 180px;
+  min-width:72px;
+  height:24px;
+  padding:0 8px;
+  border-radius:6px;
+  border:1px solid var(--term-border);
+  background:var(--term-bg);
+  color:var(--term-ink);
+  font:12.5px/1.3 "Cascadia Mono","SF Mono",Consolas,"Courier New","Microsoft YaHei UI",monospace;
+}
+.win.terminal .term-search-input:focus{
+  outline:2px solid var(--term-dir);
+  outline-offset:0;
+}
+.win.terminal .term-search-preview{
+  flex:1;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  font-family:"Cascadia Mono","SF Mono",Consolas,"Courier New","Microsoft YaHei UI",monospace;
+  font-size:12px;
+  color:var(--term-muted);
+}
+.win.terminal .term-search-preview code{
+  color:var(--term-ink);
+  font-family:inherit;
+}
+.win.terminal .term-search-count{
+  flex:none;
+  font-size:11px;
+  color:var(--term-muted);
+  font-variant-numeric:tabular-nums;
+}
+.win.terminal .term-search-bar .tool{
+  height:22px;
+  min-width:22px;
+  padding:0 4px;
+  color:var(--term-ink);
+}
+.win.terminal .term-search-bar .tool:hover{
+  background:color-mix(in srgb,var(--term-ink) 11%,transparent);
+}
+
+/* Terminal Screen */
+.win.terminal .terminal-screen{
+  flex:1;
+  min-height:0;
+  min-width:0;
+  overflow-y:auto;
+  overflow-x:hidden;
+  padding:10px 13px 14px;
+  cursor:text;
+  user-select:text;
+  background:var(--term-bg);
+  color:var(--term-ink);
+}
+.win.terminal .terminal-screen ::selection{
+  background:var(--term-select);
+}
+.win.terminal .terminal-screen pre,
+.win.terminal .terminal-screen label,
+.win.terminal .terminal-screen input{
+  font-family:"Cascadia Mono","SF Mono",Consolas,"Courier New","Microsoft YaHei UI",monospace;
+  font-size:var(--term-size);
+  line-height:1.54;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  word-break:break-word;
+  tab-size:4;
+}
+.win.terminal .terminal-screen pre{
+  margin:0;
+  max-width:100%;
+}
+.win.terminal .terminal-screen label.term-prompt-row{
+  display:flex;
+  align-items:baseline;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  margin-top:1px;
+}
+.win.terminal .terminal-screen b.term-prompt{
+  font-weight:500;
+  flex:none;
+  max-width:58%;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  user-select:none;
+}
+.win.terminal .terminal-screen input.prompt-input{
+  flex:1;
+  min-width:36px;
+  outline:none!important;
+  color:var(--term-ink);
+  caret-color:var(--term-ink);
+  background:transparent;
+}
+
+/* ANSI-like semantic colors */
+.win.terminal .t-user{color:var(--term-prompt-user);font-weight:600}
+.win.terminal .t-dir{color:var(--term-dir);font-weight:600}
+.win.terminal .t-sym{color:var(--term-prompt-sym)}
+.win.terminal .t-cmd{color:var(--term-ink);font-weight:500}
+.win.terminal .t-exec{color:var(--term-exec);font-weight:600}
+.win.terminal .t-arch{color:var(--term-archive)}
+.win.terminal .t-err{color:var(--term-err)}
+.win.terminal .t-warn{color:var(--term-warn)}
+.win.terminal .t-info{color:var(--term-info)}
+.win.terminal .t-dim{color:var(--term-muted)}
+.win.terminal .t-bold{font-weight:700}
+.win.terminal .t-match{
+  background:var(--term-match-bg);
+  color:var(--term-match-ink);
+  border-radius:2px;
+  padding:0 1px;
+  font-weight:700;
+}
+
+/* Status Footer */
+.win.terminal footer.term-status{
+  flex:none;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-height:26px;
+  padding:3px 11px;
+  font-size:11.5px;
+  background:var(--term-chrome);
+  color:var(--term-muted);
+  border-top:1px solid var(--term-border);
+  min-width:0;
+  overflow:hidden;
+}
+.win.terminal .term-status-hint{
+  flex:1;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.win.terminal .term-status-right{
+  display:flex;
+  align-items:center;
+  gap:4px;
+  flex:none;
+}
+.win.terminal .term-zoom-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:1px;
+  border-radius:5px;
+  background:color-mix(in srgb,var(--term-ink) 7%,transparent);
+  padding:0 2px;
+}
+.win.terminal .term-zoom-pill button{
+  height:18px;
+  min-width:18px;
+  padding:0 4px;
+  font-size:11px;
+  border-radius:4px;
+  background:transparent;
+  color:var(--term-ink);
+}
+.win.terminal .term-zoom-pill button:hover{
+  background:color-mix(in srgb,var(--term-ink) 12%,transparent);
+}
+.win.terminal .term-size-label{
+  font-variant-numeric:tabular-nums;
+  padding:0 3px;
+  font-size:11px;
+  color:var(--term-ink);
+}
+
+@container (max-width: 520px){
+  .win.terminal .term-profile-label,
+  .win.terminal .term-search-tag{display:none}
+}

@@ -30,18 +30,20 @@ function menus(type) {
     case "playback":return [["music",player?"暂停":"播放","空格"],["prevMusic","上一首"],["nextMusic","下一首"]];
     case "pdf":return pdfToolItems(front);
     case "photo":return [["setWall:"+front?.state.file,"设为墙纸","",!front?.state.file],["rotate","向左旋转","⌘R",!front?.state.file],["fav","切换个人收藏","",!front?.state.file],["editPicture","编辑照片","",!front?.state.file]];
-    case "terminalWindow":return [["newwin","新建窗口","⌘N"],["terminalTab","新建标签页","⌘T"],["clearShell","清除屏幕","⌘K",!front]];
+    case "terminalWindow":return terminalProMenus("terminalWindow",front);
+    case "calcConvert":return calculatorProMenus("calcConvert",front);
     case "app":return [["aboutApp","关于 "+app],...(active==="class"?[["learn:keys","快捷键速查"]]:active==="safari"?[["browserSettings","设置…","⌘,"]]:finder?[["finderPrefs","设置…","⌘,"]]:[]),null,["services","服务","›"],null,["hide","隐藏"+app,"⌘H"],["hideOthers","隐藏其他","⌥⌘H"],["showAll","全部显示","",![...wins.values()].some(w=>w.hidden)],...(finder?[]:[["quit","退出"+app,"⌘Q"]])];
     case "file":return [fileNew[active],...(planner?[["newPlanGroup",active==="calendar"?"新建日历…":"添加列表…","⇧⌘N"]]:[]),...(finder?[["newfolder","新建文件夹","⇧⌘N"],["groupFiles","用所选项目新建文件夹","⌃⌘N",!selectedFile],["smart","新建智能文件夹"],["startSearch","查找","⌘F",!front],["newtab","新建标签页","⌘T"],null,["openfile","打开","⌘O",!selection],["look","快速查看","空格",!selection],["info","显示简介","⌘I",!selection],["rename","重新命名","Return",!selectedFile],["duplicate","复制","⌘D",!selectedFile],["alias","制作替身","⌃⌘A",!selectedFile],["compress","压缩","",!selectedFile],["shareFile","共享…","",!selectedFile],["tags","标签…","",!selectedFile],["trash","移到废纸篓","⌘⌫",!selectedFile],["empty","清倒废纸篓…","⇧⌘⌫",!childrenOf("trash").length]]:[]),
-      ...(active==="mail"?[["attachFile","附加文件…","⇧⌘A",!front?.state.compose],["saveMail","存储草稿","⌘S",!front?.state.compose]]:[]),...(active==="notes"?[["addNoteFolder","新建文件夹","⇧⌘N"],["noteDuplicate","复制备忘录","⌘D",!front?.state.note||front.state.recentlyDeleted],["attachFile","添加附件…","",!front||front.state.recentlyDeleted]]:[]),...(active==="terminal"?[["terminalTab","新建标签页","⌘T"]]:[]),...(["text","preview"].includes(active)?[["openDoc","打开…","⌘O"],["recentDoc","打开最近使用","›"]]:[]),...(active==="text"?[["save","存储","⌘S"],["saveas","存储为…","⇧⌥⌘S",!front],["copyDoc","复制","⇧⌘S",!front],["revertDoc","复原到…","",!front?.state.file]]:[]),...(active==="safari"?[["safariWindow","新建窗口","⌘N"],["safariWindow:private","新建无痕浏览窗口","⇧⌘N"],["newTabGroup:empty","新建空白标签页组","⌃⌘N",!front||front?.state.privateWindow],["newTabGroup:all","用当前标签页新建标签页组","",!front||front?.state.privateWindow],null,["bookmark","添加书签","⌘D"],["webApp","添加到程序坞…","",!front],["reopen","重新打开刚关闭的标签页","⇧⌘T"]]:[]),
+      ...(active==="mail"?[["attachFile","附加文件…","⇧⌘A",!front?.state.compose],["saveMail","存储草稿","⌘S",!front?.state.compose]]:[]),...(active==="notes"?[["addNoteFolder","新建文件夹","⇧⌘N"],["noteDuplicate","复制备忘录","⌘D",!front?.state.note||front.state.recentlyDeleted],["attachFile","添加附件…","",!front||front.state.recentlyDeleted]]:[]),...(active==="terminal"?terminalProMenus("file",front):[]),...(active==="activity"?activityProMenus("file",front):[]),...(["text","preview"].includes(active)?[["openDoc","打开…","⌘O"],["recentDoc","打开最近使用","›"]]:[]),...(active==="text"?[["save","存储","⌘S"],["saveas","存储为…","⇧⌥⌘S",!front],["copyDoc","复制","⇧⌘S",!front],["revertDoc","复原到…","",!front?.state.file]]:[]),...(active==="safari"?[["safariWindow","新建窗口","⌘N"],["safariWindow:private","新建无痕浏览窗口","⇧⌘N"],["newTabGroup:empty","新建空白标签页组","⌃⌘N",!front||front?.state.privateWindow],["newTabGroup:all","用当前标签页新建标签页组","",!front||front?.state.privateWindow],null,["bookmark","添加书签","⌘D"],["webApp","添加到程序坞…","",!front],["reopen","重新打开刚关闭的标签页","⇧⌘T"]]:[]),
       ...(["text","preview"].includes(active)&&front?.state.file&&!front.state.edit?[["docDetails","重新命名…"]]:[]),...(pdfRecord(front)?[["pdfSave","存储","⌘S"],["exportPage","仅导出当前页…"]]:[]),...transferMenu(front),...(activeWeb(front)||printable(front)?[null,["printDocument","打印…","⌘P"]]:[]),null,["closeTab","关闭窗口或标签页","⌘W",!front],["closeAll","关闭所有窗口","⌥⌘W",!recent(active)]];
     case "edit":
       if(pdfRecord(front))return [["pdfUndo","撤销","⌘Z",!pdfHistory(front).undo.length],["pdfRedo","重做","⇧⌘Z",!pdfHistory(front).redo.length],null,
         ["pdfCopy","拷贝","⌘C",!pdfTextSelection(front)],["pdfSelect","全选本页","⌘A"],["pdfHighlight","高亮所选文字","",!pdfTextSelection(front)],null,["pdfFind","查找…","⌘F"],["pdfInsert","从文件插入…"],["pdfDelete","删除当前页","Delete",pdfCount(pdfRecord(front))<=1]];
       if(planner&&!document.activeElement.matches("input,textarea"))return [["planUndo","撤销","⌘Z",!planHistory().undo.length],["planRedo","重做","⇧⌘Z",!planHistory().redo.length],null,["planSearch","查找…","⌘F"]];
+      if(active==="calculator")return [...calculatorProMenus("edit",front),["characterPanel","表情与符号","⌃⌘空格"]];
       return [["undo","撤销","⌘Z",finder?!undoFiles.length:!typing],["redo","重做","⇧⌘Z",finder?!redoFiles.length:!typing],null,...(!finder?[["cut","剪切","⌘X",!typing]]:[]),["copy","拷贝","⌘C",finder?!selectedFile:!typing],...(finder?[["copyPath","拷贝为路径名称","⌥⌘C",!selection]]:[]),["paste","粘贴","⌘V",finder?!clip:!typing],
-      ...(finder?[["movehere","将项目移到这里","⌥⌘V",!clip]]:[]),["selectall","全选","⌘A",!finder&&!typing],...(active==="safari"?[null,["pageFind","查找…","⌘F",!front]]:[]),...(active==="notes"?[null,["noteLink","添加链接…","⌘K",!typing||typing.readOnly],["noteSearch","在备忘录中查找…","⌘F",!typing],["noteSearch:all","搜索所有备忘录","⌥⌘F",!front],["noteNext","查找下一个","⌘G",!front?.state.noteQuery&&!front?.el.querySelector(".note-find")]]:[]),...(["notes","text","mail","messages"].includes(active)?[["substitutions","替换","›"]]:[]),...(active==="text"?[null,["textLink","添加链接…","⌘K",!typing||typing.readOnly],["removeTextLink","移除链接","",!typing?.isContentEditable],["findText","查找与替换…","⌘F",!front]]:[]),null,["characterPanel","表情与符号","⌃⌘空格"]];
-    case "view":return [...(active==="notes"?[["noteSidebar",front?.state.noFolders?"显示边栏":"隐藏边栏","",!front],["noteTravel:back","后退","⌥⌘[",!front?.state.noteBack?.length],["noteTravel:forward","前进","⌥⌘]",!front?.state.noteForward?.length],null]:[]),...(pdfRecord(front)?pdfViewMenu(front):[]),...(active==="calendar"?calendarMenu():[]),...(active==="safari"?safariViewOptions(front):[]),...(finder?[...viewMenu(!front),null,...detailControls(front),["sidebar",front?.state.noSide?"显示边栏":"隐藏边栏","⌥⌘S",!front],["showOptions","查看显示选项","⌘J"],["browseBackup","浏览时间机器备份"],["stacks",(data.prefs.stacks?"✓　":"")+"使用叠放","⌃⌘0"],["pileOptions","叠放分组方式","›",!data.prefs.stacks],null]:[]),
+      ...(finder?[["movehere","将项目移到这里","⌥⌘V",!clip]]:[]),["selectall","全选","⌘A",!finder&&!typing],...(active==="safari"?[null,["pageFind","查找…","⌘F",!front]]:[]),...(active==="activity"?[null,...activityProMenus("edit",front)]:[]),...(active==="notes"?[null,["noteLink","添加链接…","⌘K",!typing||typing.readOnly],["noteSearch","在备忘录中查找…","⌘F",!typing],["noteSearch:all","搜索所有备忘录","⌥⌘F",!front],["noteNext","查找下一个","⌘G",!front?.state.noteQuery&&!front?.el.querySelector(".note-find")]]:[]),...(["notes","text","mail","messages"].includes(active)?[["substitutions","替换","›"]]:[]),...(active==="text"?[null,["textLink","添加链接…","⌘K",!typing||typing.readOnly],["removeTextLink","移除链接","",!typing?.isContentEditable],["findText","查找与替换…","⌘F",!front]]:[]),null,["characterPanel","表情与符号","⌃⌘空格"]];
+    case "view":return [...(active==="terminal"?[...terminalProMenus("view",front),null]:[]),...(active==="activity"?[...activityProMenus("view",front),null]:[]),...(active==="calculator"?calculatorProMenus("view",front):[]),...(active==="notes"?[["noteSidebar",front?.state.noFolders?"显示边栏":"隐藏边栏","",!front],["noteTravel:back","后退","⌥⌘[",!front?.state.noteBack?.length],["noteTravel:forward","前进","⌥⌘]",!front?.state.noteForward?.length],null]:[]),...(pdfRecord(front)?pdfViewMenu(front):[]),...(active==="calendar"?calendarMenu():[]),...(active==="safari"?safariViewOptions(front):[]),...(finder?[...viewMenu(!front),null,...detailControls(front),["sidebar",front?.state.noSide?"显示边栏":"隐藏边栏","⌥⌘S",!front],["showOptions","查看显示选项","⌘J"],["browseBackup","浏览时间机器备份"],["stacks",(data.prefs.stacks?"✓　":"")+"使用叠放","⌃⌘0"],["pileOptions","叠放分组方式","›",!data.prefs.stacks],null]:[]),
       ["full","切换全屏幕","⌃⌘F",!front],["shot:all","截取整个屏幕","⇧⌘3"],["shot:region","截取所选部分","⇧⌘4"],["shot:options","截屏工具栏","⇧⌘5"]];
     case "go":return [["back","后退","⌘[",!front],["forward","前进","⌘]",!front],["up","上层文件夹","⌘↑",!front],null,
       ["goto","前往文件夹…","⇧⌘G"],["connectServer","连接服务器…","⌘K"],null,...goLocations()];
@@ -285,6 +287,7 @@ function route(command,w=front,el) {
     const page=quick&&viewer?.pdfId===arg?viewer.pdfPage:null;
     closeModal();
     if(previousPanel)signal("closedPanel",previousPanel);
+    if(previousPanel==="locked"&&pendingLoginItems){pendingLoginItems=false;secRunLoginItems();}
     if(wasPhrases)signal("phraseDone");
     if(quick)signal("unlook");
     if(action==="quickOpen"){
@@ -293,6 +296,7 @@ function route(command,w=front,el) {
     }
     return;
   }
+  if(securitySettingsCommand(action,arg,w,el)||terminalProCommand(action,arg,w,el)||activityProCommand(action,arg,w,el)||calculatorProCommand(action,arg,w,el))return;
   if(["undo","redo","cut","copy","paste","selectall"].includes(action)&&(w?.app!=="finder"&&w||oldPop==="text-context")){
     const field=focusedField(w);
     if(field){
@@ -791,6 +795,7 @@ function shortcut(e) {
     if(modalType==="folder-display"&&cmd&&key==="j")return run("dismiss");
     if(modalType==="inspector"&&key==="enter"&&e.target.matches("input[name=fileName]"))return run("applyInfo");
     if(modalType==="inspector"&&cmd&&["i","w"].includes(key))return run("dismiss");
+    if(modalType==="act-inspector"&&activityProKey(e,key,cmd,front))return;
     if(powerKeys(e,key))return;
     if(modalType==="edit-phrase"&&key==="escape"){
       e.preventDefault();phraseSheet(Number($("form",shade).dataset.index));return;
@@ -830,6 +835,8 @@ function shortcut(e) {
     return;
   }
   if(front?.app==="settings"&&settingsKey(e,key,cmd))return;
+  if(front?.app==="activity"&&activityProKey(e,key,cmd,front))return;
+  if(front?.app==="calculator"&&!(key==="escape"&&document.body.classList.contains("peek"))&&calculatorProKey(e,key,cmd,front))return;
   if(cmd&&!e.altKey&&!e.shiftKey&&key==="p")return run("printDocument");
   if(cmd&&front&&["notes","text"].includes(active)&&!e.altKey){
     if(key==="t"&&!e.shiftKey)return run("fonts");
@@ -870,7 +877,7 @@ function shortcut(e) {
   if(cmd&&key==="f"&&!e.altKey&&front?.app==="finder")return run("startSearch");
   if(cmd&&["arrowleft","arrowright"].includes(key)&&!typing){e.preventDefault();changeSpace(space+(key==="arrowleft"?-1:1));return;}
   if(e.target.matches(".find-row input")&&key==="enter"){return run(e.shiftKey?"findPrevious":"findNext");}
-  if(e.target.matches(".prompt-input")&&terminalKey(e,front))return;
+  if(front?.app==="terminal"&&terminalProKey(e,key,cmd,front))return;
   if(!cmd&&!typing&&!e.altKey&&!popupType&&active==="finder"&&e.key.length===1&&e.key!==" "&&selectByPrefix(e.key)){
     e.preventDefault();return;
   }
@@ -882,9 +889,6 @@ function shortcut(e) {
   }
   if(!cmd&&(key==="enter"||key===" ")&&e.target.matches("button:focus-visible:not(.item)")&&!chosen.length)return;
   if(!cmd&&!typing&&active==="music"&&key===" ")return run("music");
-  if(!cmd&&front?.app==="calculator"&&/^(?:[0-9%.*+\-/=]|Enter|Backspace)$/.test(e.key)){
-    e.preventDefault();calcKey(front,e.key==="Enter"?"=":e.key);return;
-  }
   if(cmd&&!typing&&key==="f"&&active==="finder"&&!front){
     e.preventDefault();
     const w=launch("finder");route("startSearch",w);return;

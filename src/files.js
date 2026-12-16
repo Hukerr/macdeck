@@ -639,7 +639,7 @@ document.addEventListener("drop",e=>{
   }
   const terminal=e.target.closest(".terminal-screen");
   if(terminal&&dragged.length){
-    insertTerminalPaths(getWin(terminal),dragged);dragged=[];clearDrop();return;
+    terminalProDrop(getWin(terminal),dragged);dragged=[];clearDrop();return;
   }
   const receiver=e.target.closest("[data-receiver]");
   if(receiver&&dragged.length){

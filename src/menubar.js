@@ -2,13 +2,14 @@
 
 const statusPrefs={"statusPane:bluetooth":"showBluetooth","statusPane:sound":"showSound","statusPane:display":"showDisplay",backupMenu:"showBackup","learn:catalog":"showTutor",keyboard:"showInput",battery:"showBattery",wifi:"showWifi"};
 const defaultStatusOrder=["backupMenu","learn:catalog","keyboard","battery","statusPane:display","statusPane:sound","statusPane:bluetooth","wifi","spot","control"];
-let menuPressed=null,ignoreMenuClick=false,statusDrag=null;
+let menuPressed=null,ignoreMenuClick=false,statusDrag=null,pendingLoginItems=false;
 function menuTitles(){
   const names={app:nameOf(active),file:"文件",edit:"编辑",view:"显示"};
   if(active==="finder")names.go="前往";
   if(active==="safari")Object.assign(names,{visits:"历史记录",favorites:"书签"});
   if(["text","notes"].includes(active))names.format="格式";
   if(active==="terminal")names.terminalWindow="Shell";
+  if(active==="calculator")names.calcConvert="换算";
   if(pdfRecord(front))names.pdf="工具";
   else if(active==="photos"||active==="preview")names.photo="图像";
   if(active==="music")names.playback="播放";
@@ -152,6 +153,7 @@ function simulatePower(mode){
   if(!reopen){
     running.clear();running.add("finder");startSpaces();focusWin(null);
   }
+  pendingLoginItems=true;
   flush();
   if(mode==="off"){
     overlay("poweredOff",button("startMac","启动模拟 Mac","power","启动模拟 Mac","soft"));

@@ -1,0 +1,795 @@
+/* Activity Monitor Pro — macOS Tahoe 26 Telemetry & Process Inspector */
+
+.win.activity {
+  --act-grid: color-mix(in srgb, var(--ink) 8%, transparent);
+  --act-row-alt: color-mix(in srgb, var(--ink) 3.2%, transparent);
+  --act-chart-bg: color-mix(in srgb, var(--paper) 82%, var(--surface));
+  --act-red: #ff3b30;
+  --act-blue: #0a84ff;
+  --act-green: #28c840;
+  --act-yellow: #d99b00;
+  font-variant-numeric: tabular-nums;
+}
+
+body.dark .win.activity {
+  --act-grid: #ffffff14;
+  --act-row-alt: #ffffff0a;
+  --act-chart-bg: #18191d;
+  --act-red: #ff5b52;
+  --act-blue: #46a3ff;
+  --act-green: #32d74b;
+  --act-yellow: #ffd60a;
+}
+
+/* Unified Tahoe Titlebar */
+.win.activity > .act-titlebar {
+  height: 48px;
+  padding: 0 12px;
+  gap: 8px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--stroke);
+  overflow: hidden;
+}
+
+.win.activity > .act-titlebar .traffic {
+  margin: 0 4px 0 0;
+}
+
+.act-tools {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+}
+
+.win.activity .act-tools .tool {
+  height: 28px;
+  min-width: 28px;
+  padding: 0 6px;
+  border-radius: 7px;
+  color: var(--ink);
+}
+
+.win.activity .act-tools .tool:hover:not(:disabled) {
+  background: var(--soft);
+}
+
+.win.activity .act-scope-btn {
+  gap: 4px;
+  padding: 0 8px !important;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--sub) !important;
+}
+
+.win.activity .act-scope-btn:hover {
+  color: var(--ink) !important;
+}
+
+/* 5-Tab Tahoe Segmented Bar */
+.win.activity .act-tabs {
+  margin-inline: auto;
+  flex: 0 1 auto;
+  flex-wrap: nowrap;
+  padding: 2px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  gap: 1px;
+  min-width: 0;
+}
+
+.win.activity .act-tabs button {
+  height: 26px;
+  padding: 0 11px;
+  font-size: 12.5px;
+  font-weight: 500;
+  border-radius: 8px;
+  color: var(--sub);
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.win.activity .act-tabs button:hover {
+  color: var(--ink);
+}
+
+.win.activity .act-tabs button.selected {
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 1px 3px #0000001c, inset 0 0 0 0.5px var(--stroke);
+}
+
+/* Search Box */
+.win.activity .act-search {
+  width: 132px;
+  flex: 0 1 132px;
+  min-width: 68px;
+  height: 28px;
+  margin-left: 0;
+  border-radius: 16px;
+  padding: 0 8px;
+  gap: 4px;
+  background: var(--paper);
+}
+
+body.dark .win.activity .act-search {
+  background: #ffffff12;
+}
+
+.win.activity .act-search input {
+  font-size: 12.5px;
+}
+
+/* Column Grid Layouts (Shared by .act-head and .act-row) */
+.win.activity .act-head,
+.win.activity .act-row {
+  display: grid;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  column-gap: 8px;
+  padding-inline: 12px;
+}
+
+.win.activity .act-head[data-tab="cpu"],
+.win.activity .act-list[data-tab="cpu"] .act-row {
+  grid-template-columns: minmax(0, 2.2fr) 62px 74px 48px 52px 82px;
+}
+
+.win.activity .act-head[data-tab="memory"],
+.win.activity .act-list[data-tab="memory"] .act-row {
+  grid-template-columns: minmax(0, 2.2fr) 78px 48px 54px 52px 82px;
+}
+
+.win.activity .act-head[data-tab="energy"],
+.win.activity .act-list[data-tab="energy"] .act-row {
+  grid-template-columns: minmax(0, 2.1fr) 68px 76px 76px 64px 52px;
+}
+
+.win.activity .act-head[data-tab="disk"],
+.win.activity .act-list[data-tab="disk"] .act-row {
+  grid-template-columns: minmax(0, 2.4fr) 92px 92px 54px 86px;
+}
+
+.win.activity .act-head[data-tab="network"],
+.win.activity .act-list[data-tab="network"] .act-row {
+  grid-template-columns: minmax(0, 2.1fr) 82px 82px 66px 52px 82px;
+}
+
+/* Sortable Column Header Bar */
+.win.activity .act-head {
+  height: 28px;
+  flex: none;
+  background: var(--surface);
+  border-bottom: 1px solid var(--stroke);
+  padding-right: 20px;
+}
+
+.act-col-btn {
+  height: 100%;
+  width: 100%;
+  min-width: 0;
+  padding: 0 4px;
+  border-radius: 0;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--sub);
+  gap: 3px;
+  justify-content: flex-start;
+  overflow: hidden;
+}
+
+.act-col-btn span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.act-col-btn + .act-col-btn {
+  border-left: 1px solid var(--stroke);
+  padding-left: 7px;
+}
+
+.act-col-btn:hover {
+  color: var(--ink);
+  background: var(--soft);
+}
+
+.act-col-btn.sorted {
+  color: var(--ink);
+}
+
+.act-col-btn.act-align-right {
+  justify-content: flex-end;
+}
+
+.act-col-btn.act-align-center {
+  justify-content: center;
+}
+
+/* Process List Rows */
+.win.activity .act-list {
+  flex: 1;
+  min-height: 0;
+  padding: 2px 0;
+  background: var(--paper);
+  scrollbar-gutter: stable;
+  overflow-x: hidden;
+}
+
+.win.activity .act-row {
+  height: 29px;
+  border-radius: 0;
+  font-size: 12.5px;
+  text-align: left;
+  transition: none;
+}
+
+.win.activity .act-row:nth-child(even) {
+  background: var(--act-row-alt);
+}
+
+.win.activity .act-row:hover:not(.current) {
+  background: var(--soft);
+}
+
+.win.activity .act-row.current {
+  background: var(--blue);
+  color: #fff;
+}
+
+.win.activity:not(.front) .act-row.current {
+  background: color-mix(in srgb, var(--ink) 16%, var(--paper));
+  color: var(--ink);
+}
+
+.act-cell-name {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.act-name-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.act-name-wrap b {
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.act-badge {
+  flex: none;
+  font-size: 10.5px;
+  line-height: 1.25;
+  padding: 1px 6px;
+  border-radius: 99px;
+  background: var(--soft);
+  color: var(--sub);
+}
+
+.act-row.current .act-badge {
+  background: #ffffff2a;
+  color: #fff;
+}
+
+.win.activity:not(.front) .act-row.current .act-badge {
+  background: var(--soft);
+  color: var(--sub);
+}
+
+.act-daemon-icon {
+  width: var(--sz, 19px);
+  height: var(--sz, 19px);
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--tone, #6c7689) 18%, transparent);
+  color: var(--tone, #6c7689);
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+}
+
+.act-row.current .act-daemon-icon {
+  background: #ffffff2c;
+  color: #fff;
+}
+
+.act-cell {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-inline: 2px;
+}
+
+.act-align-right {
+  text-align: right;
+}
+
+.act-align-center {
+  text-align: center;
+}
+
+.act-align-left {
+  text-align: left;
+}
+
+.act-cell.act-hot {
+  color: var(--act-red);
+  font-weight: 600;
+}
+
+.act-row.current .act-cell.act-hot {
+  color: #ffe299;
+}
+
+/* Bottom Tahoe Telemetry Dock Panel */
+.win.activity > .act-footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(150px, 210px) minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 9px 14px;
+  min-height: 92px;
+  flex: none;
+  background: var(--surface);
+  border-top: 1px solid var(--stroke);
+  font-size: 12px;
+  overflow: hidden;
+}
+
+.act-stat-col {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.act-stat-col > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+
+.act-stat-col span {
+  color: var(--sub);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.act-stat-col b {
+  font-weight: 600;
+  white-space: nowrap;
+  flex: none;
+}
+
+.act-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+  flex: none;
+}
+
+.dot-red { background: var(--act-red); }
+.dot-blue { background: var(--act-blue); }
+.dot-muted { background: color-mix(in srgb, var(--sub) 55%, transparent); }
+
+/* Live Telemetry SVG Graph Box */
+.act-chart-box {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: var(--act-chart-bg);
+  border: 1px solid var(--stroke);
+  min-width: 0;
+}
+
+.act-chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+.act-chart-head span {
+  font-weight: 600;
+  color: var(--sub);
+}
+
+.act-chart-head small {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.act-pill-green { color: var(--act-green) !important; }
+.act-pill-yellow { color: var(--act-yellow) !important; }
+.act-pill-red { color: var(--act-red) !important; }
+
+.act-graph {
+  width: 100%;
+  height: 50px;
+  display: block;
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.act-grid {
+  stroke: var(--act-grid);
+  stroke-width: 1;
+}
+
+.act-fill-blue { fill: color-mix(in srgb, var(--act-blue) 28%, transparent); }
+.act-stroke-blue { fill: none; stroke: var(--act-blue); stroke-width: 1.6; stroke-linejoin: round; }
+
+.act-fill-red { fill: color-mix(in srgb, var(--act-red) 32%, transparent); }
+.act-stroke-red { fill: none; stroke: var(--act-red); stroke-width: 1.6; stroke-linejoin: round; }
+
+.act-fill-green { fill: color-mix(in srgb, var(--act-green) 26%, transparent); }
+.act-stroke-green { fill: none; stroke: var(--act-green); stroke-width: 1.6; stroke-linejoin: round; }
+
+.act-pressure-green .act-fill-pressure { fill: color-mix(in srgb, var(--act-green) 30%, transparent); }
+.act-pressure-green .act-stroke-pressure { fill: none; stroke: var(--act-green); stroke-width: 1.7; stroke-linejoin: round; }
+
+.act-pressure-yellow .act-fill-pressure { fill: color-mix(in srgb, var(--act-yellow) 32%, transparent); }
+.act-pressure-yellow .act-stroke-pressure { fill: none; stroke: var(--act-yellow); stroke-width: 1.7; stroke-linejoin: round; }
+
+.act-pressure-red .act-fill-pressure { fill: color-mix(in srgb, var(--act-red) 34%, transparent); }
+.act-pressure-red .act-stroke-pressure { fill: none; stroke: var(--act-red); stroke-width: 1.7; stroke-linejoin: round; }
+
+/* Tabbed Process Inspector & Sample Sheet */
+#shade.act-inspector {
+  background: #10142436;
+}
+
+body:has(#coach:not([hidden], .compact)) #shade.act-inspector {
+  padding-right: min(31vw, 306px);
+}
+
+.act-inspect-sheet {
+  width: min(520px, 92vw);
+  max-height: min(540px, 86vh);
+  padding: 16px 18px 15px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-radius: 20px;
+}
+
+.act-sample-sheet {
+  width: min(620px, 94vw);
+}
+
+.act-inspect-head {
+  height: auto !important;
+  padding: 0 !important;
+  gap: 11px !important;
+  align-items: center;
+}
+
+.act-inspect-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.act-inspect-title h3 {
+  margin: 0 !important;
+  font-size: 16px;
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.act-inspect-title small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+}
+
+.act-inspect-tabs {
+  align-self: center;
+  flex-wrap: nowrap;
+  border-radius: 10px;
+  padding: 3px;
+}
+
+.act-inspect-tabs button {
+  padding: 0 13px;
+  height: 26px;
+  font-size: 12.5px;
+  border-radius: 7px;
+}
+
+.act-inspect-body {
+  flex: 1;
+  min-height: 170px;
+  max-height: 46vh;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: hidden;
+}
+
+.act-inspect-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.act-kv {
+  background: var(--paper);
+  border: 1px solid var(--stroke);
+  border-radius: 11px;
+  padding: 8px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.act-kv span {
+  font-size: 11.5px;
+  color: var(--sub);
+}
+
+.act-kv b {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.act-mem-meter {
+  background: var(--paper);
+  border: 1px solid var(--stroke);
+  border-radius: 11px;
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.act-mem-meter > div:first-child {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+}
+
+.act-mem-meter span {
+  color: var(--sub);
+}
+
+.act-bar-track {
+  height: 7px;
+  border-radius: 99px;
+  background: var(--soft);
+  overflow: hidden;
+}
+
+.act-bar-track i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #28c840, #0a84ff);
+}
+
+.act-files-box {
+  background: var(--paper);
+  border: 1px solid var(--stroke);
+  border-radius: 11px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.act-file-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.act-file-row:nth-child(even) {
+  background: var(--soft);
+}
+
+.act-file-row .ic {
+  color: var(--hot);
+  margin-top: 2px;
+}
+
+.act-file-row > div {
+  min-width: 0;
+  flex: 1;
+}
+
+.act-file-row code {
+  display: block;
+  font: 11.5px/1.4 ui-monospace, Consolas, "Courier New", monospace;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.act-file-row small {
+  display: block;
+  font-size: 11px;
+  margin-top: 1px;
+}
+
+.act-sample-pre {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #17191f;
+  color: #d7e2f2;
+  border: 1px solid #ffffff1a;
+  font: 11.5px/1.55 ui-monospace, Consolas, "Courier New", monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+  min-height: 200px;
+  max-height: 50vh;
+}
+
+.act-inspect-foot {
+  margin-top: 2px !important;
+  gap: 7px !important;
+  flex-wrap: wrap;
+}
+
+.act-inspect-foot button {
+  flex: none !important;
+  height: 30px !important;
+  padding: 0 12px !important;
+  font-size: 12.5px;
+  border-radius: 9px;
+}
+
+.act-danger-btn {
+  background: #ff3b301c !important;
+  color: #d92d20 !important;
+  font-weight: 500;
+}
+
+.act-danger-btn:hover:not(:disabled) {
+  background: #ff3b3030 !important;
+}
+
+body.dark .act-danger-btn {
+  background: #ff5b5226 !important;
+  color: #ff847c !important;
+}
+
+/* Responsive Container Queries (Zero horizontal overflow at 816px, 548px coach, 420px min) */
+@container (max-width: 660px) {
+  .win.activity > .act-titlebar {
+    padding: 0 9px;
+    gap: 5px;
+  }
+
+  .win.activity .act-scope-btn span {
+    display: none;
+  }
+
+  .win.activity .act-scope-btn {
+    padding: 0 6px !important;
+  }
+
+  .win.activity .act-tabs button {
+    padding: 0 8px;
+    font-size: 12px;
+  }
+
+  .win.activity .act-search {
+    width: 96px;
+    flex: 0 1 96px;
+    min-width: 58px;
+  }
+
+  .win.activity .act-head[data-tab="cpu"],
+  .win.activity .act-list[data-tab="cpu"] .act-row {
+    grid-template-columns: minmax(0, 2fr) 56px 68px 46px 50px;
+  }
+
+  .win.activity .act-head[data-tab="memory"],
+  .win.activity .act-list[data-tab="memory"] .act-row {
+    grid-template-columns: minmax(0, 2fr) 74px 46px 50px 50px;
+  }
+
+  .win.activity .act-head[data-tab="energy"],
+  .win.activity .act-list[data-tab="energy"] .act-row {
+    grid-template-columns: minmax(0, 1.9fr) 62px 68px 66px 58px;
+  }
+
+  .win.activity .act-head[data-tab="disk"],
+  .win.activity .act-list[data-tab="disk"] .act-row {
+    grid-template-columns: minmax(0, 2fr) 82px 82px 50px;
+  }
+
+  .win.activity .act-head[data-tab="network"],
+  .win.activity .act-list[data-tab="network"] .act-row {
+    grid-template-columns: minmax(0, 2fr) 76px 76px 58px 50px;
+  }
+
+  .win.activity .act-head > :last-child,
+  .win.activity .act-row > :last-child {
+    display: none;
+  }
+
+  .win.activity > .act-footer {
+    grid-template-columns: minmax(0, 1fr) minmax(126px, 165px) minmax(0, 1fr);
+    gap: 8px;
+    padding: 7px 10px;
+    min-height: 82px;
+    font-size: 11.5px;
+  }
+
+  .act-graph {
+    height: 42px;
+  }
+}
+
+@container (max-width: 500px) {
+  .win.activity > .act-titlebar {
+    padding: 0 7px;
+    gap: 4px;
+  }
+
+  .win.activity .act-tabs button {
+    padding: 0 5px;
+    font-size: 11.5px;
+  }
+
+  .win.activity .act-search {
+    width: 66px;
+    flex: 0 1 66px;
+    min-width: 48px;
+    padding: 0 5px;
+  }
+
+  .act-badge {
+    display: none;
+  }
+
+  .win.activity .act-head[data-tab],
+  .win.activity .act-list[data-tab] .act-row {
+    grid-template-columns: minmax(0, 1.8fr) 74px 66px;
+  }
+
+  .win.activity .act-head > :nth-child(n+4),
+  .win.activity .act-row > :nth-child(n+4) {
+    display: none;
+  }
+
+  .win.activity > .act-footer {
+    grid-template-columns: minmax(0, 1fr) minmax(110px, 145px);
+  }
+
+  .win.activity > .act-footer .act-stat-col:last-child {
+    display: none;
+  }
+}

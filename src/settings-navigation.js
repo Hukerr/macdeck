@@ -1,6 +1,6 @@
 "use strict";
 
-const extraSettings={storage:"储存空间",continuity:"隔空投送与接力",backup:"时间机器",update:"软件更新"};
+const extraSettings={storage:"储存空间",continuity:"隔空投送与接力",backup:"时间机器",update:"软件更新",loginItems:"登录项与扩展"};
 const settingTopics=[
   ["wifi","无线局域网","无线 网络 WiFi WLAN 互联网 热点 宽带 wifi", "toggle:wifi"],
   ["bluetooth","蓝牙","bluetooth 配对 AirPods 耳机 音箱 蓝牙设备","toggle:bluetooth"],

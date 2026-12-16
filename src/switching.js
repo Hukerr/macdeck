@@ -193,6 +193,30 @@ const windowsGuide=[
     story:"只想专心写一小时，结束后还要接收通知，怎样比较省心？",
     choices:["选择持续 1 小时","关掉所有通知","隐藏菜单栏"],correct:0,
     why:"到时间自动结束。打开允许的 App 列表，还能保留必要的横幅。"
+  },
+  {
+    task:"命令行筛选与剪贴板",keywords:"PowerShell cmd 管道 重定向 clip findstr zsh",windows:"findstr、clip",mac:"grep、|、pbcopy",here:"终端内直接输入命令",app:"terminal",lesson:159,
+    story:"在终端里查出系统版本后，想直接粘贴到备忘录里，省去鼠标拖选。把 sw_vers 的输出用管道送给哪个命令？",
+    choices:["pbcopy","mkdir","pwd"],correct:0,
+    why:"pbcopy 把标准输入写入剪贴板，pbpaste 则把剪贴板内容输出到终端，配合管道 | 非常顺手。"
+  },
+  {
+    task:"检查磁盘占用与清理",keywords:"存储感知 磁盘清理 释放空间 硬盘容量 C盘",windows:"设置 → 存储 / 磁盘清理",mac:"通用 → 储存空间",here:"系统设置 → 通用 → 储存空间",app:"settings",lesson:163,
+    story:"想知道照片、文稿和安装包各占了多少空间，并按体积从大到小找出要清理的大文件，应该去哪里？",
+    choices:["墙纸设置","系统设置 → 通用 → 储存空间","聚焦搜索"],correct:1,
+    why:"储存空间会用彩色容量条展示各类占用，点开任意分类即可按体积排序，直接快速查看或移到废纸篓。"
+  },
+  {
+    task:"放行未知来源应用与开机启动",keywords:"SmartScreen 启动项 自启动 权限 防火墙 BitLocker",windows:"SmartScreen、启动应用",mac:"隐私与安全性、登录项与扩展",here:"系统设置 → 隐私与安全性",app:"settings",lesson:164,
+    story:"从官网下载的小工具被系统拦截，提示无法验证开发者。若确认来源可信，应到哪里点击「仍要打开」？",
+    choices:["隐私与安全性","外观设置","电池设置"],correct:0,
+    why:"macOS 的 Gatekeeper 会在「隐私与安全性」里提供一次性「仍要打开」入口；开机自启与后台扩展则在「通用 → 登录项与扩展」里集中管理。"
+  },
+  {
+    task:"科学计算、进制与草稿算式",keywords:"计算器 科学 程序员 单位换算 数学笔记 二进制 汇率",windows:"计算器菜单切换模式",mac:"⌘ 1 至 ⌘ 4、⌥ ⌘ C",here:"Ctrl + 1 至 4、Ctrl + Alt + C",app:"calculator",lesson:166,
+    story:"打开计算器后，想快速切到能写中文变量和联动公式的「数学笔记」模式，该按哪组快捷键？",
+    choices:["⌘ 1","⌘ 4","⌘ Q"],correct:1,
+    why:"⌘1 基本、⌘2 科学、⌘3 编程器、⌘4 数学笔记；在基本或科学模式下按 ⌥⌘C 还能直接展开单位换算。"
   }
 ];
 function switchingGuide(){

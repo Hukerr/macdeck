@@ -5,20 +5,20 @@
 # MacDeck
 
 **Master macOS on Windows before you ever buy a Mac.**  
-在 Windows 上提前练熟 macOS 的 **7.52 MB** 单文件液态玻璃交互桌面与实战舱
+在 Windows 上提前练熟 macOS 的 **7.93 MB** 单文件液态玻璃交互桌面与实战舱
 
-[![Release](https://img.shields.io/badge/Release-v12.1.0-087df5?style=flat-square)](https://github.com/Hukerr/macdeck/releases/latest)
+[![Release](https://img.shields.io/badge/Release-v13.0.0-087df5?style=flat-square)](https://github.com/Hukerr/macdeck/releases/latest)
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-0078d4?style=flat-square&logo=windows)](https://github.com/Hukerr/macdeck/releases/latest)
-[![Size](https://img.shields.io/badge/Single%20EXE-7.52%20MB-22ae62?style=flat-square)](https://github.com/Hukerr/macdeck/releases/latest)
-[![Curriculum](https://img.shields.io/badge/Curriculum-158%20Lessons%20·%201%2C192%20Steps-7c56d0?style=flat-square)](#17-章完整课程地图)
-[![Challenges](https://img.shields.io/badge/Challenges-14%20Scenarios-f48420?style=flat-square)](#17-章完整课程地图)
+[![Size](https://img.shields.io/badge/Single%20EXE-7.93%20MB-22ae62?style=flat-square)](https://github.com/Hukerr/macdeck/releases/latest)
+[![Curriculum](https://img.shields.io/badge/Curriculum-18%20Chapters%20·%20168%20Lessons%20·%201%2C262%20Steps-7c56d0?style=flat-square)](#18-章完整课程地图)
+[![Challenges](https://img.shields.io/badge/Challenges-16%20Scenarios-f48420?style=flat-square)](#18-章完整课程地图)
 [![Runtime](https://img.shields.io/badge/Engine-C%2B%2B17%20%2B%20WebView2-1f2937?style=flat-square)](#从源码编译)
 
 <p align="center">
-  <a href="https://github.com/Hukerr/macdeck/releases/latest"><strong>立即下载 v12.1.0</strong></a> ·
+  <a href="https://github.com/Hukerr/macdeck/releases/latest"><strong>立即下载 v13.0.0</strong></a> ·
   <a href="#视觉一览">视觉一览</a> ·
   <a href="#核心能力">核心能力</a> ·
-  <a href="#17-章完整课程地图">课程地图</a> ·
+  <a href="#18-章完整课程地图">课程地图</a> ·
   <a href="#windows-键位映射">键位对照</a> ·
   <a href="#从源码编译">从源码编译</a>
 </p>
@@ -35,13 +35,13 @@
 
 从 Windows 换到 Mac，最卡手的往往不是性能，而是肌肉记忆：红点关窗应用还在、回车是改名而不是打开、文件搬家不是 `Ctrl+X`、菜单栏会跟着前景窗口变、空格键能直接偷看一切……
 
-**MacDeck** 把一整套参考 **macOS Tahoe 26** 设计的液态玻璃桌面、**20+ 仿真系统应用**、**158 节手把手实操互动课** 与 **内置一键软件更新** 塞进了一个 **7.52 MB 的绿色单文件 EXE**（`MacDeck.exe`）里——无需虚拟机、无需配置环境、双击即练，而且自带真实本地文件、Word（`.docx`）、离线 PDF 引擎与可选 WebView2 在线浏览沙盒。
+**MacDeck** 把一整套参考 **macOS Tahoe 26** 设计的液态玻璃桌面、**20+ 仿真系统应用**、**168 节手把手实操互动课** 与 **内置一键软件更新** 塞进了一个 **7.93 MB 的绿色单文件 EXE**（`MacDeck.exe`）里——无需虚拟机、无需配置环境、双击即练，而且自带真实本地文件、Word（`.docx`）、离线 PDF 引擎、专业级终端/活动监视器/计算器与可选 WebView2 在线浏览沙盒。
 
 | 特性 | 说明 |
 |---|---|
-| **极致轻量 · 单文件绿色版** | 纯 C++17 + WebView2 静态链接，189 个前端/课程/素材资源全量内嵌于单一 `7.52 MB` EXE，免安装、无后台常驻、不改系统设置 |
-| **真动作判定的互动课堂** | 17 章 158 课 1,192 步 + 14 场不限顺序独立实战；每一步监听真实桌面事件、自动定位高亮气泡、支持暂停续学与错误纠正 |
-| **Windows 转岗肌肉记忆专训** | 32 道 Windows 对照、141 组快捷键速查、36 道交互式 Mac 键帽跟练、11 项触控板手势练习；支持用“控制面板”“Win+V”等词反查课程 |
+| **极致轻量 · 单文件绿色版** | 纯 C++17 + WebView2 静态链接，198 个前端/课程/素材资源全量内嵌于单一 `7.93 MB` EXE，免安装、无后台常驻、不改系统设置 |
+| **真动作判定的互动课堂** | 18 章 168 课 1,262 步 + 16 场不限顺序独立实战；每一步监听真实桌面事件、自动定位高亮气泡、支持暂停续学与错误纠正 |
+| **Windows 转岗肌肉记忆专训** | 36 道 Windows 对照、150 组快捷键速查、36 道交互式 Mac 键帽跟练、11 项触控板手势练习；支持用“控制面板”“Win+V”等词反查课程 |
 | **不止是玩具 · 支持真实文档** | 自由桌面支持导入/导出电脑真实文件与真 ZIP，读写编辑 `.txt` / `.rtf` / `.docx` / `.html`，内置离线 PDF 引擎与打印另存可检索 PDF |
 | **原生「软件更新」一键升级** | 在 **系统设置 → 通用 → 软件更新** 中按需检查 GitHub Releases（零后台联网），支持下载进度、SHA-256 校验、自动保存进度后原子替换并重启 |
 
@@ -53,7 +53,7 @@
   <tr>
     <td width="50%">
       <img src="docs/screenshots/course-hub.png" alt="Mac 课堂主界面" />
-      <p align="center"><strong>Mac 课堂总览</strong> — 158 节互动课、14 场实战、Windows 对照与触控板手势一站入口</p>
+      <p align="center"><strong>Mac 课堂总览</strong> — 168 节互动课、16 场实战、Windows 对照与触控板手势一站入口</p>
     </td>
     <td width="50%">
       <img src="docs/screenshots/interactive-lesson.png" alt="互动课程实时气泡指引" />
@@ -90,6 +90,26 @@
       <p align="center"><strong>深色模式 · 5 档真实缩放 · 通知中心</strong> — WebView2 真实界面缩放、夜览色温、专注模式与堆叠通知卡片</p>
     </td>
   </tr>
+  <tr>
+    <td width="50%">
+      <img src="docs/screenshots/terminal-pro.png" alt="终端 Pro 多标签 zsh 与管道" />
+      <p align="center"><strong>终端 Pro（zsh 进阶）</strong> — 多标签、配色方案、管道 <code>|</code> / 重定向 <code>&gt;</code>、<code>grep</code>/<code>find</code>/<code>defaults</code> 与 <code>^R</code> 历史搜索</p>
+    </td>
+    <td width="50%">
+      <img src="docs/screenshots/activity-pro.png" alt="活动监视器 Pro 内存压力与系统进程" />
+      <p align="center"><strong>活动监视器 Pro</strong> — 五大监测标签、系统守护进程、实时内存压力图与 <code>⌘I</code> 进程检查器/堆栈取样</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="docs/screenshots/settings-storage.png" alt="系统设置储存空间可视化管理" />
+      <p align="center"><strong>储存空间 · 隐私安全 · 登录项</strong> — 彩色容量分段条与分类清理、TCC 权限与 Gatekeeper、登录项与后台扩展</p>
+    </td>
+    <td width="50%">
+      <img src="docs/screenshots/calculator-pro.png" alt="计算器 Pro 编程器 64 位与数学笔记" />
+      <p align="center"><strong>计算器 Pro（深色双窗）</strong> — 科学计算、64 位二进制位翻转编程器、实时变量数学笔记、单位换算与历史纸带</p>
+    </td>
+  </tr>
 </table>
 
 ---
@@ -124,14 +144,23 @@
   <img src="docs/screenshots/software-update.png" alt="MacDeck 系统设置软件更新界面" width="88%" />
 </p>
 
+### 5. 进阶工具与系统安全（v13.0.0 新增）
+- **终端 Pro（zsh 多标签与命令行引擎）**：支持多标签页（`⌘T`/`⌘W`）、6 套配色方案与字号缩放、管道（`|`）、重定向（`>`/`>>`）、逻辑链（`&&`/`;`）、`grep`/`find`/`wc`/`head`/`tail`/`pbcopy`/`pbpaste`/`alias`/`defaults`/`sw_vers`/`killall`/`open -a`、环境变量、Tab 路径补全、`^R` 反向历史搜索与访达文件拖入路径，并受真实 TCC 权限联动约束。
+- **活动监视器 Pro**：提供 **CPU / 内存 / 能耗 / 磁盘 / 网络** 五大标签与实时底部状态图（内存压力条、负载曲线、能量影响）、进程视图范围切换（我的进程 / 所有进程含 `kernel_task`/`WindowServer`/`mds_stores` 及登录项后台扩展）、全列排序、实时搜索，以及 `⌘I` 进程检查器（内存统计、打开的文件与端口、调用堆栈取样与退出/强制退出）。
+- **储存空间 · 隐私与安全性 · 登录项与扩展**：
+  - **储存空间**：macOS Tahoe 彩色容量分段条、30 天自动移除废纸篓与管理建议，按应用程序/文稿/照片/PDF 与媒体/归档与安装包分类钻取，实时反映终端重定向文件与大文件清理。
+  - **隐私与安全性**：TCC 分项权限（完全磁盘访问权限、辅助功能、录屏、相机、麦克风等，关闭终端的完全磁盘访问权限会立即触发 `Operation not permitted`）、Gatekeeper 应用来源策略与未公证 App「仍要打开」放行、文件保险箱（FileVault）加密与防火墙开关。
+  - **登录项与扩展**：自定义登录时自动打开的应用列表（模拟重启/退出登录解锁后自动启动）与后台允许扩展开关（实时同步至活动监视器进程表）。
+- **计算器 Pro（四模式 + 换算 + 历史）**：内置 **基本 / 科学 / 编程器 / 数学笔记** 四大模式：科学模式含 `2ⁿᵈ` 切换、三角函数、对数幂根与角度/弧度；编程器模式支持 64/32/16/8 位 `BigInt` 有/无符号运算、HEX/DEC/OCT/BIN 同屏联动、ASCII/Unicode 与可点击 64 位二进制位翻转器；数学笔记支持中文变量赋值、内置预算/折扣/存储模板与实时行内求值；另配多类别单位与汇率换算（`⌥⌘C`）及可回填历史记录侧栏（`⌥⌘S`）。
+
 ---
 
-## 17 章完整课程地图
+## 18 章完整课程地图
 
 <details>
-<summary><strong>点击展开全部 17 章（158 节课 · 1,192 步）与 14 场独立实战清单</strong></summary>
+<summary><strong>点击展开全部 18 章（168 节课 · 1,262 步）与 16 场独立实战清单</strong></summary>
 
-### 互动实操课程（158 课）
+### 互动实操课程（168 课）
 
 | 章节 | 主题 | 课数 |
 |---|---|---:|
@@ -152,13 +181,14 @@
 | 15 | 访达搜索与批量整理（多条件搜索、智能文件夹、批量改名、SMB 共享） | 15 课 |
 | 16 | 文稿与键盘工作坊（DOCX/RTF、字体标尺、文件锁定、自定义系统快捷键） | 14 课 |
 | 17 | 设置与控制中心（设置搜索、蓝牙耳机、独立音轨、Wi-Fi、缩放/夜览、电池、专注与通知） | 16 课 |
+| 18 | 进阶工具与系统安全（终端管道与别名、活动监视器取样、储存空间、隐私与 Gatekeeper、登录项、计算器编程器与数学笔记） | 10 课 |
 
-### 独立实战（14 场）
+### 独立实战（16 场）
 
 1. 两份车票，一份原件　2. 晚点通知　3. 把木屋带回家　4. 给日落做张封面  
 5. 整理下载文件夹　6. 做一张出发看板　7. 给小满的迷你手册　8. 出发前的双窗口工作台  
 9. 摄影师的出门清单　10. 没有信号的周末　11. 给照片挑两张主角　12. 交一份能改的行程单  
-13. 登上安静车厢　14. 在咖啡店临时办公
+13. 登上安静车厢　14. 在咖啡店临时办公　15. 系统体检与空间清理　16. 命令行与全能计算工作流
 
 </details>
 
@@ -184,15 +214,15 @@
 
 ## 下载与快速开始
 
-1. 前往 [**Releases 页面**](https://github.com/Hukerr/macdeck/releases/latest) 直接下载单文件 `MacDeck.exe`（约 `7.52 MB`，免解压、免安装，双击即可运行）。
+1. 前往 [**Releases 页面**](https://github.com/Hukerr/macdeck/releases/latest) 直接下载单文件 `MacDeck.exe`（约 `7.93 MB`，免解压、免安装，双击即可运行）。
 2. 系统要求：**Windows 10 / 11（64 位 x64）** + **Microsoft Edge WebView2 运行时**（Win11 及大多数 Win10 已自带）。
 3. 首次运行若 Windows SmartScreen 弹出“未知发布者”提示，点击 **更多信息 → 仍要运行** 即可（本地自编译，无商业签名证书）。
 4. 后续升级可直接在程序内打开 **系统设置 → 通用 → 软件更新** 检查并一键更新，旧版练习进度与自由桌面自动延续。
 
 ```text
-版本：v12.1.0 (Windows x64)
-EXE 大小：7,884,288 bytes (7.52 MiB)
-SHA-256：302B4E8989E62FEFC3968A2AF7A9EE6099D39DC91625F2B9A3F566FEA3BF3BE5
+版本：v13.0.0 (Windows x64)
+EXE 大小：8,313,856 bytes (7.93 MiB)
+SHA-256：4FD31E7CA5A0D64A67FE7E44DA696F36EE5808F6B2194A4440AD00E12807204A
 ```
 
 ---
@@ -227,10 +257,11 @@ python -B -X utf8 .\host\build.py
 │   ├── build.py           # 单文件静态链接与资源打包构建脚本
 │   └── app.ico            # 应用程序图标
 ├── src/
-│   ├── index.html         # 模拟桌面主入口（85 JS / 14 CSS / 素材共 189 文件）
+│   ├── index.html         # 模拟桌面主入口（90 JS / 18 CSS / 素材共 198 文件）
 │   ├── core.js / shell.js # 窗口管理、命令路由、快捷键与存储协同
 │   ├── updater.js         # 「软件更新」前端状态机与系统设置界面
-│   ├── class.js / *-lessons.js / challenges.js  # 158 节互动课与 14 场实战
+│   ├── terminal.js / activity.js / system-security.js / calculator.js  # v13 进阶工具与系统安全
+│   ├── class.js / *-lessons.js / power-lessons.js / challenges.js      # 168 节互动课与 16 场实战
 │   ├── system-controls.js / devices.js / networks.js / display.js / focus-modes.js
 │   ├── pdf-engine.js / word-documents.js / rtf.js / printing.js / archives.js
 │   └── assets/            # 图标、壁纸、示例照片、示例 PDF、PDF.js 离线组件

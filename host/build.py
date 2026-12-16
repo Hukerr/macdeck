@@ -45,8 +45,8 @@ def make_resources(build):
     shutil.copyfile(ROOT / "host/app.ico", build / "app.ico")
     rc = ['101 ICON "app.ico"', r"""
 1 VERSIONINFO
- FILEVERSION 12,1,0,0
- PRODUCTVERSION 12,1,0,0
+ FILEVERSION 13,0,0,0
+ PRODUCTVERSION 13,0,0,0
  FILEOS 0x40004
  FILETYPE 0x1
 BEGIN
@@ -55,9 +55,9 @@ BEGIN
     BLOCK "080404B0"
     BEGIN
       VALUE "FileDescription", "MacDeck"
-      VALUE "FileVersion", "12.1.0"
+      VALUE "FileVersion", "13.0.0"
       VALUE "ProductName", "MacDeck"
-      VALUE "ProductVersion", "12.1.0"
+      VALUE "ProductVersion", "13.0.0"
       VALUE "OriginalFilename", "MacDeck.exe"
     END
   END

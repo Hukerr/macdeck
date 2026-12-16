@@ -240,6 +240,42 @@ const challenges=[
       return [activeNetwork()===studyNetwork,!!profile&&!profile.auto&&!!profile.lowData,mail.enabled&&!mail.previews];
     },
     end:"这份网络设置只对自习室生效。下次换一家店，你可以选择另一套偏好。"
+  },
+  {
+    title:"系统体检与空间清理",app:"settings",lesson:162,
+    brief:"出发前给 Mac 做一次系统体检：整理储存空间、精简登录项与后台扩展，并在活动监视器核对状态。",
+    goals:[
+      ["开启「30 天后自动移除废纸篓项目」，并清理「随行时钟.dmg」。","进入系统设置 › 通用 › 储存空间，打开 30 天自动移除开关，点「归档与安装包」把「随行时钟.dmg」移到废纸篓或彻底删除。"],
+      ["把「备忘录」移出登录项，并开启「音频虚拟桥接」后台扩展。","进入系统设置 › 通用 › 登录项与扩展，点备忘录右侧的减号，再打开下方「音频虚拟桥接」。"],
+      ["打开活动监视器，切到「内存」标签并选中「音频虚拟桥接」。","按 F4 打开活动监视器，按 Ctrl + 2 切到「内存」，在列表里点选「音频虚拟桥接」。"]
+    ],
+    check(){
+      const act=recent("activity");
+      return [
+        !!data.prefs.autoEmptyTrash&&(!data.files.sampleApp||trashed("sampleApp")),
+        !!data.security&&!data.security.loginItems?.includes("notes")&&!!data.security.helpers?.audiobridge,
+        !!(act&&!act.min&&!act.hidden&&act.state.tab==="memory"&&act.state.selected==="helper-audiobridge")
+      ];
+    },
+    end:"大安装包清理了、多余的自启项目移除了，也能在活动监视器里随时核对后台扩展和内存压力。"
+  },
+  {
+    title:"命令行与全能计算工作流",app:"terminal",lesson:158,
+    brief:"把终端、系统安全与计算器串成一套高效工作流：命令行生成摘要、放行受阻应用，并用数学笔记算清预算。",
+    goals:[
+      ["在终端把包含「Mac」的行写入文稿里的「笔记.txt」，并新建别名 ll。","运行 grep Mac ~/Desktop/写给你的信.txt > ~/Documents/笔记.txt，再运行 alias ll='ls -lh'。"],
+      ["在「隐私与安全性」批准「QuickBench.app」仍要打开，并开启「文件保险箱」。","进入系统设置 › 隐私与安全性，点「仍要打开」确认放行 QuickBench.app，再开启「文件保险箱」。"],
+      ["用计算器的「数学笔记」模式，算出包含「总计」且结果为 600 的预算。","打开计算器按 Ctrl + 4，写下变量与算式（如 机票 = 480、餐费 = 120、总计 = 机票 + 餐费 =），让结果为 600。"]
+    ],
+    check(){
+      const calc=recent("calculator");
+      return [
+        childrenOf("documents").some(([,f])=>f.kind==="text"&&f.name==="笔记.txt"&&f.text?.includes("Mac"))&&!!data.shellAliases?.ll,
+        !!data.security?.approvedApps?.includes("QuickBench.app")&&!!data.prefs.fileVault,
+        !!(calc&&calc.state.calcMode==="notes"&&data.mathNotes?.includes("总计")&&String(calc.state.value)==="600")
+      ];
+    },
+    end:"你已经把 zsh 管道重定向、Gatekeeper 放行、文件保险箱与数学笔记连成一套流畅的进阶工作流。"
   }
 ];
 function challengeCatalog(){

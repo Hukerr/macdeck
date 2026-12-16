@@ -65,7 +65,9 @@ const defaultPrefs = {
   shotTarget:"desktop",shotPreview:true,rememberFrame:true,
   showBackup:true,spring:true,mailBadges:true,shakePointer:true,
   widgetDim:"auto",hideWidgets:false,hideStageWidgets:false,
-  sameWall:false,wallFit:"cover"
+  sameWall:false,wallFit:"cover",
+  terminalProfile:"basic",terminalFontSize:13,
+  autoEmptyTrash:false,gatekeeper:"identified",fileVault:false,firewall:true
 };
 const photoData = {mount:"碧湖泛舟",sea:"海边日落",peaks:"雪山峡谷",lake:"湖畔木屋",trees:"森林小径",desert:"荒漠公路"};
 function freshData() {
@@ -274,7 +276,7 @@ function syncChrome() {
   drawBar();
   drawDock();
   drawWidgets();
-  refreshActivity();
+  if([...wins.values()].some(w=>w.app==="activity"))prepareActivityPro();
 }
 function focusWin(w=null) {
   if(w&&w===front&&visible(w)&&!w.el.hidden)return;
@@ -312,6 +314,7 @@ function closeWin(w=front,quit=false) {
   stopFlight(w);
   w.el.remove();
   wins.delete(w.id);
+  if(app==="activity"&&![...wins.values()].some(win=>win.app==="activity"))cleanupActivityPro();
   if(selectionWin===w){selectionWin=null;chosen=desktopSelection;}
   if(front===w) {
     front=null;
@@ -440,7 +443,7 @@ function launch(app,params={}) {
   if(reuse&&app==="finder"&&params.folder)restorePosition(w);
   else if(!reuse || Object.keys(params).length)draw(w);
   if(app==="text"||app==="notes")restoreTyping(w);
-  if(app==="terminal")readyPrompt(w);
+  if(app==="terminal")prepareTerminalPro(w);
   if(from)flyWindow(w,w.el.getBoundingClientRect(),from,true);
   if(!reuse&&data.prefs.animateOpen)bounce(app);
   if(restored) signal("restore",app);
@@ -464,8 +467,9 @@ function draw(w) {
     case "finder":html=finderView(w);break;
     case "settings":html=settingsView(w);break;
     case "phone":html=phoneView(w);break;
-    case "terminal":html=terminalView(w);break;
-    case "activity":html=activityView(w);break;
+    case "terminal":html=terminalProView(w);break;
+    case "activity":html=activityProView(w);break;
+    case "calculator":html=calculatorProView(w);break;
     case "store":html=storeView(w);break;
     case "shortcuts":html=shortcutView(w);break;
     case "music":html=musicView(w);break;
@@ -487,11 +491,11 @@ function draw(w) {
   if(w.app==="calendar")prepareCalendar(w);
   if(w.app==="settings")prepareSettings(w);
   if(w.app==="sketch")paint(w);
-  if(w.app==="terminal")readyPrompt(w);
+  if(w.app==="terminal")prepareTerminalPro(w);
   if(w.app==="text"||w.app==="notes")restoreFormat(w);
   if(w.app==="text")synchronizeLock(w);
   if(w.app==="notes"&&w.state.noteQuery)filterNotes(w,w.state.noteQuery);
-  if(w.app==="activity")refreshActivity();
+  if(w.app==="activity")prepareActivityPro(w);
   if(w.state.edit&&["photos","preview"].includes(w.app))setupPicture(w);
   if($(".imageview",w.el))fitPhoto(w);
 }

@@ -73,6 +73,7 @@ function promptTitle(t){
   return "guest@Mac "+(t.cwd==="home"?"~":directoryNames[t.cwd]||placeName(t.cwd))+" % ";
 }
 function readyPrompt(w){
+  if(typeof prepareTerminalPro==="function")return prepareTerminalPro(w);
   const field=$(".prompt-input",w.el),screen=$(".terminal-screen",w.el);
   if(!field)return;
   field.oninput=()=>currentShell(w).draft=field.value;
@@ -80,6 +81,7 @@ function readyPrompt(w){
   screen.scrollTop=screen.scrollHeight;
 }
 function insertTerminalPaths(w,ids){
+  if(typeof terminalProDrop==="function")return terminalProDrop(w,ids);
   const field=$(".prompt-input",w.el);
   if(!field)return;
   const paths=ids.map(id=>posixPath(id).replace(/([\s'"\\])/g,"\\$1"));

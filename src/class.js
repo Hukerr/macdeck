@@ -1,6 +1,6 @@
 "use strict";
 // Each step listens to the same command used by the desktop, menus and keyboard.
-const chapters=["先认路","把文件放对地方","像在 Mac 上工作","独立完成挑战","进阶实操","设备互联与文件管理","日常排障与效率","中文输入与多窗口实战","时间安排与待办","定制自己的 Mac","照片与 PDF 工作坊","多窗口与文件整理","笔记、输入与剪贴板","Safari 浏览与整理","访达搜索与批量整理","文稿与键盘工作坊","设置与控制中心"];
+const chapters=["先认路","把文件放对地方","像在 Mac 上工作","独立完成挑战","进阶实操","设备互联与文件管理","日常排障与效率","中文输入与多窗口实战","时间安排与待办","定制自己的 Mac","照片与 PDF 工作坊","多窗口与文件整理","笔记、输入与剪贴板","Safari 浏览与整理","访达搜索与批量整理","文稿与键盘工作坊","设置与控制中心","进阶工具与系统安全"];
 const openGuideSteps=[
   ["open:finder","点程序坞里的访达笑脸。","dock:finder"],
   ["dir:documents","选左侧的「文稿」。","go:documents"],
@@ -671,7 +671,8 @@ const lessons=[
   ...browserLessons,
   ...finderLessons,
   ...documentLessons,
-  ...systemLessons
+  ...systemLessons,
+  ...powerLessons
 ];
 const shortcuts=[
   ["系统设置中查找","⌘ F","Ctrl + F"],["系统设置后退与前进","⌘ [ / ]","Ctrl + [ / ]"],
@@ -765,7 +766,16 @@ const shortcuts=[
   ["切换访达边栏","⌥ ⌘ S","Ctrl + Alt + S"],["聚焦内分类搜索","⌘ 1 / 2 / 3 / 4","Ctrl + 1 / 2 / 3 / 4"],
   ["聚焦中定位文件","⌘ R","Ctrl + R"],["加入阅读列表","⇧ ⌘ D","Ctrl + Shift + D"],
   ["新建标签页","⌘ T","Ctrl + T"],["选中地址栏","⌘ L","Ctrl + L"],["添加书签","⌘ D","Ctrl + D"],
-  ["截全屏 / 区域 / 工具栏","⇧ ⌘ 3 / 4 / 5","Ctrl + Shift + 3 / 4 / 5"]
+  ["截全屏 / 区域 / 工具栏","⇧ ⌘ 3 / 4 / 5","Ctrl + Shift + 3 / 4 / 5"],
+  ["终端 · 搜索历史命令","⌃ R","Ctrl + R（终端）"],
+  ["终端 · 清除屏幕","⌘ K","Ctrl + K（终端）"],
+  ["终端 · 放大 / 缩小 / 还原字号","⌘ + / − / 0","Ctrl + = / − / 0（终端）"],
+  ["活动监视器 · 切换监控标签","⌘ 1 至 5","Ctrl + 1 至 5（活动监视器）"],
+  ["活动监视器 · 检查所选进程","⌘ I","Ctrl + I（活动监视器）"],
+  ["活动监视器 · 对所选进程取样","⌥ ⌘ S","Ctrl + Alt + S（活动监视器）"],
+  ["计算器 · 基本 / 科学 / 编程器 / 数学笔记","⌘ 1 至 4","Ctrl + 1 至 4（计算器）"],
+  ["计算器 · 开启或关闭单位换算","⌥ ⌘ C","Ctrl + Alt + C（计算器）"],
+  ["计算器 · 显示或隐藏历史记录","⌥ ⌘ S","Ctrl + Alt + S（计算器）"]
 ];
 const gestures=[
   ["右键菜单","双指轻点","两根手指放在一起，轻点一次。也可以按住 Control 再点按。","鼠标右键",2,"tap"],
@@ -865,7 +875,12 @@ const windowsTerms={
   "屏幕缩放":[150],"夜间模式":[151],"麦克风":[145],"耳机":[143,144,145],
   "音量":[144,145],"蓝牙":[143,144,145,149],"wifi":[146,147,148,149],"热点":[149],
   "网络连接":[146,147,148,149],"专注":[153,154],"滚动方向":[142],"电池":[152],"任务栏图标":[157],
-  "打印机":[74,75],"ctrl+p":[74,75],"合并pdf":[73,76],"压缩图片":[72],"图片转pdf":[73],"pdf拆分":[69,74]
+  "打印机":[74,75],"ctrl+p":[74,75],"合并pdf":[73,76],"压缩图片":[72],"图片转pdf":[73],"pdf拆分":[69,74],
+  "powershell":[158,159,167],"cmd":[158,159,167],"管道":[158],"重定向":[158],"别名":[159],"系统版本":[159],
+  "进程":[160,161,164],"内存占用":[160,161],"cpu":[160],"能耗":[160],"磁盘清理":[162],"存储感知":[162],"释放空间":[162],
+  "隐私":[163],"权限":[163],"gatekeeper":[163],"smartscreen":[163],"bitlocker":[163],"文件保险箱":[163],"防火墙":[163],
+  "开机启动":[164],"自启动":[164],"启动项":[164],"后台进程":[164],
+  "计算器":[3,165,166],"科学计算":[165],"单位换算":[165],"汇率":[165],"程序员":[166],"二进制":[166],"数学笔记":[166]
 };
 function lessonRows(){
   return chapters.map((chapter,i)=>{
@@ -935,7 +950,7 @@ function referencePage(tab,gesture=0){
 function clearWindows(){
   resetWeb();
   pendingSplit=null;hideTilePreview();tileLines.replaceChildren();stage.classList.remove("receiving","expanded");fnHeld=false;
-  stopEdgeDrag();endWidgetDrag();dismissPlanBanner();clearCalendarDrag();stopDemonstration();cancelMenuTracking();cancelPinyin();stopRecording(true);shotDelay=0;stopMusic();clearInteractions();cancelSpring();resetContinuity();cancelCountdown();cancelMotions();byId("shot-thumbnail").hidden=true;
+  stopEdgeDrag();endWidgetDrag();dismissPlanBanner();clearCalendarDrag();stopDemonstration();cancelMenuTracking();cancelPinyin();stopRecording(true);shotDelay=0;stopMusic();cleanupActivityPro();pendingLoginItems=false;clearInteractions();cancelSpring();resetContinuity();cancelCountdown();cancelMotions();byId("shot-thumbnail").hidden=true;
   closePop();closeModal();board.hidden=true;board.replaceChildren();
   for(const w of wins.values()){
     if(w.app==="sounds")stopBeat(w);
@@ -1006,7 +1021,7 @@ function snapshotLesson(){
   const pairing=board.className==="pairing"&&!board.hidden&&pendingSplit?{win:pendingSplit.w.id,side:pendingSplit.side,replace:pendingSplit.replace}:null;
   const filePanel=panelSnapshot();
   const stack=popupType==="download-stack"?{id:pop.dataset.folder,anchor:pop.dataset.anchor}:null;
-  const snapshot={index,challenge,step,targets,caret,data,systemPractice:lessons[index][0]===16?systemPracticeSnapshot():null,
+  const snapshot={index,challenge,step,targets,caret,data,powerPractice:lessons[index][0]===17?powerPracticeSnapshot():null,systemPractice:lessons[index][0]===16?systemPracticeSnapshot():null,
     documentPractice:lessons[index][0]===15?documentPracticeSnapshot(field):null,filePractice:lessons[index][0]===14?folderPracticeSnapshot():null,browser:lessons[index][0]===13?browserSnapshot():null,writing:writingLesson?writingSnapshot(field):null,converting,spot,filePanel,quickAttachment:viewer?.attachment?.id,pathInput:modalType==="path-picker"?$("input",shade).value:null,piles:[...expandedPiles],conflict:suspendedTransfer(),future,pairing,stack,calendarUndo,calendarRedo,editingPlan,updated:Date.now(),space,spaces,desktopSlots,windows,running:[...running],active,chosen,desktopSelection,clip,history,recentCopies,
     printing:printSettings(),quickId:viewer?.sequence[viewer.index],quickGrid:viewer?.grid,quickPage:viewer?.pdfPage,front:front?.id,selection:selectionWin?.id,modal:modalType,board:board.hidden?null:board.className};
   return structuredClone(snapshot);
@@ -1143,6 +1158,7 @@ function continueLesson(snapshot){
   if(lessons[index][0]===14)resumeFolderPractice(snapshot,task);
   if(lessons[index][0]===15)resumeDocumentPractice(snapshot,task);
   if(lessons[index][0]===16)resumeSystemPractice(snapshot,task);
+  if(lessons[index][0]===17)resumePowerPractice(snapshot,task);
   training.restoring=false;
 }
 function beginLesson(index,snapshot,challenge) {
@@ -1159,7 +1175,7 @@ function beginLesson(index,snapshot,challenge) {
   data=snapshot?.data||freshData();
   preparePlans();startSpaces();
   data.prefs={...defaultPrefs,...data.prefs};
-  if(!snapshot){data.widgets=[];prepareWindowPractice(index);prepareWriting(index);prepareBrowserLesson(index);prepareDocumentLesson(index);}
+  if(!snapshot){data.widgets=[];prepareWindowPractice(index);prepareWriting(index);prepareBrowserLesson(index);prepareDocumentLesson(index);preparePowerLesson(index);}
   if(challengeActive())delete challengeSaves[challenge];
   else {
     delete lessonsOnHold[index];
@@ -1265,6 +1281,7 @@ function hint(){
   if(modalType==="spot"&&selector==="spot")target=$("[data-input=spot]",shade);
   if(event==="marked:sea"&&!target)target=$("canvas",front?.el||document);
   if(event==="sentDevice:phone")note=modalType==="nearby"?"点一下「我的 iPhone」的头像。":"先按住右边的照片，再拖到头像上。";
+  if(lessons[index][0]===17)target=powerHint(event,target);
   if(lessons[index][0]===16)target=systemHint(event,target);
   if(lessons[index][0]===15){
     if(event==="fontApplied:24"&&!target)target=hintTarget("bar:format");
@@ -1511,6 +1528,7 @@ function signal(event,value,context){
   if(expected==="dir:tag-7"&&training.targets.tagFolder)expected="dir:"+training.targets.tagFolder;
   if(!expected||!(event===expected||event+":"+value===expected))return;
   const {targets}=training;
+  if(lessons[index][0]===17&&!validPowerStep(event,value,context,steps))return;
   if(lessons[index][0]===16&&!validSystemStep(event,value,context))return;
   if(lessons[index][0]===15&&!documentStep(event,value,context,steps))return;
   if(lessons[index][0]===14&&!validFinderStep(event,value,context,steps))return;

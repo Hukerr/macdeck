@@ -1,6 +1,6 @@
 "use strict";
 // Each step listens to the same command used by the desktop, menus and keyboard.
-const chapters=["先认路","把文件放对地方","像在 Mac 上工作","独立完成挑战","进阶实操","设备互联与文件管理","日常排障与效率","中文输入与多窗口实战","时间安排与待办","定制自己的 Mac","照片与 PDF 工作坊","多窗口与文件整理","笔记、输入与剪贴板","Safari 浏览与整理","访达搜索与批量整理","文稿与键盘工作坊","设置与控制中心","进阶工具与系统安全","联网服务与 Apple 智能"];
+const chapters=["先认路","把文件放对地方","像在 Mac 上工作","独立完成挑战","进阶实操","设备互联与文件管理","日常排障与效率","中文输入与多窗口实战","时间安排与待办","定制自己的 Mac","照片与 PDF 工作坊","多窗口与文件整理","笔记、输入与剪贴板","Safari 浏览与整理","访达搜索与批量整理","文稿与键盘工作坊","设置与控制中心","进阶工具与系统安全","联网服务与 Apple 智能",...(typeof devChapters!=="undefined"?devChapters:[])];
 const openGuideSteps=[
   ["open:finder","点程序坞里的访达笑脸。","dock:finder"],
   ["dir:documents","选左侧的「文稿」。","go:documents"],
@@ -673,7 +673,8 @@ const lessons=[
   ...documentLessons,
   ...systemLessons,
   ...powerLessons,
-  ...connectedLessons
+  ...connectedLessons,
+  ...(typeof devLessons!=="undefined"?devLessons:[])
 ];
 const shortcuts=[
   ["系统设置中查找","⌘ F","Ctrl + F"],["系统设置后退与前进","⌘ [ / ]","Ctrl + [ / ]"],
@@ -784,7 +785,8 @@ const shortcuts=[
   ["地图 · 搜索地点 / 路线规划","⌘ F / ⌘ R","搜索框 / 路线规划（地图）"],
   ["资讯 · 今日全部 / 稍后阅读 / 已收藏","⌘ 1 / 2 / 3","边栏智能视图（资讯）"],
   ["资讯 · 收藏 / 加入稍后阅读","⌘ D / ⇧ ⌘ D","工具栏星标 / 眼镜（资讯）"],
-  ["资讯 · 增大 / 减小 / 还原字号","⌘ + / − / 0","工具栏 A+ / A−（资讯）"]
+  ["资讯 · 增大 / 减小 / 还原字号","⌘ + / − / 0","工具栏 A+ / A−（资讯）"],
+  ...(typeof devShortcuts!=="undefined"?devShortcuts:[])
 ];
 const gestures=[
   ["右键菜单","双指轻点","两根手指放在一起，轻点一次。也可以按住 Control 再点按。","鼠标右键",2,"tap"],
@@ -897,7 +899,8 @@ const windowsTerms={
   "地图":[172],"导航":[172],"路线规划":[172],"卫星":[172],
   "广播":[173],"电台":[173],"白噪音":[173],"lofi":[173],
   "资讯":[174],"新闻":[174],"rss":[174],"订阅":[174],"稍后阅读":[174],
-  "实时联网":[175],"搜索引擎":[175],"openai":[175],"deepseek":[175],"ollama":[175]
+  "实时联网":[175],"搜索引擎":[175],"openai":[175],"deepseek":[175],"ollama":[175],
+  ...(typeof devWindowsTerms!=="undefined"?devWindowsTerms:{})
 };
 function lessonRows(){
   return chapters.map((chapter,i)=>{
@@ -967,7 +970,7 @@ function referencePage(tab,gesture=0){
 function clearWindows(){
   resetWeb();
   pendingSplit=null;hideTilePreview();tileLines.replaceChildren();stage.classList.remove("receiving","expanded");fnHeld=false;
-  stopEdgeDrag();endWidgetDrag();dismissPlanBanner();clearCalendarDrag();stopDemonstration();cancelMenuTracking();cancelPinyin();stopRecording(true);shotDelay=0;stopMusic();if(typeof cleanupRadio==="function")cleanupRadio();if(typeof closeSiri==="function")closeSiri();cleanupActivityPro();pendingLoginItems=false;clearInteractions();cancelSpring();resetContinuity();cancelCountdown();cancelMotions();byId("shot-thumbnail").hidden=true;
+  stopEdgeDrag();endWidgetDrag();dismissPlanBanner();clearCalendarDrag();stopDemonstration();cancelMenuTracking();cancelPinyin();stopRecording(true);shotDelay=0;stopMusic();if(typeof cleanupRadio==="function")cleanupRadio();if(typeof closeSiri==="function")closeSiri();if(typeof cleanupDevRuntime==="function")cleanupDevRuntime();if(typeof agentCleanup==="function")agentCleanup();cleanupActivityPro();pendingLoginItems=false;clearInteractions();cancelSpring();resetContinuity();cancelCountdown();cancelMotions();byId("shot-thumbnail").hidden=true;
   closePop();closeModal();board.hidden=true;board.replaceChildren();
   for(const w of wins.values()){
     if(w.app==="sounds")stopBeat(w);
@@ -1038,7 +1041,7 @@ function snapshotLesson(){
   const pairing=board.className==="pairing"&&!board.hidden&&pendingSplit?{win:pendingSplit.w.id,side:pendingSplit.side,replace:pendingSplit.replace}:null;
   const filePanel=panelSnapshot();
   const stack=popupType==="download-stack"?{id:pop.dataset.folder,anchor:pop.dataset.anchor}:null;
-  const snapshot={index,challenge,step,targets,caret,data,connectedPractice:lessons[index][0]===18?connectedPracticeSnapshot():null,powerPractice:lessons[index][0]===17?powerPracticeSnapshot():null,systemPractice:lessons[index][0]===16?systemPracticeSnapshot():null,
+  const snapshot={index,challenge,step,targets,caret,data,devPractice:[19,20].includes(lessons[index]?.[0])&&typeof devPracticeSnapshot==="function"?devPracticeSnapshot():null,connectedPractice:lessons[index][0]===18?connectedPracticeSnapshot():null,powerPractice:lessons[index][0]===17?powerPracticeSnapshot():null,systemPractice:lessons[index][0]===16?systemPracticeSnapshot():null,
     documentPractice:lessons[index][0]===15?documentPracticeSnapshot(field):null,filePractice:lessons[index][0]===14?folderPracticeSnapshot():null,browser:lessons[index][0]===13?browserSnapshot():null,writing:writingLesson?writingSnapshot(field):null,converting,spot,filePanel,quickAttachment:viewer?.attachment?.id,pathInput:modalType==="path-picker"?$("input",shade).value:null,piles:[...expandedPiles],conflict:suspendedTransfer(),future,pairing,stack,calendarUndo,calendarRedo,editingPlan,updated:Date.now(),space,spaces,desktopSlots,windows,running:[...running],active,chosen,desktopSelection,clip,history,recentCopies,
     printing:printSettings(),quickId:viewer?.sequence[viewer.index],quickGrid:viewer?.grid,quickPage:viewer?.pdfPage,front:front?.id,selection:selectionWin?.id,modal:modalType,board:board.hidden?null:board.className};
   return structuredClone(snapshot);
@@ -1177,6 +1180,7 @@ function continueLesson(snapshot){
   if(lessons[index][0]===16)resumeSystemPractice(snapshot,task);
   if(lessons[index][0]===17)resumePowerPractice(snapshot,task);
   if(lessons[index][0]===18)resumeConnectedPractice(snapshot,task);
+  if([19,20].includes(lessons[index][0])&&typeof resumeDevPractice==="function")resumeDevPractice(snapshot,task);
   training.restoring=false;
 }
 function beginLesson(index,snapshot,challenge) {
@@ -1194,7 +1198,7 @@ function beginLesson(index,snapshot,challenge) {
   data=snapshot?.data||freshData();
   preparePlans();startSpaces();
   data.prefs={...defaultPrefs,...data.prefs};
-  if(!snapshot){data.widgets=[];prepareWindowPractice(index);prepareWriting(index);prepareBrowserLesson(index);prepareDocumentLesson(index);preparePowerLesson(index);prepareConnectedLesson(index);}
+  if(!snapshot){data.widgets=[];prepareWindowPractice(index);prepareWriting(index);prepareBrowserLesson(index);prepareDocumentLesson(index);preparePowerLesson(index);prepareConnectedLesson(index);if(typeof prepareDevLesson==="function")prepareDevLesson(index);}
   if(challengeActive())delete challengeSaves[challenge];
   else {
     delete lessonsOnHold[index];
@@ -1302,6 +1306,7 @@ function hint(){
   if(modalType==="spot"&&selector==="spot")target=$("[data-input=spot]",shade);
   if(event==="marked:sea"&&!target)target=$("canvas",front?.el||document);
   if(event==="sentDevice:phone")note=modalType==="nearby"?"点一下「我的 iPhone」的头像。":"先按住右边的照片，再拖到头像上。";
+  if([19,20].includes(lessons[index][0])&&typeof devHint==="function")target=devHint(event,target);
   if(lessons[index][0]===18)target=connectedHint(event,target);
   if(lessons[index][0]===17)target=powerHint(event,target);
   if(lessons[index][0]===16)target=systemHint(event,target);
@@ -1555,6 +1560,10 @@ function signal(event,value,context){
       training.targets.wtApplied=value||true;
       save();
     }
+    if(/^(dev|agent)[A-Z]/.test(event)){
+      (training.targets.devSignals??={})[event+":"+value]=true;
+      save();
+    }
     return;
   }
   const {index,step}=training,steps=lessons[index][4];
@@ -1562,6 +1571,7 @@ function signal(event,value,context){
   if(expected==="dir:tag-7"&&training.targets.tagFolder)expected="dir:"+training.targets.tagFolder;
   if(!expected||!(event===expected||event+":"+value===expected))return;
   const {targets}=training;
+  if([19,20].includes(lessons[index][0])&&typeof validDevStep==="function"&&!validDevStep(event,value,context,steps))return;
   if(lessons[index][0]===18&&!validConnectedStep(event,value,context,steps))return;
   if(lessons[index][0]===17&&!validPowerStep(event,value,context,steps))return;
   if(lessons[index][0]===16&&!validSystemStep(event,value,context))return;

@@ -1,0 +1,2522 @@
+/* MacDeck v15.0 — Apple Silicon Developer Terminal, AI Coding Agents TUI & Localhost Preview */
+
+/* ==================== 1. High-Contrast ANSI Palette (Light & Dark Terminal Profiles) ==================== */
+
+.win.terminal{
+  --ansi-red:#c81e1e;
+  --ansi-green:#127a3d;
+  --ansi-yellow:#a16207;
+  --ansi-blue:#1d4ed8;
+  --ansi-magenta:#9333ea;
+  --ansi-cyan:#0e7490;
+  --ansi-gray:#6b7280;
+  --ansi-white:#1f2937;
+  --ansi-bg-red:rgba(220,38,38,.14);
+  --ansi-bg-green:rgba(22,163,74,.14);
+  --ansi-bg-yellow:rgba(202,138,4,.15);
+  --ansi-bg-blue:rgba(37,99,235,.14);
+  --agent-surface:color-mix(in srgb,var(--term-ink) 4.5%,var(--term-bg));
+  --agent-surface-2:color-mix(in srgb,var(--term-ink) 8%,var(--term-bg));
+  --agent-border:color-mix(in srgb,var(--term-ink) 14%,transparent);
+  --agent-diff-add-bg:rgba(22,163,74,.14);
+  --agent-diff-add-ink:#116434;
+  --agent-diff-del-bg:rgba(220,38,38,.14);
+  --agent-diff-del-ink:#b42318;
+  --agent-hunk-bg:rgba(14,116,144,.11);
+  --agent-hunk-ink:#0e7490;
+}
+
+body.dark .win.terminal[data-profile="basic"],
+.win.terminal[data-profile="pro"],
+.win.terminal[data-profile="homebrew"],
+.win.terminal[data-profile="ocean"],
+.win.terminal[data-profile="grass"]{
+  --ansi-red:#f87171;
+  --ansi-green:#4ade80;
+  --ansi-yellow:#fbbf24;
+  --ansi-blue:#60a5fa;
+  --ansi-magenta:#c084fc;
+  --ansi-cyan:#22d3ee;
+  --ansi-gray:#9ca3af;
+  --ansi-white:#f3f4f6;
+  --ansi-bg-red:rgba(248,113,113,.2);
+  --ansi-bg-green:rgba(74,222,128,.18);
+  --ansi-bg-yellow:rgba(251,191,36,.2);
+  --ansi-bg-blue:rgba(96,165,250,.2);
+  --agent-surface:color-mix(in srgb,var(--term-ink) 6%,var(--term-bg));
+  --agent-surface-2:color-mix(in srgb,var(--term-ink) 11%,var(--term-bg));
+  --agent-border:color-mix(in srgb,var(--term-ink) 18%,transparent);
+  --agent-diff-add-bg:rgba(34,197,94,.18);
+  --agent-diff-add-ink:#86efac;
+  --agent-diff-del-bg:rgba(248,113,113,.19);
+  --agent-diff-del-ink:#fca5a5;
+  --agent-hunk-bg:rgba(56,189,248,.16);
+  --agent-hunk-ink:#7dd3fc;
+}
+
+.win.terminal .ansi-bold{font-weight:700}
+.win.terminal .ansi-dim{opacity:.68}
+.win.terminal .ansi-italic{font-style:italic}
+.win.terminal .ansi-underline{text-decoration:underline}
+.win.terminal .ansi-red,.win.terminal .ansi-bright-red{color:var(--ansi-red)}
+.win.terminal .ansi-green,.win.terminal .ansi-bright-green{color:var(--ansi-green)}
+.win.terminal .ansi-yellow,.win.terminal .ansi-bright-yellow{color:var(--ansi-yellow)}
+.win.terminal .ansi-blue,.win.terminal .ansi-bright-blue{color:var(--ansi-blue)}
+.win.terminal .ansi-magenta,.win.terminal .ansi-bright-magenta{color:var(--ansi-magenta)}
+.win.terminal .ansi-cyan,.win.terminal .ansi-bright-cyan{color:var(--ansi-cyan)}
+.win.terminal .ansi-gray{color:var(--ansi-gray)}
+.win.terminal .ansi-white{color:var(--ansi-white)}
+.win.terminal .ansi-bg-red{background:var(--ansi-bg-red);border-radius:3px;padding:0 3px}
+.win.terminal .ansi-bg-green{background:var(--ansi-bg-green);border-radius:3px;padding:0 3px}
+.win.terminal .ansi-bg-yellow{background:var(--ansi-bg-yellow);border-radius:3px;padding:0 3px}
+.win.terminal .ansi-bg-blue{background:var(--ansi-bg-blue);border-radius:3px;padding:0 3px}
+
+/* ==================== 2. Zsh Prompt Themes (p10k / Starship / Robbyrussell) ==================== */
+
+.win.terminal .term-prompt-p10k,
+.win.terminal .term-prompt-starship,
+.win.terminal .term-prompt-robby{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  vertical-align:baseline;
+}
+
+.win.terminal .term-prompt-p10k .term-seg,
+.win.terminal .term-seg{
+  display:inline-flex;
+  align-items:center;
+  gap:3px;
+  padding:0 6px;
+  border-radius:4px;
+  font-size:.9em;
+  line-height:1.35;
+  font-weight:600;
+}
+
+.win.terminal .term-prompt-p10k .term-seg-dir,
+.win.terminal .term-seg-dir{
+  background:color-mix(in srgb,var(--ansi-blue) 22%,transparent);
+  color:var(--ansi-blue);
+}
+
+.win.terminal .term-prompt-p10k .term-seg-git,
+.win.terminal .term-seg-git,
+.win.terminal .term-git-pill{
+  background:color-mix(in srgb,var(--ansi-green) 18%,transparent);
+  color:var(--ansi-green);
+  padding:0 5px;
+  border-radius:4px;
+  font-size:.88em;
+  font-weight:600;
+}
+
+.win.terminal .term-seg-git.dirty,
+.win.terminal .term-git-pill.dirty,
+.win.terminal .term-seg-dirty{
+  background:color-mix(in srgb,var(--ansi-yellow) 20%,transparent);
+  color:var(--ansi-yellow);
+}
+
+.win.terminal .term-seg-venv,
+.win.terminal .term-venv-pill{
+  background:color-mix(in srgb,var(--ansi-magenta) 18%,transparent);
+  color:var(--ansi-magenta);
+  padding:0 5px;
+  border-radius:4px;
+  font-size:.86em;
+  font-weight:600;
+}
+
+.win.terminal .term-seg-node,
+.win.terminal .term-node-pill{
+  background:color-mix(in srgb,var(--ansi-cyan) 16%,transparent);
+  color:var(--ansi-cyan);
+  padding:0 5px;
+  border-radius:4px;
+  font-size:.86em;
+}
+
+.win.terminal .term-seg-err,
+.win.terminal .term-prompt-err{
+  color:var(--ansi-red);
+  font-weight:700;
+}
+
+.win.terminal .term-prompt-starship .term-p-dir{color:var(--ansi-cyan);font-weight:700}
+.win.terminal .term-prompt-starship .term-p-git{color:var(--ansi-magenta);font-weight:600}
+.win.terminal .term-prompt-starship .term-p-caret{color:var(--ansi-green);font-weight:700;margin:0 2px}
+.win.terminal .term-prompt-robby .term-p-arrow{color:var(--ansi-green);font-weight:700}
+.win.terminal .term-prompt-robby .term-p-arrow.err{color:var(--ansi-red)}
+.win.terminal .term-prompt-robby .term-p-dir{color:var(--ansi-cyan);font-weight:700}
+.win.terminal .term-prompt-robby .term-p-git{color:var(--ansi-blue);font-weight:600}
+
+/* ==================== 3. Ghost Autosuggestions & Interactive Tab Completion Popup ==================== */
+
+.win.terminal .term-input-wrap{
+  position:relative;
+  flex:1;
+  min-width:48px;
+  display:flex;
+  align-items:baseline;
+  overflow:hidden;
+}
+
+.win.terminal .term-input-wrap .prompt-input{
+  position:relative;
+  z-index:2;
+  width:100%;
+  background:transparent;
+}
+
+.win.terminal .term-ghost{
+  position:absolute;
+  left:0;
+  top:0;
+  right:0;
+  z-index:1;
+  pointer-events:none;
+  white-space:pre;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  color:var(--term-muted);
+  opacity:.52;
+  font:inherit;
+  line-height:inherit;
+  user-select:none;
+}
+
+.win.terminal .term-ghost-prefix{
+  color:transparent;
+  visibility:hidden;
+}
+
+.win.terminal .term-ac-pop{
+  position:relative;
+  z-index:8;
+  margin-top:6px;
+  padding:4px;
+  border-radius:9px;
+  background:var(--term-chrome);
+  border:1px solid var(--agent-border);
+  box-shadow:0 8px 22px rgba(0,0,0,.22);
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+  max-height:172px;
+  overflow-y:auto;
+  max-width:min(460px,100%);
+  contain:layout style;
+}
+
+.win.terminal .term-ac-item{
+  width:100%;
+  justify-content:space-between;
+  gap:10px;
+  padding:4px 8px;
+  border-radius:6px;
+  font-family:"Cascadia Mono","SF Mono",Consolas,monospace;
+  font-size:12px;
+  color:var(--term-ink);
+  text-align:left;
+  min-width:0;
+}
+
+.win.terminal .term-ac-item:hover,
+.win.terminal .term-ac-item.on{
+  background:color-mix(in srgb,var(--term-dir) 22%,transparent);
+  color:var(--term-ink);
+}
+
+.win.terminal .term-ac-item.on{
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--term-dir) 45%,transparent);
+}
+
+.win.terminal .term-ac-kind,
+.win.terminal .term-ac-desc{
+  font-size:11px;
+  color:var(--term-muted);
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+/* ==================== 4. Split Panes & Terminal Workspace Layout ==================== */
+
+.win.terminal .term-body,
+.win.terminal .term-workspace{
+  flex:1;
+  min-height:0;
+  min-width:0;
+  display:flex;
+  flex-direction:row;
+  overflow:hidden;
+  position:relative;
+  contain:layout style;
+}
+
+.win.terminal .term-main{
+  flex:1;
+  min-width:0;
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+}
+
+.win.terminal .term-panes{
+  flex:1;
+  min-height:0;
+  min-width:0;
+  display:flex;
+  overflow:hidden;
+  background:var(--term-border);
+  gap:1px;
+  contain:layout style;
+}
+
+.win.terminal .term-panes.row{flex-direction:row}
+.win.terminal .term-panes.col{flex-direction:column}
+
+.win.terminal .term-pane{
+  flex:1;
+  min-width:0;
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  background:var(--term-bg);
+  position:relative;
+  border-top:2px solid transparent;
+  contain:layout style paint;
+}
+
+.win.terminal .term-pane.active{
+  border-top-color:var(--term-dir);
+}
+
+.win.terminal .term-pane-head{
+  flex:none;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+  height:22px;
+  padding:0 8px;
+  font-size:11px;
+  background:var(--term-chrome);
+  color:var(--term-muted);
+  border-bottom:1px solid var(--term-border);
+}
+
+.win.terminal .term-pane.active .term-pane-head{
+  color:var(--term-ink);
+  font-weight:600;
+}
+
+.win.terminal .term-pane-close{
+  width:16px;
+  height:16px;
+  min-width:16px;
+  padding:0;
+  border-radius:4px;
+  font-size:12px;
+  color:var(--term-muted);
+}
+
+.win.terminal .term-pane-close:hover{
+  background:color-mix(in srgb,var(--term-ink) 14%,transparent);
+  color:var(--term-ink);
+}
+
+/* ==================== 5. Built-in vim & nano TUI Editor Overlay ==================== */
+
+.win.terminal .dev-editor-tui{
+  flex:1;
+  min-height:0;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  background:var(--term-bg);
+  color:var(--term-ink);
+  font-family:"Cascadia Mono","SF Mono",Consolas,"Courier New","Microsoft YaHei UI",monospace;
+  overflow:hidden;
+  contain:layout style;
+}
+
+.win.terminal .dev-editor-head,
+.win.terminal .dev-ed-head{
+  flex:none;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding:5px 10px;
+  background:var(--term-chrome);
+  border-bottom:1px solid var(--term-border);
+  font-size:12px;
+  min-width:0;
+}
+
+.win.terminal .dev-editor-title,
+.win.terminal .dev-ed-title{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  font-weight:600;
+}
+
+.win.terminal .dev-editor-actions,
+.win.terminal .dev-ed-actions{
+  display:flex;
+  align-items:center;
+  gap:4px;
+  flex:none;
+}
+
+.win.terminal .dev-editor-actions button,
+.win.terminal .dev-ed-actions button{
+  height:22px;
+  padding:0 8px;
+  border-radius:5px;
+  font-size:11.5px;
+  background:var(--agent-surface-2);
+  color:var(--term-ink);
+  border:1px solid var(--agent-border);
+}
+
+.win.terminal .dev-editor-actions button.save,
+.win.terminal .dev-ed-actions button.save{
+  background:color-mix(in srgb,var(--ansi-green) 22%,transparent);
+  color:var(--ansi-green);
+  border-color:color-mix(in srgb,var(--ansi-green) 42%,transparent);
+  font-weight:600;
+}
+
+.win.terminal .dev-editor-body,
+.win.terminal .dev-ed-body{
+  flex:1;
+  min-height:0;
+  display:flex;
+  overflow:hidden;
+}
+
+.win.terminal .dev-editor-gutter,
+.win.terminal .dev-ed-gutter{
+  flex:none;
+  width:40px;
+  padding:8px 6px 8px 4px;
+  text-align:right;
+  font-size:12px;
+  line-height:1.54;
+  color:var(--term-muted);
+  background:var(--agent-surface);
+  border-right:1px solid var(--term-border);
+  user-select:none;
+  overflow:hidden;
+  font-variant-numeric:tabular-nums;
+}
+
+.win.terminal .dev-editor-area,
+.win.terminal .dev-ed-area{
+  flex:1;
+  min-width:0;
+  min-height:0;
+  padding:8px 10px;
+  resize:none;
+  outline:none;
+  background:var(--term-bg);
+  color:var(--term-ink);
+  caret-color:var(--term-ink);
+  font-family:inherit;
+  font-size:var(--term-size,13px);
+  line-height:1.54;
+  tab-size:2;
+  white-space:pre;
+  overflow:auto;
+}
+
+.win.terminal .dev-editor-status,
+.win.terminal .dev-ed-status{
+  flex:none;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding:4px 10px;
+  background:var(--term-chrome);
+  border-top:1px solid var(--term-border);
+  font-size:11.5px;
+  min-width:0;
+  flex-wrap:wrap;
+}
+
+.win.terminal .dev-editor-mode,
+.win.terminal .dev-ed-mode{
+  padding:1px 7px;
+  border-radius:4px;
+  font-weight:700;
+  font-size:11px;
+  letter-spacing:.02em;
+}
+
+.win.terminal .dev-editor-mode.normal,
+.win.terminal .dev-ed-mode.normal{
+  background:color-mix(in srgb,var(--ansi-blue) 22%,transparent);
+  color:var(--ansi-blue);
+}
+
+.win.terminal .dev-editor-mode.insert,
+.win.terminal .dev-ed-mode.insert{
+  background:color-mix(in srgb,var(--ansi-green) 22%,transparent);
+  color:var(--ansi-green);
+}
+
+.win.terminal .dev-editor-mode.command,
+.win.terminal .dev-ed-mode.command{
+  background:color-mix(in srgb,var(--ansi-yellow) 24%,transparent);
+  color:var(--ansi-yellow);
+}
+
+.win.terminal .dev-editor-cmd,
+.win.terminal .dev-ed-cmdbar{
+  flex:none;
+  display:flex;
+  align-items:center;
+  gap:4px;
+  padding:4px 10px;
+  background:var(--term-bg);
+  border-top:1px solid var(--term-border);
+  font-size:12.5px;
+}
+
+.win.terminal .dev-editor-cmd input,
+.win.terminal .dev-ed-cmdinput{
+  flex:1;
+  min-width:0;
+  color:var(--term-ink);
+  font-family:inherit;
+  font-size:12.5px;
+}
+
+.win.terminal .dev-nano-bar,
+.win.terminal .dev-nano-keys{
+  flex:none;
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:6px;
+  padding:5px 10px;
+  background:var(--term-chrome);
+  border-top:1px solid var(--term-border);
+  font-size:11.5px;
+}
+
+.win.terminal .dev-nano-key{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  padding:2px 6px;
+  border-radius:4px;
+  color:var(--term-ink);
+  font-size:11.5px;
+}
+
+.win.terminal .dev-nano-key:hover{
+  background:var(--agent-surface-2);
+}
+
+.win.terminal .dev-nano-key b,
+.win.terminal .dev-nano-key kbd{
+  padding:0 4px;
+  border-radius:3px;
+  background:var(--term-ink);
+  color:var(--term-bg);
+  font-size:10.5px;
+  font-weight:700;
+}
+
+/* ==================== 6. Dev Inspector Drawer (Git / Ports / MCP / Context) ==================== */
+
+.win.terminal .dev-inspector{
+  flex:0 0 248px;
+  width:248px;
+  max-width:44%;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  background:var(--term-chrome);
+  border-left:1px solid var(--term-border);
+  color:var(--term-ink);
+  font-size:12px;
+  overflow:hidden;
+  contain:layout style;
+}
+
+.win.terminal .dev-insp-title{
+  flex:none;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+  padding:7px 9px 5px;
+  font-size:12px;
+  font-weight:700;
+  color:var(--term-ink);
+  border-bottom:1px solid var(--term-border);
+}
+
+.win.terminal .dev-insp-title>span{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+}
+
+.win.terminal .dev-insp-close{
+  width:22px;
+  height:22px;
+  min-width:22px;
+  padding:0;
+  border-radius:6px;
+  color:var(--term-muted);
+}
+
+.win.terminal .dev-insp-close:hover{
+  background:var(--agent-surface-2);
+  color:var(--term-ink);
+}
+
+.win.terminal .dev-insp-head{
+  flex:none;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+  padding:2px 0;
+  font-size:12px;
+  font-weight:600;
+  color:var(--term-ink);
+}
+
+.win.terminal .dev-insp-sec,
+.win.terminal .dev-insp-section{
+  display:flex;
+  flex-direction:column;
+  gap:7px;
+  min-width:0;
+}
+
+.win.terminal .dev-insp-label{
+  font-size:11px;
+  font-weight:600;
+  color:var(--term-muted);
+  margin-top:2px;
+}
+
+.win.terminal .dev-insp-list{
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+  min-width:0;
+}
+
+.win.terminal .dev-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:3px;
+  padding:1px 6px;
+  border-radius:999px;
+  font-size:10.5px;
+  font-weight:600;
+  background:var(--agent-surface-2);
+  color:var(--term-muted);
+  flex:none;
+}
+
+.win.terminal .dev-pill.ok{
+  background:color-mix(in srgb,var(--ansi-green) 16%,transparent);
+  color:var(--ansi-green);
+}
+
+.win.terminal .dev-badge{
+  display:inline-flex;
+  align-items:center;
+  padding:0 5px;
+  border-radius:4px;
+  font-family:"Cascadia Mono","SF Mono",Consolas,monospace;
+  font-size:10.5px;
+  font-weight:700;
+  background:var(--agent-surface-2);
+  color:var(--term-ink);
+  flex:none;
+}
+
+.win.terminal .dev-badge.add{
+  background:color-mix(in srgb,var(--ansi-green) 18%,transparent);
+  color:var(--ansi-green);
+}
+
+.win.terminal .dev-badge.mod{
+  background:color-mix(in srgb,var(--ansi-yellow) 20%,transparent);
+  color:var(--ansi-yellow);
+}
+
+.win.terminal .dev-btn{
+  height:23px;
+  padding:0 8px;
+  border-radius:6px;
+  font-size:11px;
+  font-weight:500;
+  background:var(--agent-surface-2);
+  color:var(--term-ink);
+  border:1px solid var(--agent-border);
+}
+
+.win.terminal .dev-btn:hover{
+  background:color-mix(in srgb,var(--term-dir) 18%,transparent);
+  border-color:color-mix(in srgb,var(--term-dir) 40%,transparent);
+}
+
+.win.terminal .dev-btn.danger{
+  color:var(--ansi-red);
+  border-color:color-mix(in srgb,var(--ansi-red) 35%,transparent);
+}
+
+.win.terminal .dev-btn.danger:hover{
+  background:color-mix(in srgb,var(--ansi-red) 16%,transparent);
+}
+
+.win.terminal .dev-insp-tabs{
+  flex:none;
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:2px;
+  padding:4px 6px 6px;
+  border-bottom:1px solid var(--term-border);
+}
+
+.win.terminal .dev-insp-tab{
+  height:24px;
+  padding:0 4px;
+  border-radius:6px;
+  font-size:11px;
+  font-weight:600;
+  color:var(--term-muted);
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+.win.terminal .dev-insp-tab:hover{
+  background:var(--agent-surface-2);
+  color:var(--term-ink);
+}
+
+.win.terminal .dev-insp-tab.on,
+.win.terminal .dev-insp-tab.active{
+  background:color-mix(in srgb,var(--term-dir) 20%,transparent);
+  color:var(--term-dir);
+}
+
+.win.terminal .dev-insp-body{
+  flex:1;
+  min-height:0;
+  overflow-y:auto;
+  overflow-x:hidden;
+  padding:8px;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+
+.win.terminal .dev-insp-section{
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+  min-width:0;
+}
+
+.win.terminal .dev-insp-card{
+  padding:7px 8px;
+  border-radius:8px;
+  background:var(--term-bg);
+  border:1px solid var(--agent-border);
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+  min-width:0;
+}
+
+.win.terminal .dev-insp-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+  min-width:0;
+}
+
+.win.terminal .dev-insp-row code,
+.win.terminal .dev-insp-row strong{
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  font-size:11.5px;
+}
+
+.win.terminal .dev-insp-row .dev-git-hash{
+  flex:none;
+  overflow:visible;
+  text-overflow:clip;
+  font-family:"Cascadia Mono","SF Mono",Consolas,monospace;
+  font-size:11px;
+  font-weight:600;
+  color:var(--ansi-cyan);
+}
+
+.win.terminal .dev-insp-row .dev-git-msg{
+  flex:1;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  font-size:11.5px;
+  color:var(--term-ink);
+}
+
+.win.terminal .dev-insp-row-btn{
+  width:100%;
+  padding:4px 6px;
+  border-radius:6px;
+  background:transparent;
+  color:var(--term-ink);
+  text-align:left;
+}
+
+.win.terminal .dev-insp-row-btn:hover{
+  background:var(--agent-surface-2);
+}
+
+.win.terminal .dev-http-row{
+  font-family:"Cascadia Mono","SF Mono",Consolas,monospace;
+  font-size:11px;
+  gap:5px;
+}
+
+.win.terminal .dev-http-row code{
+  flex:1;
+  min-width:0;
+}
+
+.win.terminal .dev-http-row small{
+  flex:none;
+  font-size:10.5px;
+  color:var(--term-muted);
+  font-variant-numeric:tabular-nums;
+}
+
+.win.terminal .dev-insp-pill,
+.win.terminal .dev-insp-port{
+  display:inline-flex;
+  align-items:center;
+  gap:3px;
+  padding:1px 6px;
+  border-radius:999px;
+  font-size:10.5px;
+  font-weight:600;
+  background:color-mix(in srgb,var(--ansi-green) 16%,transparent);
+  color:var(--ansi-green);
+  flex:none;
+}
+
+.win.terminal .dev-insp-pill.warn{
+  background:color-mix(in srgb,var(--ansi-yellow) 18%,transparent);
+  color:var(--ansi-yellow);
+}
+
+.win.terminal .dev-insp-pill.dim{
+  background:var(--agent-surface-2);
+  color:var(--term-muted);
+}
+
+.win.terminal .dev-insp-diff{
+  font-family:"Cascadia Mono","SF Mono",Consolas,monospace;
+  font-size:11px;
+  line-height:1.4;
+  padding:4px 6px;
+  border-radius:6px;
+  background:var(--agent-surface);
+  overflow-wrap:anywhere;
+}
+
+.win.terminal .dev-insp-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:4px;
+}
+
+.win.terminal .dev-insp-actions button{
+  height:22px;
+  padding:0 7px;
+  border-radius:5px;
+  font-size:11px;
+  background:var(--agent-surface-2);
+  color:var(--term-ink);
+  border:1px solid var(--agent-border);
+}
+
+.win.terminal .dev-insp-actions button:hover{
+  background:color-mix(in srgb,var(--term-dir) 18%,transparent);
+  border-color:color-mix(in srgb,var(--term-dir) 38%,transparent);
+}
+
+.win.terminal .dev-insp-empty{
+  padding:12px 6px;
+  text-align:center;
+  color:var(--term-muted);
+  font-size:11.5px;
+}
+
+@container (max-width: 920px){
+  .win.terminal .term-body:has(.term-panes) .dev-inspector,
+  .win.terminal .term-workspace:has(.term-panes) .dev-inspector{
+    position:absolute;
+    top:0;
+    right:0;
+    bottom:0;
+    width:238px;
+    max-width:74%;
+    z-index:12;
+    box-shadow:-8px 0 24px rgba(0,0,0,.28);
+  }
+}
+
+@container (max-width: 680px){
+  .win.terminal .dev-inspector{
+    position:absolute;
+    top:0;
+    right:0;
+    bottom:0;
+    width:236px;
+    max-width:78%;
+    z-index:12;
+    box-shadow:-8px 0 24px rgba(0,0,0,.28);
+  }
+}
+
+/* ==================== 7. AI Coding Agents TUI (Claude / Codex / Gemini / Aider) ==================== */
+
+.win.terminal .agent-tui{
+  --agent-accent:#d97757;
+  --agent-accent-soft:rgba(217,119,87,.14);
+  --agent-accent-border:rgba(217,119,87,.42);
+  flex:1;
+  min-height:0;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  background:var(--term-bg);
+  color:var(--term-ink);
+  overflow:hidden;
+  contain:layout style;
+}
+
+.win.terminal .agent-cli-claude{
+  --agent-accent:#d97757;
+  --agent-accent-soft:rgba(217,119,87,.15);
+  --agent-accent-border:rgba(217,119,87,.46);
+}
+
+.win.terminal .agent-cli-codex{
+  --agent-accent:#10b981;
+  --agent-accent-soft:rgba(16,185,129,.14);
+  --agent-accent-border:rgba(16,185,129,.44);
+}
+
+.win.terminal .agent-cli-gemini{
+  --agent-accent:#6366f1;
+  --agent-accent-soft:rgba(99,102,241,.15);
+  --agent-accent-border:rgba(99,102,241,.46);
+}
+
+.win.terminal .agent-cli-aider{
+  --agent-accent:#14b8a6;
+  --agent-accent-soft:rgba(20,184,166,.14);
+  --agent-accent-border:rgba(20,184,166,.44);
+}
+
+/* Header Card */
+.win.terminal .agent-header{
+  flex:none;
+  margin:8px 10px 4px;
+  padding:8px 10px;
+  border-radius:11px;
+  background:var(--agent-surface);
+  border:1.5px solid var(--agent-accent-border);
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  min-width:0;
+}
+
+.win.terminal .agent-cli-claude .agent-header{
+  background:linear-gradient(180deg,rgba(217,119,87,.11) 0%,var(--agent-surface) 100%);
+  border-color:rgba(217,119,87,.52);
+}
+
+.win.terminal .agent-cli-codex .agent-header{
+  border-radius:7px;
+  border-style:solid;
+  border-color:color-mix(in srgb,var(--term-ink) 26%,transparent);
+  background:var(--agent-surface);
+}
+
+.win.terminal .agent-cli-codex .agent-emblem{
+  font-family:"Cascadia Mono","SF Mono",Consolas,monospace;
+  font-size:11.5px;
+  letter-spacing:-.04em;
+  width:24px;
+  border-radius:5px;
+}
+
+.win.terminal .agent-cli-gemini .agent-header{
+  background:linear-gradient(135deg,rgba(79,124,255,.14),rgba(139,92,246,.14));
+  border-color:rgba(129,140,248,.52);
+}
+
+.win.terminal .agent-cli-gemini .agent-title{
+  letter-spacing:.08em;
+  background:linear-gradient(90deg,#60a5fa,#a78bfa,#c084fc);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+
+.win.terminal .agent-ctx-pill{
+  font-family:"Cascadia Mono","SF Mono",Consolas,monospace;
+  font-size:10px;
+  font-weight:700;
+  padding:1px 6px;
+  border-radius:999px;
+  background:rgba(99,102,241,.2);
+  color:var(--ansi-blue);
+}
+
+.win.terminal .agent-cli-aider .agent-header{
+  border-radius:8px;
+  border-left:3.5px solid var(--agent-accent);
+}
+
+/* Codex 2-column Metadata Grid */
+.win.terminal .agent-codex-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:4px 8px;
+  padding-top:3px;
+  border-top:1px dashed var(--agent-border);
+}
+
+.win.terminal .agent-kv-item{
+  display:inline-flex;
+  align-items:baseline;
+  justify-content:flex-start;
+  gap:5px;
+  padding:2px 4px;
+  border-radius:4px;
+  font-family:"Cascadia Mono","SF Mono",Consolas,monospace;
+  font-size:11px;
+  min-width:0;
+  overflow:hidden;
+  text-align:left;
+}
+
+.win.terminal button.agent-kv-item:hover{
+  background:var(--agent-accent-soft);
+}
+
+.win.terminal .agent-kv-item em{
+  font-style:normal;
+  color:var(--term-muted);
+  flex:none;
+}
+
+.win.terminal .agent-kv-item code{
+  color:var(--term-ink);
+  font-weight:600;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+.win.terminal .agent-kv-item.ok code{color:var(--ansi-green)}
+.win.terminal .agent-kv-item.miss code{color:var(--ansi-yellow)}
+
+/* Gemini Status Strip */
+.win.terminal .agent-gemini-strip{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:5px;
+  padding-top:4px;
+  border-top:1px solid rgba(129,140,248,.22);
+  font-family:"Cascadia Mono","SF Mono",Consolas,monospace;
+  font-size:11px;
+  color:var(--term-muted);
+}
+
+.win.terminal .agent-strip-link{
+  display:inline-flex;
+  align-items:center;
+  gap:3px;
+  padding:1px 5px;
+  border-radius:4px;
+  color:var(--term-ink);
+  font-size:11px;
+}
+
+.win.terminal .agent-strip-link:hover{background:var(--agent-accent-soft)}
+.win.terminal .agent-strip-link.ok{color:var(--ansi-green)}
+.win.terminal .agent-strip-link.miss{color:var(--ansi-yellow)}
+.win.terminal .agent-strip-sep{opacity:.45}
+.win.terminal .agent-strip-dir{opacity:.82}
+
+/* Aider Watched Files Bar */
+.win.terminal .agent-aider-meta{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:5px;
+}
+
+.win.terminal .agent-watch-bar{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:5px;
+  padding-top:4px;
+  border-top:1px dashed var(--agent-border);
+  font-size:11px;
+}
+
+.win.terminal .agent-watch-label{
+  display:inline-flex;
+  align-items:center;
+  gap:3px;
+  color:var(--term-muted);
+  flex:none;
+}
+
+.win.terminal .agent-watch-chip{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  padding:1px 6px;
+  border-radius:5px;
+  background:var(--agent-accent-soft);
+  border:1px solid var(--agent-accent-border);
+  font-family:"Cascadia Mono","SF Mono",Consolas,monospace;
+  font-size:11px;
+  color:var(--term-ink);
+}
+
+.win.terminal .agent-watch-drop{
+  width:14px;
+  height:14px;
+  min-width:14px;
+  padding:0;
+  border-radius:3px;
+  font-size:12px;
+  line-height:1;
+  color:var(--term-muted);
+}
+
+.win.terminal .agent-watch-drop:hover{
+  background:rgba(220,38,38,.2);
+  color:var(--ansi-red);
+}
+
+.win.terminal .agent-watch-add{
+  height:20px;
+  padding:0 6px;
+  border-radius:5px;
+  font-family:"Cascadia Mono","SF Mono",Consolas,monospace;
+  font-size:10.5px;
+  background:var(--agent-surface-2);
+  color:var(--agent-accent);
+  border:1px dashed var(--agent-accent-border);
+}
+
+.win.terminal .agent-watch-add:hover{background:var(--agent-accent-soft)}
+.win.terminal .agent-watch-empty{color:var(--term-muted);font-size:11px}
+
+.win.terminal .agent-header-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  min-width:0;
+}
+
+.win.terminal .agent-brand{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  min-width:0;
+}
+
+.win.terminal .agent-emblem{
+  display:inline-grid;
+  place-items:center;
+  width:22px;
+  height:22px;
+  border-radius:7px;
+  background:var(--agent-accent-soft);
+  color:var(--agent-accent);
+  font-size:13px;
+  font-weight:700;
+  flex:none;
+}
+
+.win.terminal .agent-title{
+  font-size:13px;
+  font-weight:700;
+  color:var(--term-ink);
+  white-space:nowrap;
+}
+
+.win.terminal .agent-ver{
+  font-family:"Cascadia Mono","SF Mono",Consolas,monospace;
+  font-size:11px;
+  color:var(--term-muted);
+}
+
+.win.terminal .agent-header-right{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  flex:none;
+}
+
+.win.terminal .agent-exit-btn{
+  height:22px;
+  padding:0 7px;
+  border-radius:6px;
+  font-size:11px;
+  font-family:"Cascadia Mono","SF Mono",Consolas,monospace;
+  background:var(--agent-surface-2);
+  color:var(--term-muted);
+  border:1px solid var(--agent-border);
+}
+
+.win.terminal .agent-exit-btn:hover{
+  color:var(--term-ink);
+  border-color:var(--agent-accent-border);
+}
+
+.win.terminal .agent-meta{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:5px;
+  min-width:0;
+}
+
+.win.terminal .agent-badge{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  height:21px;
+  padding:0 7px;
+  border-radius:6px;
+  font-size:11px;
+  font-family:"Cascadia Mono","SF Mono",Consolas,"Microsoft YaHei UI",monospace;
+  background:var(--agent-surface-2);
+  color:var(--term-ink);
+  border:1px solid var(--agent-border);
+  max-width:100%;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+.win.terminal button.agent-badge:hover{
+  border-color:var(--agent-accent-border);
+  background:var(--agent-accent-soft);
+}
+
+.win.terminal .agent-badge.model{
+  color:var(--agent-accent);
+  border-color:var(--agent-accent-border);
+  background:var(--agent-accent-soft);
+  font-weight:600;
+}
+
+.win.terminal .agent-badge.doc.ok{color:var(--ansi-green)}
+.win.terminal .agent-badge.doc.miss{color:var(--ansi-yellow)}
+.win.terminal .agent-badge.mcp{color:var(--ansi-cyan)}
+.win.terminal .agent-badge.live{
+  background:color-mix(in srgb,var(--ansi-green) 16%,transparent);
+  color:var(--ansi-green);
+  border-color:color-mix(in srgb,var(--ansi-green) 36%,transparent);
+}
+.win.terminal .agent-badge.config{
+  color:var(--ansi-blue);
+  border-color:color-mix(in srgb,var(--ansi-blue) 36%,transparent);
+  background:color-mix(in srgb,var(--ansi-blue) 10%,transparent);
+}
+.win.terminal .agent-badge.offline{
+  color:var(--term-muted);
+}
+
+/* Scrollable Transcript */
+.win.terminal .agent-transcript{
+  flex:1;
+  min-height:0;
+  min-width:0;
+  overflow-y:auto;
+  overflow-x:hidden;
+  padding:6px 12px 10px;
+  display:flex;
+  flex-direction:column;
+  gap:9px;
+  user-select:text;
+  contain:layout style;
+}
+
+.win.terminal .agent-turn{
+  min-width:0;
+  max-width:100%;
+}
+
+.win.terminal .agent-system-msg{
+  padding:7px 10px;
+  border-radius:9px;
+  background:var(--agent-surface);
+  border-left:3px solid var(--agent-accent);
+  font-size:12px;
+  line-height:1.55;
+  color:var(--term-muted);
+}
+
+.win.terminal .agent-user-msg{
+  display:flex;
+  align-items:baseline;
+  gap:7px;
+  padding:6px 10px;
+  border-radius:9px;
+  background:color-mix(in srgb,var(--agent-accent) 11%,transparent);
+  border:1px solid color-mix(in srgb,var(--agent-accent) 26%,transparent);
+  font-size:12.5px;
+  line-height:1.5;
+  overflow-wrap:anywhere;
+}
+
+.win.terminal .agent-user-caret{
+  color:var(--agent-accent);
+  font-weight:700;
+  flex:none;
+}
+
+.win.terminal .agent-mention-chip{
+  display:inline-block;
+  padding:0 5px;
+  border-radius:4px;
+  background:color-mix(in srgb,var(--ansi-blue) 18%,transparent);
+  color:var(--ansi-blue);
+  font-family:"Cascadia Mono","SF Mono",Consolas,monospace;
+  font-size:.92em;
+  font-weight:600;
+}
+
+.win.terminal .agent-slash-chip{
+  display:inline-block;
+  padding:0 5px;
+  border-radius:4px;
+  background:color-mix(in srgb,var(--ansi-magenta) 18%,transparent);
+  color:var(--ansi-magenta);
+  font-family:"Cascadia Mono","SF Mono",Consolas,monospace;
+  font-weight:600;
+}
+
+.win.terminal .agent-assistant-msg{
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  min-width:0;
+}
+
+.win.terminal .agent-think{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  font-size:11.5px;
+  color:var(--term-muted);
+}
+
+.win.terminal .agent-think.live{
+  color:var(--agent-accent);
+  font-weight:500;
+}
+
+.win.terminal .agent-live-tag{
+  font-style:normal;
+  font-size:10.5px;
+  padding:0 5px;
+  border-radius:4px;
+  background:color-mix(in srgb,var(--ansi-green) 16%,transparent);
+  color:var(--ansi-green);
+}
+
+/* Collapsible Tool Call Cards */
+.win.terminal .agent-tools-wrap{
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  min-width:0;
+}
+
+.win.terminal .agent-tool-card{
+  border-radius:8px;
+  background:var(--agent-surface);
+  border:1px solid var(--agent-border);
+  overflow:hidden;
+  min-width:0;
+}
+
+.win.terminal .agent-tool-card.claude-tree{
+  background:transparent;
+  border-color:color-mix(in srgb,var(--agent-accent) 20%,transparent);
+  border-radius:7px;
+}
+
+.win.terminal .agent-tool-card.claude-tree .agent-tool-head{
+  padding:4px 8px 2px;
+}
+
+.win.terminal .agent-tool-dot{
+  font-size:9px;
+  line-height:1;
+  flex:none;
+}
+.win.terminal .agent-tool-dot.ok{color:var(--ansi-green)}
+.win.terminal .agent-tool-dot.err{color:var(--ansi-red)}
+
+.win.terminal .agent-tool-card.claude-tree .agent-tool-chevron{
+  margin-left:auto;
+}
+
+.win.terminal .agent-tool-branch{
+  display:flex;
+  align-items:baseline;
+  gap:6px;
+  padding:0 8px 5px 15px;
+  font-family:"Cascadia Mono","SF Mono",Consolas,"Microsoft YaHei UI",monospace;
+  font-size:11px;
+  color:var(--term-muted);
+}
+
+.win.terminal .agent-tool-branch.err{color:var(--ansi-red)}
+.win.terminal .agent-branch-elbow{opacity:.6;flex:none}
+
+.win.terminal .agent-tool-head{
+  width:100%;
+  justify-content:flex-start;
+  gap:6px;
+  padding:5px 8px;
+  font-size:11.5px;
+  text-align:left;
+  color:var(--term-ink);
+  min-width:0;
+}
+
+.win.terminal .agent-tool-head:hover{
+  background:var(--agent-surface-2);
+}
+
+.win.terminal .agent-tool-chevron,
+.win.terminal .agent-tool-ic{
+  color:var(--term-muted);
+  display:inline-flex;
+  align-items:center;
+  flex:none;
+}
+
+.win.terminal .agent-tool-name{
+  font-family:"Cascadia Mono","SF Mono",Consolas,monospace;
+  font-weight:700;
+  color:var(--agent-accent);
+  flex:none;
+}
+
+.win.terminal .agent-tool-target{
+  font-family:"Cascadia Mono","SF Mono",Consolas,monospace;
+  font-size:11.5px;
+  color:var(--term-ink);
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+.win.terminal .agent-tool-sum{
+  margin-left:auto;
+  font-size:11px;
+  flex:none;
+  max-width:44%;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+.win.terminal .agent-tool-sum.ok{color:var(--ansi-green)}
+.win.terminal .agent-tool-sum.err{color:var(--ansi-red)}
+
+.win.terminal .agent-tool-body{
+  padding:6px 9px 8px;
+  border-top:1px solid var(--agent-border);
+  background:var(--term-bg);
+  max-height:170px;
+  overflow:auto;
+}
+
+.win.terminal .agent-tool-body code{
+  display:block;
+  font-family:"Cascadia Mono","SF Mono",Consolas,monospace;
+  font-size:11.5px;
+  line-height:1.45;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  color:var(--term-ink);
+}
+
+/* Rich Response Body */
+.win.terminal .agent-msg-body{
+  font-size:12.5px;
+  line-height:1.6;
+  color:var(--term-ink);
+  overflow-wrap:anywhere;
+}
+
+.win.terminal .agent-p{margin:0 0 4px}
+.win.terminal .agent-p:last-child{margin-bottom:0}
+.win.terminal .agent-list{margin:3px 0 5px;padding-left:18px}
+.win.terminal .agent-list li{margin:2px 0}
+.win.terminal .agent-quote{
+  margin:4px 0;
+  padding:4px 8px;
+  border-left:2.5px solid var(--ansi-yellow);
+  background:var(--ansi-bg-yellow);
+  border-radius:4px;
+  font-size:11.5px;
+}
+
+.win.terminal .agent-inline-code{
+  font-family:"Cascadia Mono","SF Mono",Consolas,monospace;
+  font-size:.9em;
+  padding:1px 5px;
+  border-radius:4px;
+  background:var(--agent-surface-2);
+  color:var(--term-ink);
+}
+
+.win.terminal .agent-code-block{
+  margin:5px 0;
+  border-radius:8px;
+  background:var(--agent-surface);
+  border:1px solid var(--agent-border);
+  overflow:hidden;
+}
+
+.win.terminal .agent-code-lang{
+  padding:3px 8px;
+  font-size:10.5px;
+  color:var(--term-muted);
+  border-bottom:1px solid var(--agent-border);
+  font-family:"Cascadia Mono","SF Mono",Consolas,monospace;
+}
+
+.win.terminal .agent-code-block code{
+  display:block;
+  padding:7px 9px;
+  font-family:"Cascadia Mono","SF Mono",Consolas,monospace;
+  font-size:11.5px;
+  line-height:1.48;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+
+.win.terminal .agent-stream-cursor{
+  display:inline-block;
+  color:var(--agent-accent);
+  margin-left:2px;
+}
+
+.win.terminal .agent-mcp-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:5px;
+  margin-top:2px;
+}
+
+/* Real Colored Unified Diff Viewer */
+.win.terminal .agent-diff{
+  border-radius:9px;
+  border:1px solid var(--agent-border);
+  background:var(--term-bg);
+  overflow:hidden;
+  min-width:0;
+}
+
+.win.terminal .agent-diff-head{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  padding:5px 9px;
+  background:var(--agent-surface);
+  border-bottom:1px solid var(--agent-border);
+  font-size:11.5px;
+  min-width:0;
+  flex-wrap:wrap;
+}
+
+.win.terminal .agent-diff-file{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  font-family:"Cascadia Mono","SF Mono",Consolas,monospace;
+  font-weight:600;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+.win.terminal .agent-diff-stats{
+  font-family:"Cascadia Mono","SF Mono",Consolas,monospace;
+  font-size:11px;
+  font-weight:700;
+}
+.win.terminal .agent-diff-stats .add{color:var(--ansi-green);font-style:normal}
+.win.terminal .agent-diff-stats .del{color:var(--ansi-red);font-style:normal}
+
+.win.terminal .agent-diff-pill{
+  padding:1px 6px;
+  border-radius:999px;
+  font-size:10.5px;
+  font-weight:600;
+}
+.win.terminal .agent-diff-pill.pending{
+  background:var(--ansi-bg-yellow);
+  color:var(--ansi-yellow);
+}
+.win.terminal .agent-diff-pill.applied{
+  background:var(--ansi-bg-green);
+  color:var(--ansi-green);
+}
+.win.terminal .agent-diff-pill.denied{
+  background:var(--ansi-bg-red);
+  color:var(--ansi-red);
+}
+.win.terminal .agent-diff-pill.superseded{
+  background:var(--agent-surface-2);
+  color:var(--term-muted);
+}
+.win.terminal .agent-diff-pill.workspace{
+  background:var(--ansi-bg-blue);
+  color:var(--ansi-blue);
+}
+
+.win.terminal .agent-diff-head-actions{
+  margin-left:auto;
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  flex:none;
+}
+
+.win.terminal .agent-mini-btn{
+  height:20px;
+  padding:0 6px;
+  border-radius:5px;
+  font-size:11px;
+  color:var(--term-muted);
+  background:var(--agent-surface-2);
+}
+
+.win.terminal .agent-mini-btn:hover{color:var(--term-ink)}
+
+.win.terminal .agent-diff-body{
+  font-family:"Cascadia Mono","SF Mono",Consolas,monospace;
+  font-size:11.5px;
+  line-height:1.48;
+  max-height:220px;
+  overflow-y:auto;
+  overflow-x:hidden;
+}
+
+.win.terminal .agent-diff-hunk{
+  padding:2px 9px;
+  background:var(--agent-hunk-bg);
+  color:var(--agent-hunk-ink);
+  font-size:11px;
+}
+
+.win.terminal .agent-diff-line{
+  display:grid;
+  grid-template-columns:28px 28px 14px minmax(0,1fr);
+  padding:1px 8px 1px 4px;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+
+.win.terminal .agent-diff-add{
+  background:var(--agent-diff-add-bg);
+  color:var(--agent-diff-add-ink);
+}
+
+.win.terminal .agent-diff-del{
+  background:var(--agent-diff-del-bg);
+  color:var(--agent-diff-del-ink);
+}
+
+.win.terminal .agent-diff-ctx{
+  color:var(--term-ink);
+  opacity:.85;
+}
+
+.win.terminal .agent-diff-ln{
+  text-align:right;
+  padding-right:5px;
+  opacity:.52;
+  font-variant-numeric:tabular-nums;
+  user-select:none;
+}
+
+.win.terminal .agent-diff-sign{
+  text-align:center;
+  font-weight:700;
+  user-select:none;
+}
+
+/* Verification & Commit Banners */
+.win.terminal .agent-test-banner,
+.win.terminal .agent-commit-banner{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  padding:6px 9px;
+  border-radius:8px;
+  font-size:12px;
+  font-weight:600;
+}
+
+.win.terminal .agent-test-banner.pass,
+.win.terminal .agent-commit-banner{
+  background:var(--agent-diff-add-bg);
+  color:var(--ansi-green);
+  border:1px solid color-mix(in srgb,var(--ansi-green) 34%,transparent);
+}
+
+.win.terminal .agent-test-banner.fail{
+  background:var(--agent-diff-del-bg);
+  color:var(--ansi-red);
+  border:1px solid color-mix(in srgb,var(--ansi-red) 34%,transparent);
+}
+
+/* Interactive Permission Approval Banner (single-row on wide viewports) */
+.win.terminal .agent-approve-slot{flex:none}
+
+.win.terminal .agent-approve-bar{
+  margin:0 10px 5px;
+  padding:6px 10px;
+  border-radius:9px;
+  background:color-mix(in srgb,var(--ansi-yellow) 12%,var(--term-chrome));
+  border:1.5px solid color-mix(in srgb,var(--ansi-yellow) 45%,transparent);
+  display:flex;
+  flex-direction:row;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:6px 10px;
+  min-width:0;
+}
+
+.win.terminal .agent-approve-info{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  font-size:11.5px;
+  color:var(--term-ink);
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+
+.win.terminal .agent-approve-info code{
+  font-family:"Cascadia Mono","SF Mono",Consolas,monospace;
+  font-weight:600;
+}
+
+.win.terminal .agent-approve-info .add{color:var(--ansi-green)}
+.win.terminal .agent-approve-info .del{color:var(--ansi-red)}
+
+.win.terminal .agent-approve-btns{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:5px;
+  flex:none;
+}
+
+.win.terminal .agent-approve-btn{
+  height:24px;
+  padding:0 9px;
+  border-radius:6px;
+  font-size:11px;
+  font-weight:600;
+  border:1px solid var(--agent-border);
+  background:var(--term-bg);
+  color:var(--term-ink);
+}
+
+.win.terminal .agent-approve-btn.yes{
+  background:color-mix(in srgb,var(--ansi-green) 22%,var(--term-bg));
+  border-color:color-mix(in srgb,var(--ansi-green) 52%,transparent);
+  color:var(--ansi-green);
+}
+
+.win.terminal .agent-approve-btn.always{
+  background:color-mix(in srgb,var(--ansi-blue) 18%,var(--term-bg));
+  border-color:color-mix(in srgb,var(--ansi-blue) 48%,transparent);
+  color:var(--ansi-blue);
+}
+
+.win.terminal .agent-approve-btn.no{
+  background:color-mix(in srgb,var(--ansi-red) 15%,var(--term-bg));
+  border-color:color-mix(in srgb,var(--ansi-red) 44%,transparent);
+  color:var(--ansi-red);
+}
+
+/* Quick Chips & Prompt Input */
+.win.terminal .agent-chips{
+  flex:none;
+  display:flex;
+  align-items:center;
+  gap:5px;
+  padding:2px 10px 5px;
+  overflow-x:auto;
+  scrollbar-width:none;
+}
+
+.win.terminal .agent-chips::-webkit-scrollbar{display:none}
+
+.win.terminal .agent-chip{
+  flex:none;
+  height:22px;
+  padding:0 8px;
+  border-radius:999px;
+  font-size:11px;
+  font-family:"Cascadia Mono","SF Mono",Consolas,"Microsoft YaHei UI",monospace;
+  background:var(--agent-surface);
+  color:var(--term-muted);
+  border:1px solid var(--agent-border);
+}
+
+.win.terminal .agent-chip:hover{
+  color:var(--term-ink);
+  border-color:var(--agent-accent-border);
+  background:var(--agent-accent-soft);
+}
+
+.win.terminal .agent-input-area{
+  flex:none;
+  position:relative;
+  padding:0 10px 6px;
+}
+
+.win.terminal .agent-ac-pop{
+  margin-bottom:5px;
+  padding:4px;
+  border-radius:9px;
+  background:var(--term-chrome);
+  border:1px solid var(--agent-border);
+  box-shadow:0 8px 20px rgba(0,0,0,.22);
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+  max-height:152px;
+  overflow-y:auto;
+}
+
+.win.terminal .agent-ac-item{
+  width:100%;
+  justify-content:space-between;
+  gap:10px;
+  padding:4px 8px;
+  border-radius:6px;
+  font-size:11.5px;
+  color:var(--term-ink);
+  min-width:0;
+}
+
+.win.terminal .agent-ac-item code{
+  font-family:"Cascadia Mono","SF Mono",Consolas,monospace;
+  color:var(--agent-accent);
+  font-weight:600;
+  flex:none;
+}
+
+.win.terminal .agent-ac-item span{
+  color:var(--term-muted);
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+.win.terminal .agent-ac-item:hover,
+.win.terminal .agent-ac-item.on{
+  background:var(--agent-accent-soft);
+}
+
+.win.terminal .agent-input-row{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  padding:5px 8px 5px 10px;
+  border-radius:10px;
+  background:var(--agent-surface);
+  border:1.5px solid var(--agent-border);
+  min-width:0;
+}
+
+.win.terminal .agent-input-row:focus-within{
+  border-color:var(--agent-accent);
+}
+
+.win.terminal .agent-input-caret{
+  color:var(--agent-accent);
+  font-weight:700;
+  font-size:14px;
+  flex:none;
+}
+
+.win.terminal .agent-input{
+  flex:1;
+  min-width:0;
+  height:24px;
+  font-family:"Cascadia Mono","SF Mono",Consolas,"Microsoft YaHei UI",monospace;
+  font-size:12.5px;
+  color:var(--term-ink);
+  caret-color:var(--agent-accent);
+  outline:none!important;
+}
+
+.win.terminal .agent-input::placeholder{
+  color:var(--term-muted);
+  opacity:.72;
+}
+
+.win.terminal .agent-send-btn{
+  flex:none;
+  width:26px;
+  height:24px;
+  border-radius:6px;
+  background:var(--agent-accent-soft);
+  color:var(--agent-accent);
+}
+
+.win.terminal .agent-send-btn:hover{
+  background:var(--agent-accent);
+  color:#fff;
+}
+
+/* Bottom Status Bar */
+.win.terminal .agent-status-bar{
+  flex:none;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding:4px 10px 6px;
+  border-top:1px solid var(--term-border);
+  background:var(--term-chrome);
+  font-size:11px;
+  color:var(--term-muted);
+  min-width:0;
+  overflow:hidden;
+}
+
+.win.terminal .agent-mode-btn{
+  height:21px;
+  padding:0 7px;
+  border-radius:6px;
+  font-size:11px;
+  font-family:"Cascadia Mono","SF Mono",Consolas,monospace;
+  font-weight:600;
+  background:var(--agent-surface-2);
+  color:var(--term-ink);
+  border:1px solid var(--agent-border);
+  flex:none;
+}
+
+.win.terminal .agent-mode-btn.mode-plan{
+  color:var(--ansi-cyan);
+  border-color:color-mix(in srgb,var(--ansi-cyan) 44%,transparent);
+}
+
+.win.terminal .agent-mode-btn.mode-acceptEdits{
+  color:var(--ansi-green);
+  border-color:color-mix(in srgb,var(--ansi-green) 44%,transparent);
+}
+
+.win.terminal .agent-mode-kbd{
+  font-style:normal;
+  font-size:10px;
+  opacity:.72;
+  margin-left:3px;
+}
+
+.win.terminal .agent-ctx-meter{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  font-variant-numeric:tabular-nums;
+  flex:none;
+}
+
+.win.terminal .agent-ctx-bar{
+  width:52px;
+  height:6px;
+  border-radius:999px;
+  background:var(--agent-surface-2);
+  overflow:hidden;
+  display:inline-block;
+}
+
+.win.terminal .agent-ctx-fill{
+  display:block;
+  height:100%;
+  border-radius:999px;
+  background:var(--agent-accent);
+}
+
+.win.terminal .agent-ctx-meter.warn .agent-ctx-fill{
+  background:var(--ansi-yellow);
+}
+
+.win.terminal .agent-status-meta{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-variant-numeric:tabular-nums;
+  min-width:0;
+  overflow:hidden;
+  white-space:nowrap;
+}
+
+@container (max-width: 640px){
+  .win.terminal .agent-status-keys,
+  .win.terminal .agent-mode-kbd{display:none}
+  .win.terminal .agent-header{margin:5px 8px 3px;padding:6px 8px;gap:4px}
+  .win.terminal .agent-codex-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .win.terminal .agent-transcript{padding:4px 9px 6px;gap:6px}
+  .win.terminal .agent-approve-bar{margin:0 8px 4px;padding:5px 8px;gap:4px}
+  .win.terminal .agent-approve-btn{height:22px;padding:0 7px;font-size:10.5px}
+  .win.terminal .agent-input-area{padding:0 8px 4px}
+  .win.terminal .agent-input-row{padding:3px 7px 3px 9px}
+  .win.terminal .agent-diff-line{grid-template-columns:22px 22px 12px minmax(0,1fr)}
+}
+
+/* ==================== 8. Safari Localhost Live Preview ==================== */
+
+.dev-local-page{
+  min-height:100%;
+  padding:20px 22px 28px;
+  background:linear-gradient(180deg,#f6f8fc 0%,#eef2f9 100%);
+  color:#181b24;
+  font-family:"Segoe UI Variable Text","Segoe UI","Microsoft YaHei UI",sans-serif;
+  overflow-x:hidden;
+  contain:layout style;
+}
+
+body.dark .dev-local-page{
+  background:linear-gradient(180deg,#181b22 0%,#12141a 100%);
+  color:#f0f2f7;
+}
+
+.dev-local-bar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:8px;
+  padding:8px 12px;
+  margin-bottom:16px;
+  border-radius:12px;
+  background:#ffffff;
+  border:1px solid rgba(15,23,42,.08);
+  box-shadow:0 2px 8px rgba(15,23,42,.05);
+}
+
+body.dark .dev-local-bar{
+  background:#222631;
+  border-color:rgba(255,255,255,.1);
+}
+
+.dev-local-badge{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:3px 9px;
+  border-radius:999px;
+  font-size:12px;
+  font-weight:600;
+  background:rgba(16,185,129,.14);
+  color:#047857;
+}
+
+body.dark .dev-local-badge{
+  background:rgba(52,211,153,.18);
+  color:#6ee7b7;
+}
+
+.dev-local-badge.warn{
+  background:rgba(245,158,11,.15);
+  color:#b45309;
+}
+
+body.dark .dev-local-badge.warn{
+  background:rgba(251,191,36,.18);
+  color:#fde68a;
+}
+
+.dev-local-hero{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:12px;
+  padding:18px 20px;
+  border-radius:16px;
+  background:linear-gradient(135deg,#2563eb 0%,#6366f1 100%);
+  color:#fff;
+  margin-bottom:16px;
+  box-shadow:0 8px 24px rgba(37,99,235,.22);
+}
+
+.dev-local-hero .dev-local-badge{
+  background:rgba(255,255,255,.18);
+  color:#fff;
+  margin-bottom:8px;
+}
+
+.dev-local-hero .dev-local-badge.ok{
+  background:rgba(16,185,129,.28);
+  color:#ecfdf5;
+}
+
+.dev-local-hero .dev-local-badge.warn{
+  background:rgba(251,191,36,.28);
+  color:#fef9c3;
+}
+
+.dev-local-hero .soft{
+  background:rgba(255,255,255,.18);
+  color:#fff;
+  height:30px;
+  padding:0 11px;
+  font-size:12.5px;
+}
+
+.dev-local-hero .soft:hover{
+  background:rgba(255,255,255,.28);
+}
+
+.dev-local-hero h1,
+.dev-local-hero h2{
+  font-size:20px;
+  font-weight:700;
+  margin:0 0 6px;
+}
+
+.dev-local-hero p{
+  margin:0;
+  font-size:13px;
+  opacity:.92;
+  line-height:1.55;
+}
+
+.dev-local-item{
+  padding:14px 16px;
+  border-radius:14px;
+  background:#ffffff;
+  border:1.5px solid rgba(15,23,42,.09);
+  box-shadow:0 2px 10px rgba(15,23,42,.04);
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  min-width:0;
+}
+
+body.dark .dev-local-item{
+  background:#222631;
+  border-color:rgba(255,255,255,.1);
+}
+
+.dev-local-item.ok{
+  border-color:rgba(22,163,74,.34);
+}
+
+.dev-local-item.bug{
+  border-color:rgba(220,38,38,.36);
+}
+
+.dev-local-item-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  font-size:14px;
+}
+
+.dev-local-tag{
+  padding:2px 8px;
+  border-radius:999px;
+  font-size:11px;
+  font-weight:700;
+  background:rgba(37,99,235,.12);
+  color:#1d4ed8;
+  flex:none;
+}
+
+body.dark .dev-local-tag{
+  background:rgba(96,165,250,.18);
+  color:#93c5fd;
+}
+
+.dev-local-price-row{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:8px;
+}
+
+.dev-local-orig{
+  font-size:12.5px;
+  opacity:.65;
+  text-decoration:line-through;
+}
+
+.dev-local-final{
+  font-size:20px;
+  font-weight:700;
+  font-variant-numeric:tabular-nums;
+}
+
+.dev-local-note{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  font-size:12px;
+  line-height:1.45;
+}
+
+.dev-local-note.ok{color:#15803d}
+.dev-local-note.bug{color:#dc2626}
+body.dark .dev-local-note.ok{color:#4ade80}
+body.dark .dev-local-note.bug{color:#f87171}
+
+.dev-local-json,
+.dev-local-cmd{
+  padding:10px 12px;
+  border-radius:10px;
+  background:#11131a;
+  color:#e5e7eb;
+  font-family:"Cascadia Mono","SF Mono",Consolas,monospace;
+  font-size:12px;
+  line-height:1.5;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+
+.dev-local-foot{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:14px;
+  padding:10px 12px;
+  border-radius:10px;
+  background:rgba(15,23,42,.04);
+  font-size:12px;
+  opacity:.82;
+}
+
+body.dark .dev-local-foot{
+  background:rgba(255,255,255,.05);
+}
+
+.dev-local-icon{
+  width:56px;
+  height:56px;
+  border-radius:16px;
+  display:grid;
+  place-items:center;
+  background:rgba(239,68,68,.12);
+  color:#dc2626;
+}
+
+body.dark .dev-local-icon{
+  background:rgba(248,113,113,.16);
+  color:#f87171;
+}
+
+.dev-local-url{
+  font-family:"Cascadia Mono","SF Mono",Consolas,monospace;
+  font-size:13px;
+  opacity:.78;
+}
+
+.dev-local-desc{
+  font-size:13px;
+  line-height:1.6;
+  opacity:.88;
+}
+
+.dev-local-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+  gap:12px;
+}
+
+.dev-local-card{
+  padding:14px 16px;
+  border-radius:14px;
+  background:#ffffff;
+  border:1px solid rgba(15,23,42,.08);
+  box-shadow:0 2px 10px rgba(15,23,42,.04);
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  min-width:0;
+}
+
+body.dark .dev-local-card{
+  background:#222631;
+  border-color:rgba(255,255,255,.1);
+}
+
+.dev-local-card h3{
+  font-size:14px;
+  font-weight:700;
+  margin:0;
+}
+
+.dev-local-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  font-size:13px;
+  padding:5px 0;
+  border-bottom:1px dashed rgba(100,116,139,.22);
+}
+
+.dev-local-row:last-child{border-bottom:0}
+
+.dev-local-result{
+  padding:10px 12px;
+  border-radius:10px;
+  font-family:"Cascadia Mono","SF Mono",Consolas,monospace;
+  font-size:12.5px;
+  background:rgba(37,99,235,.08);
+  border:1px solid rgba(37,99,235,.22);
+}
+
+body.dark .dev-local-result{
+  background:rgba(96,165,250,.12);
+  border-color:rgba(96,165,250,.28);
+}
+
+.dev-local-result.pass{
+  background:rgba(22,163,74,.11);
+  border-color:rgba(22,163,74,.32);
+  color:#15803d;
+}
+
+body.dark .dev-local-result.pass{
+  background:rgba(74,222,128,.14);
+  border-color:rgba(74,222,128,.34);
+  color:#86efac;
+}
+
+.dev-local-result.fail{
+  background:rgba(220,38,38,.11);
+  border-color:rgba(220,38,38,.32);
+  color:#b91c1c;
+}
+
+body.dark .dev-local-result.fail{
+  background:rgba(248,113,113,.15);
+  border-color:rgba(248,113,113,.35);
+  color:#fca5a5;
+}
+
+.dev-local-code,
+.dev-local-api{
+  margin:0;
+  padding:10px 12px;
+  border-radius:10px;
+  background:#11131a;
+  color:#e5e7eb;
+  font-family:"Cascadia Mono","SF Mono",Consolas,monospace;
+  font-size:12px;
+  line-height:1.5;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+
+.dev-local-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:4px;
+}
+
+.dev-local-btn{
+  height:30px;
+  padding:0 12px;
+  border-radius:8px;
+  font-size:12.5px;
+  font-weight:600;
+  background:rgba(37,99,235,.12);
+  color:#1d4ed8;
+}
+
+body.dark .dev-local-btn{
+  background:rgba(96,165,250,.18);
+  color:#93c5fd;
+}
+
+.dev-local-btn.primary{
+  background:#2563eb;
+  color:#fff;
+}
+
+.dev-local-offline{
+  max-width:520px;
+  margin:28px auto;
+  padding:22px 24px;
+  border-radius:16px;
+  background:#ffffff;
+  border:1px solid rgba(15,23,42,.1);
+  box-shadow:0 8px 24px rgba(15,23,42,.06);
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+
+body.dark .dev-local-offline{
+  background:#222631;
+  border-color:rgba(255,255,255,.1);
+}
+
+.dev-local-offline h2{
+  font-size:17px;
+  margin:0;
+}
+
+.dev-local-offline p{
+  margin:0;
+  font-size:13px;
+  opacity:.82;
+  line-height:1.6;
+}
+
+/* Safari Localhost HMR Banner & Interactive Price Playground */
+.dev-local-hmr{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  padding:7px 12px;
+  margin-bottom:12px;
+  border-radius:10px;
+  background:rgba(16,185,129,.13);
+  border:1px solid rgba(16,185,129,.34);
+  color:#047857;
+  font-size:12.5px;
+  font-family:"Cascadia Mono","SF Mono",Consolas,"Microsoft YaHei UI",monospace;
+}
+
+body.dark .dev-local-hmr{
+  background:rgba(52,211,153,.15);
+  border-color:rgba(52,211,153,.35);
+  color:#6ee7b7;
+}
+
+.dev-local-hmr code{
+  font-weight:700;
+}
+
+.dev-local-hmr span{
+  opacity:.78;
+}
+
+.dev-local-playground{
+  margin-top:12px;
+}
+
+.dev-local-presets{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:5px;
+}
+
+.dev-local-preset{
+  height:25px;
+  padding:0 9px;
+  border-radius:7px;
+  font-size:11.5px;
+  font-weight:600;
+  font-family:"Cascadia Mono","SF Mono",Consolas,monospace;
+}
+
+.dev-local-preset.picked{
+  background:#2563eb;
+  color:#fff;
+}
+
+.dev-local-pg-res{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:8px;
+  padding:8px 11px;
+  border-radius:9px;
+  background:rgba(15,23,42,.04);
+  font-size:12.5px;
+}
+
+body.dark .dev-local-pg-res{
+  background:rgba(255,255,255,.05);
+}
+
+.dev-local-pg-res code{
+  font-family:"Cascadia Mono","SF Mono",Consolas,monospace;
+  font-weight:600;
+}
+
+.dev-local-pg-res strong{
+  font-size:16px;
+  font-variant-numeric:tabular-nums;
+}
+
+.dev-local-pg-res strong.ok{color:#15803d}
+.dev-local-pg-res strong.bug{color:#dc2626}
+body.dark .dev-local-pg-res strong.ok{color:#4ade80}
+body.dark .dev-local-pg-res strong.bug{color:#f87171}

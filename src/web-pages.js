@@ -68,6 +68,14 @@ function webUrl(site){
 }
 function siteDetails(site,tab){
   if(Object.hasOwn(pages,site))return pages[site];
+  if(site?.startsWith("local~")){
+    if(typeof devLocalSiteDetails==="function")return devLocalSiteDetails(site);
+    const rest=site.slice(6);
+    const slash=rest.indexOf("/");
+    const port=slash<0?rest:rest.slice(0,slash);
+    const path=slash<0?"/":rest.slice(slash);
+    return {title:"localhost:"+port,sub:"http://localhost:"+port+path,glyph:"code",color:"#646cff",localDev:true,port:Number(port)||0,path};
+  }
   const url=webUrl(site);
   if(!url)return null;
   const hostname=new URL(url).hostname;

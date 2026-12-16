@@ -57,7 +57,7 @@ function findOnPage(w,raw){
   nextMatch(w,0);
 }
 function visitPage(address,privateWindow){
-  if(privateWindow||!practiceOnline()||!siteDetails(address))return;
+  if(privateWindow||(!practiceOnline()&&!address?.startsWith("local~"))||!siteDetails(address))return;
   data.visits=[address,...(data.visits||[]).filter(k=>k!==address)].slice(0,30);
   save();
 }
@@ -76,6 +76,11 @@ function siteId(url){
   const raw=url.trim().replace(/^https?:\/\//i,"").replace(/\/$/,"");
   const local=Object.keys(pages).find(k=>[k,k+".mac",pages[k].title].includes(raw.toLowerCase()));
   if(local)return local;
+  if(typeof devLocalSiteKey==="function"){
+    const lk=devLocalSiteKey(url);
+    if(lk)return lk;
+  }
+  if(/^local~\d+/.test(url.trim()))return url.trim();
   if(webUrl(url))return url;
   if(typeof safariResolveInput==="function"){
     const resolved=safariResolveInput(url);

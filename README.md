@@ -5,20 +5,20 @@
 # MacDeck
 
 **Master macOS on Windows before you ever buy a Mac.**  
-在 Windows 上提前练熟 macOS 的 **9.02 MB** 单文件液态玻璃交互桌面与实战舱
+在 Windows 上提前练熟 macOS 的 **9.66 MB** 单文件液态玻璃交互桌面与实战舱
 
-[![Release](https://img.shields.io/badge/Release-v14.2.0-087df5?style=flat-square)](https://github.com/Hukerr/macdeck/releases/latest)
+[![Release](https://img.shields.io/badge/Release-v15.0.0-087df5?style=flat-square)](https://github.com/Hukerr/macdeck/releases/latest)
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-0078d4?style=flat-square&logo=windows)](https://github.com/Hukerr/macdeck/releases/latest)
-[![Size](https://img.shields.io/badge/Single%20EXE-9.02%20MB-22ae62?style=flat-square)](https://github.com/Hukerr/macdeck/releases/latest)
-[![Curriculum](https://img.shields.io/badge/Curriculum-19%20Chapters%20·%20176%20Lessons%20·%201%2C317%20Steps-7c56d0?style=flat-square)](#19-章完整课程地图)
-[![Challenges](https://img.shields.io/badge/Challenges-18%20Scenarios-f48420?style=flat-square)](#19-章完整课程地图)
+[![Size](https://img.shields.io/badge/Single%20EXE-9.66%20MB-22ae62?style=flat-square)](https://github.com/Hukerr/macdeck/releases/latest)
+[![Curriculum](https://img.shields.io/badge/Curriculum-21%20Chapters%20·%20192%20Lessons%20·%201%2C422%20Steps-7c56d0?style=flat-square)](#21-章完整课程地图)
+[![Challenges](https://img.shields.io/badge/Challenges-21%20Scenarios-f48420?style=flat-square)](#21-章完整课程地图)
 [![Runtime](https://img.shields.io/badge/Engine-C%2B%2B17%20%2B%20WebView2-1f2937?style=flat-square)](#从源码编译)
 
 <p align="center">
-  <a href="https://github.com/Hukerr/macdeck/releases/latest"><strong>立即下载 v14.2.0</strong></a> ·
+  <a href="https://github.com/Hukerr/macdeck/releases/latest"><strong>立即下载 v15.0.0</strong></a> ·
   <a href="#视觉一览">视觉一览</a> ·
   <a href="#核心能力">核心能力</a> ·
-  <a href="#19-章完整课程地图">课程地图</a> ·
+  <a href="#21-章完整课程地图">课程地图</a> ·
   <a href="#windows-键位映射">键位对照</a> ·
   <a href="#从源码编译">从源码编译</a>
 </p>
@@ -35,13 +35,14 @@
 
 从 Windows 换到 Mac，最卡手的往往不是性能，而是肌肉记忆：红点关窗应用还在、回车是改名而不是打开、文件搬家不是 `Ctrl+X`、菜单栏会跟着前景窗口变、空格键能直接偷看一切……
 
-**MacDeck** 把一整套参考 **macOS Tahoe 26** 设计的液态玻璃桌面、**23 款仿真系统应用**、**176 节手把手实操互动课** 与 **内置一键软件更新** 塞进了一个 **9.02 MB 的绿色单文件 EXE**（`MacDeck.exe`）里——无需虚拟机、无需配置环境、双击即练，而且自带真实本地文件、Word（`.docx`）、离线 PDF 引擎、专业级终端/活动监视器/计算器、双引擎 Siri 与 Apple 智能写作工具、原生「天气 / 地图 / 资讯与 RSS」、Apple Music 广播电台与网页应用市场，以及按需开启的安全公网桥接与 Windows 本机只读硬件遥测。
+**MacDeck** 把一整套参考 **macOS Tahoe 26** 设计的液态玻璃桌面、**23 款仿真系统应用**、**192 节手把手实操互动课**、**高保真 Mac 编程开发环境与 4 大终端 AI 编程 Agent（Claude Code / Codex / Gemini CLI / Aider）** 以及 **内置一键软件更新** 塞进了一个 **9.66 MB 的绿色单文件 EXE**（`MacDeck.exe`）里——无需虚拟机、无需配置环境、双击即练，而且自带真实本地文件、Word（`.docx`）、离线 PDF 引擎、专业级终端/活动监视器/计算器、双引擎 Siri 与 Apple 智能写作工具、原生「天气 / 地图 / 资讯与 RSS」、Apple Music 广播电台与网页应用市场，以及按需开启的安全公网桥接与 Windows 本机只读硬件遥测。
 
 | 特性 | 说明 |
 |---|---|
-| **极致轻量 · 单文件绿色版** | 纯 C++17 + WebView2 静态链接，224 个前端/课程/素材资源全量内嵌于单一 `9.02 MB` EXE，免安装、无后台常驻、不改系统设置 |
-| **真动作判定的互动课堂** | 19 章 176 课 1,317 步 + 18 场不限顺序独立实战；每一步监听真实桌面事件、自动定位高亮气泡、支持暂停续学与错误纠正 |
-| **Windows 转岗肌肉记忆专训** | 40 道 Windows 对照、158 组快捷键速查、36 道交互式 Mac 键帽跟练、11 项触控板手势练习；支持用“控制面板”“Win+V”等词反查课程 |
+| **极致轻量 · 单文件绿色版** | 纯 C++17 + WebView2 静态链接，228 个前端/课程/素材资源全量内嵌于单一 `9.66 MB` EXE，免安装、无后台常驻、不改系统设置 |
+| **真动作判定的互动课堂** | 21 章 192 课 1,422 步 + 21 场不限顺序独立实战；每一步监听真实桌面事件、自动定位高亮气泡、支持暂停续学与错误纠正 |
+| **高保真 Mac 开发舱与 AI Agent** | 还原 Apple Silicon `arm64` / Homebrew / `nvm` / Vite / `uv` / pytest / Git / `vim` / `docker` / `ollama` 全栈终端、`⌘D` 分屏与 Dev 检查器，内置 `claude` / `codex` / `gemini` / `aider` 终端智能体 + MCP，并与 Safari `localhost:5173` Auto-HMR 和活动监视器 PID 实时闭环 |
+| **Windows 转岗肌肉记忆专训** | 48 道 Windows 对照、168 组快捷键速查、36 道交互式 Mac 键帽跟练、11 项触控板手势练习；支持用“控制面板”“Win+V”“WSL”等词反查课程 |
 | **联网仿真 + 智能套件 + 真机遥测** | 通过 C++ 安全公网桥接（内置 SSRF 防护）按需解锁真实天气、实时汇率、网页应用市场、Safari 直连、Siri & Apple 智能、地图路径规划、音乐电台、资讯 RSS、终端 `curl/ping/dns/whois/speedtest` 与只读本机硬件遥测及双向剪贴板；进入课堂自动切回 100% 离线沙盒 |
 | **不止是玩具 · 支持真实文档** | 自由桌面支持导入/导出电脑真实文件与真 ZIP，读写编辑 `.txt` / `.rtf` / `.docx` / `.html`，内置离线 PDF 引擎与打印另存可检索 PDF |
 | **原生「软件更新」一键升级** | 在 **系统设置 → 通用 → 软件更新** 中按需检查 GitHub Releases（零后台联网），支持下载进度、SHA-256 校验、自动保存进度后原子替换并重启 |
@@ -54,7 +55,7 @@
   <tr>
     <td width="50%">
       <img src="docs/screenshots/course-hub.png" alt="Mac 课堂主界面" />
-      <p align="center"><strong>Mac 课堂总览</strong> — 176 节互动课、18 场实战、Windows 对照与触控板手势一站入口</p>
+      <p align="center"><strong>Mac 课堂总览</strong> — 192 节互动课、21 场实战、Windows 对照与触控板手势一站入口</p>
     </td>
     <td width="50%">
       <img src="docs/screenshots/interactive-lesson.png" alt="互动课程实时气泡指引" />
@@ -151,6 +152,16 @@
       <p align="center"><strong>资讯与 RSS 杂志阅读器（v14.1 新增）</strong> — RSS 2.0 / Atom 1.0 订阅解析、XSS/CSP 净洗沙盒、字号调节与一键存入备忘录</p>
     </td>
   </tr>
+  <tr>
+    <td width="50%">
+      <img src="docs/screenshots/dev-terminal-pro.png" alt="Mac 仿真开发终端双分屏与 Dev 检查器" />
+      <p align="center"><strong>Mac 开发终端 Pro + Dev 检查器（v15.0 新增）</strong> — 双行 Powerlevel10k 分屏、Vite/Vitest/Git/<code>lsof</code>/<code>jq</code> 与 Git/端口/MCP/上下文侧栏</p>
+    </td>
+    <td width="50%">
+      <img src="docs/screenshots/dev-ai-agents-hmr.png" alt="Claude Code 终端智能体与 Safari Auto-HMR 活动监视器闭环" />
+      <p align="center"><strong>AI 编程 Agent + Auto-HMR 闭环（v15.0 新增）</strong> — Claude Code 彩色 Unified Diff 审批栏、Safari <code>localhost:5173</code> 热更新与活动监视器实时 PID 联控</p>
+    </td>
+  </tr>
 </table>
 
 ---
@@ -216,14 +227,33 @@
 - **C++17 原生宿主缓存与 WebView2 最小化挂起**：内嵌资源查找升级为 `O(1)` 哈希表与 `Cache-Control: public, max-age=31536000, immutable` 不可变强缓存（焦点切换资源请求减少 **98.4%**）；主窗口最小化自动调用 WebView2 `TrySuspend` 与 `LOW` 内存目标并挂起遥测线程；双向剪贴板改用 Windows 原生 `AddClipboardFormatListener` 零线程事件监听，公网桥接复用持久化 WinHTTP 会话。
 - **实测 60fps 锁帧表现**：20 项端到端基准场景总掉帧（`>33.3ms`）由 `490` 降至 `51`（**-89.6%**），窗口拖拽、缩放、程序坞悬停放大、控制中心展开、备忘录/文本编辑打字与活动监视器滚动均稳锁 **60fps（0 掉帧）**。
 
+### 9. Mac 仿真编程开发环境与 AI 编程 Agent（v15.0.0 新增）
+- **高保真 macOS 全栈开发工具链与终端 Pro 升级（`src/dev-env.js` / `src/terminal.js`）**：完整仿真 Apple Silicon（`arm64`）工程日常——内置 `xcode-select`、`arch`、Homebrew（`/opt/homebrew`、`brew doctor/install/list`）、`nvm` / Node.js / `npm test`（Vitest）/ `npm run dev &`（Vite）、Python `uv venv` / `source .venv/bin/activate` / `pip` / `pytest` / `python3 -c`、真实 Git 仓库分支工作流（`git status/switch/diff/add/commit/log/worktree`）、`vim` / `nano` 终端模态代码编辑器、`ssh-keygen -t ed25519`、`chmod 600`、`xattr -d com.apple.quarantine`、`gh`、`lsof -i`、`curl | jq`、`tmux`、`docker compose` 与 `ollama` 本地模型；终端支持双行 **Powerlevel10k / Starship / Oh My Zsh** 提示符主题、`⌘D` 垂直分屏、Tab 路径/子命令补全、灰色幽灵历史建议、`!!` 与 `2>&1` POSIX 重定向，以及可随时拉开的 **Dev 检查器**（`Git / 端口 / MCP / 上下文` 四标签工程侧栏）。
+- **四大终端 AI 编程 Agent + MCP 协议生态（`src/dev-agents.js`）**：在真实项目根目录直接启动 **`claude`（Claude Code）**、**`codex`（OpenAI Codex CLI）**、**`gemini`（Google Gemini CLI）** 与 **`aider`（Aider Git Pair）** 沉浸式 TUI；支持 `Shift+Tab` 切换只读 **Plan 模式**、`/init` 生成 `CLAUDE.md`、`@file` 与 `/slash` 自动补全菜单、红绿 **Unified Diff 审阅与权限审批栏**（允许本次 / 自动允许编辑 / 拒绝）、`claude mcp add/list` 外部工具注册，以及 `git diff | gemini -p` Unix 管道代码审查；课堂与实战内 100% 离线确定性本地引擎驱动，自由桌面可一键配置接入真实 OpenAI / DeepSeek / 本地 Ollama 等兼容接口。
+- **代码 ↔ 测试 ↔ Safari `localhost:5173` Auto-HMR ↔ 活动监视器四端闭环**：在终端用 `npm run dev &` 拉起本地 Vite 开发服后，可在 Safari 访问 `http://localhost:5173` 实时联调并内置折扣验算互动面板；无论是用 `vim` 手改源码还是在 Claude Code 批准 Diff 写入，都会毫秒级触发 Safari **Vite Auto-HMR** 热更新并联动 Vitest 变绿，同时在 **活动监视器** 中实时映射 `node (vite :5173)` 与 `claude` 等真实 PID 进程（支持图形化一键停止释放端口，关闭分屏/标签页/终端窗口时自动发送 SIGHUP 零残留清理）。
+- **第 20–21 章开发者与 AI 编程课程（`src/dev-lessons.js`）**：新增 **第 20 章「Mac 编程开发环境搭建与工程实战」**（8 课，L177–L184）与 **第 21 章「AI 编程 Agent 与终端智能体实战」**（8 课，L185–L192），共计 **16 课 105 步**、**3 场开发者独立实战**（#19–#21）、**8 道 Windows→Mac 开发环境对照** 与 **10 组终端/Agent 快捷键**，全程在 60fps 锁帧与零空闲定时器下流畅运行。
+
+<table>
+  <tr>
+    <td width="50%">
+      <img src="docs/screenshots/dev-terminal-pro.png" alt="Mac 开发终端 Pro 双分屏与 Dev 检查器" />
+      <p align="center"><strong>Mac 开发终端 Pro + Dev 检查器</strong> — Powerlevel10k 双分屏、<code>npm run dev</code> / <code>lsof</code> / <code>jq</code> / Vitest 与 Git 检查器</p>
+    </td>
+    <td width="50%">
+      <img src="docs/screenshots/dev-ai-agents-hmr.png" alt="Claude Code 审批栏、Safari Auto-HMR 与活动监视器闭环" />
+      <p align="center"><strong>AI 编程 Agent + Auto-HMR 闭环</strong> — Claude Code Diff 审批栏、Safari <code>localhost:5173</code> 热更新与活动监视器实时 PID</p>
+    </td>
+  </tr>
+</table>
+
 ---
 
-## 19 章完整课程地图
+## 21 章完整课程地图
 
 <details>
-<summary><strong>点击展开全部 19 章（176 节课 · 1,317 步）与 18 场独立实战清单</strong></summary>
+<summary><strong>点击展开全部 21 章（192 节课 · 1,422 步）与 21 场独立实战清单</strong></summary>
 
-### 互动实操课程（176 课）
+### 互动实操课程（192 课）
 
 | 章节 | 主题 | 课数 |
 |---|---|---:|
@@ -246,14 +276,17 @@
 | 17 | 设置与控制中心（设置搜索、蓝牙耳机、独立音轨、Wi-Fi、缩放/夜览、电池、专注与通知） | 16 课 |
 | 18 | 进阶工具与系统安全（终端管道与别名、活动监视器取样、储存空间、隐私与 Gatekeeper、登录项、计算器编程器与数学笔记） | 10 课 |
 | 19 | 联网服务与 Apple 智能（天气、网页应用、Siri 控桌面、写作工具、地图路线、音乐电台、资讯与 RSS、AI 设置） | 8 课 |
+| 20 | Mac 编程开发环境搭建与工程实战（Homebrew/arm64、nvm/Vite、uv/pytest、Git/vim、SSH/chmod/xattr、lsof/jq、p10k/分屏/Dev 面板、tmux/Docker/Ollama） | 8 课 |
+| 21 | AI 编程 Agent 与终端智能体实战（Claude Code、Plan 模式与 @file、Diff 审批闭环、MCP 生态、Codex CLI、Gemini CLI 管道审查、Aider Git 结对、多 Agent 与 worktree） | 8 课 |
 
-### 独立实战（18 场）
+### 独立实战（21 场）
 
 1. 两份车票，一份原件　2. 晚点通知　3. 把木屋带回家　4. 给日落做张封面  
 5. 整理下载文件夹　6. 做一张出发看板　7. 给小满的迷你手册　8. 出发前的双窗口工作台  
 9. 摄影师的出门清单　10. 没有信号的周末　11. 给照片挑两张主角　12. 交一份能改的行程单  
 13. 登上安静车厢　14. 在咖啡店临时办公　15. 系统体检与空间清理　16. 命令行与全能计算工作流  
-17. 智能出行与资讯筹备　18. 打造你的专属智能工作台
+17. 智能出行与资讯筹备　18. 打造你的专属智能工作台　19. 搭建全栈开发环境并打通本地预览  
+20. AI 驱动修复折扣 Bug 并分支提交　21. MCP 扩展、Python 排障与端口冲突清理
 
 </details>
 
@@ -280,15 +313,15 @@
 
 ## 下载与快速开始
 
-1. 前往 [**Releases 页面**](https://github.com/Hukerr/macdeck/releases/latest) 直接下载单文件 `MacDeck.exe`（约 `9.02 MB`，免解压、免安装，双击即可运行）。
+1. 前往 [**Releases 页面**](https://github.com/Hukerr/macdeck/releases/latest) 直接下载单文件 `MacDeck.exe`（约 `9.66 MB`，免解压、免安装，双击即可运行）。
 2. 系统要求：**Windows 10 / 11（64 位 x64）** + **Microsoft Edge WebView2 运行时**（Win11 及大多数 Win10 已自带）。
 3. 首次运行若 Windows SmartScreen 弹出“未知发布者”提示，点击 **更多信息 → 仍要运行** 即可（本地自编译，无商业签名证书）。
 4. 后续升级可直接在程序内打开 **系统设置 → 通用 → 软件更新** 检查并一键更新，旧版练习进度与自由桌面自动延续。
 
 ```text
-版本：v14.2.0 (Windows x64)
-EXE 大小：9,457,152 bytes (9.02 MiB)
-SHA-256：5193E4CDE72E2444846B270180098A75D1811700DDFF290442D03F47B6603979
+版本：v15.0.0 (Windows x64)
+EXE 大小：10,128,896 bytes (9.66 MiB)
+SHA-256：ACB165EECA5EF8AA3BEA8A9ED7438CBC8EDCDA0A4E038AB7E5265F62C41638D5
 ```
 
 ---
@@ -325,13 +358,14 @@ python -B -X utf8 .\host\build.py
 │   ├── build.py           # 单文件静态链接与资源打包构建脚本
 │   └── app.ico            # 应用程序图标
 ├── src/
-│   ├── index.html         # 模拟桌面主入口（99 JS / 26 CSS / 素材共 224 文件）
+│   ├── index.html         # 模拟桌面主入口（102 JS / 27 CSS / 素材共 228 文件）
 │   ├── core.js / shell.js # 窗口管理、命令路由、快捷键与存储协同
 │   ├── updater.js         # 「软件更新」前端状态机与系统设置界面
+│   ├── dev-env.js / dev-agents.js / dev-lessons.js                     # v15.0 仿真全栈开发环境、4 大 AI 编程 Agent 与第 20-21 章课程
 │   ├── siri-ai.js / maps.js / radio.js / news-rss.js                   # v14.1 Siri 与写作工具、地图、音乐电台与资讯 RSS
 │   ├── live-services.js / weather.js / webapps.js / live-tools.js      # v14 实时联网、天气、网页应用与真机遥测
 │   ├── terminal.js / activity.js / system-security.js / calculator.js  # v13 进阶工具与系统安全
-│   ├── class.js / *-lessons.js / connected-lessons.js / challenges.js  # 176 节互动课与 18 场实战
+│   ├── class.js / *-lessons.js / connected-lessons.js / challenges.js  # 192 节互动课与 21 场实战
 │   ├── system-controls.js / devices.js / networks.js / display.js / focus-modes.js
 │   ├── pdf-engine.js / word-documents.js / rtf.js / printing.js / archives.js
 │   └── assets/            # 图标、壁纸、示例照片、示例 PDF、PDF.js 离线组件

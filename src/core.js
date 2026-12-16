@@ -42,7 +42,7 @@ const appInfo = {
   preview:["预览",746,506,"Preview 图片 查看器"], shot:["截屏",0,0,"截图 Screenshot"],
   shortcuts:["快捷指令",802,526,"自动化 shortcuts 快捷方式"],music:["音乐",807,515,"Music 播放器 歌曲"],
   contacts:["通讯录",752,490,"Contacts 联系人 名片"],
-  terminal:["终端",724,450,"Terminal 控制台 命令行 shell"],activity:["活动监视器",746,494,"Activity Monitor 任务管理器 强制退出"],time:["时间机器",0,0,"Time Machine 备份 恢复"],
+  terminal:["终端",860,540,"Terminal 控制台 命令行 shell zsh git brew claude codex gemini ai agent 开发"],activity:["活动监视器",746,494,"Activity Monitor 任务管理器 强制退出"],time:["时间机器",0,0,"Time Machine 备份 恢复"],
   phone:["iPhone 镜像",334,639,"手机 镜像 隔空投送 AirDrop 接力 Handoff"],
   store:["App Store",850,552,"商店 APP 安装 下载"],units:["随行换算",500,390,"换算 长度 温度 重量 面积"],sketch:["随行画板",695,480,"画画 涂鸦 草图 手写"],
   sounds:["随行节拍器",390,403,"音乐 节拍器 BPM"],
@@ -69,7 +69,7 @@ const defaultPrefs = {
   showBackup:true,spring:true,mailBadges:true,shakePointer:true,
   widgetDim:"auto",hideWidgets:false,hideStageWidgets:false,
   sameWall:false,wallFit:"cover",
-  terminalProfile:"basic",terminalFontSize:13,
+  terminalProfile:"basic",terminalFontSize:13,terminalPromptTheme:"default",terminalAutoSuggest:true,
   autoEmptyTrash:false,gatekeeper:"identified",fileVault:false,firewall:true,
   liveNetwork:false,realTelemetry:false,realClipboard:false,liveSpotSearch:true,safariLiveDefault:true,searchEngine:"bing",tempUnit:"C",
   aiProvider:"openai",aiBaseUrl:"https://api.openai.com/v1/chat/completions",aiModel:"gpt-4o-mini",aiEnabled:false,aiAllowActions:true
@@ -107,7 +107,7 @@ let saved=readSmallSnapshot();
 let data,progress,pausedLesson,lessonsOnHold,challengeSaves,challengeRecords;
 function useSnapshot(snapshot){
   data=snapshot?.space??freshData();
-  data.prefs={...defaultPrefs,...(typeof liveDefaultPrefs==="object"?liveDefaultPrefs:{}),...(typeof siriDefaultPrefs==="object"?siriDefaultPrefs:{}),...data.prefs};
+  data.prefs={...defaultPrefs,...(typeof liveDefaultPrefs==="object"?liveDefaultPrefs:{}),...(typeof siriDefaultPrefs==="object"?siriDefaultPrefs:{}),...(typeof devDefaultPrefs==="object"?devDefaultPrefs:{}),...data.prefs};
   data.dock??=[...pinned];
   data.widgets??=["calendar","time","class"];
   data.widgetPositions??={};
@@ -345,6 +345,7 @@ function closeWin(w=front,quit=false) {
   if(app==="sounds")stopBeat(w);
   if(app==="phone"){delete data.phoneSite;save();}
   if(app==="music"){if(player)stopMusic();if(typeof cleanupRadio==="function")cleanupRadio();}
+  if(app==="terminal"&&typeof cleanupTerminalWindow==="function")cleanupTerminalWindow(w);
   if(app==="text"&&!w.state.file&&hasDraftContent(w.state))saveDraft(w);
   stopFlight(w);
   w.el.remove();

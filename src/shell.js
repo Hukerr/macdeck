@@ -340,7 +340,10 @@ function route(command,w=front,el) {
     }
     return;
   }
-  if(securitySettingsCommand(action,arg,w,el)||terminalProCommand(action,arg,w,el)||activityProCommand(action,arg,w,el)||calculatorProCommand(action,arg,w,el))return;
+  if(securitySettingsCommand(action,arg,w,el)||terminalProCommand(action,arg,w,el))return;
+  if(typeof devEnvCommand==="function"&&devEnvCommand(action,arg,w,el))return;
+  if(typeof devAgentCommand==="function"&&devAgentCommand(action,arg,w,el))return;
+  if(activityProCommand(action,arg,w,el)||calculatorProCommand(action,arg,w,el))return;
   if(liveSettingsCommand(action,arg,w,el)||weatherCommand(action,arg,w,el)||webAppsCommand(action,arg,w,el)||activityLiveCommand(action,arg,w,el))return;
   if(siriCommand(action,arg,w,el)||mapsCommand(action,arg,w,el)||radioCommand(action,arg,w,el)||newsCommand(action,arg,w,el))return;
   if(["undo","redo","cut","copy","paste","selectall"].includes(action)&&(w?.app!=="finder"&&w||oldPop==="text-context")){
@@ -912,6 +915,7 @@ function shortcut(e) {
   }
   if(cmd&&!typing&&key==="arrowdown"&&active!=="finder")return run("appWindows");
   if(key==="escape"){
+    if(front?.app==="terminal"&&typeof terminalProEscape==="function"&&terminalProEscape(e,front))return;
     if(front?.app==="text"&&front.state.finding)return run("endFind");
     if(front?.state.edit&&["photos","preview"].includes(front.app))return run("discardPicture");
     if(document.body.classList.contains("peek"))toggleDesktop();

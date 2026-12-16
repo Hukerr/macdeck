@@ -159,10 +159,12 @@ function safariView(w) {
   const article=readerSource(tab);
   const reader=article&&(tab.reader||!practiceOnline()&&data.savedArticles?.[current]);
   const online=webUrl(current);
+  const localDev=current?.startsWith("local~")?current:"";
+  const localAddr=localDev?(typeof devLocalDisplayUrl==="function"?devLocalDisplayUrl(localDev):"http://localhost:"+localDev.slice(6)):"";
   const address=`<div class="address-wrap ${s.privateWindow?"private-address":""}">
-    ${site||online?button("reader",reader?"退出阅读器":"显示阅读器　⇧⌘R","book-open","",reader?"tool picked":"tool"):icon(online?"lock":"search",14)}
+    ${site||online?button("reader",reader?"退出阅读器":"显示阅读器　⇧⌘R","book-open","",reader?"tool picked":"tool"):icon(localDev?"code":online?"lock":"search",14)}
     ${reader?button("readerOptions","阅读器外观","","Aa","tool reader-aa"):""}
-    <input class="address" autocomplete="off" spellcheck="false" data-input="address" placeholder="搜索或输入网站名称" aria-label="智能搜索栏" value="${home?"":esc(site?current+".mac":online||current)}">
+    <input class="address" autocomplete="off" spellcheck="false" data-input="address" placeholder="搜索或输入网站名称" aria-label="智能搜索栏" value="${home?"":esc(site?current+".mac":localDev?localAddr:online||current)}">
     ${button("sreload","重新载入","rotate-cw")}</div>`;
   const controls=`<div class="chrome-group">
     <button class="tool" data-do="browserDownloads" aria-label="下载项" title="显示下载项  ⌥⌘L" ${downloadHistory(s).length?"":"hidden"}>${icon("circle-arrow-down")}</button>
@@ -172,6 +174,7 @@ function safariView(w) {
   let body;
   if(s.overview)body=safariOverview(s);
   else if(reader)body=readerMarkup(article);
+  else if(localDev)body=typeof devRenderLocalhost==="function"?devRenderLocalhost(localDev,w):blank("code","本地开发预览","无法渲染 "+localAddr);
   else if(!practiceOnline())body=blank("wifi-off",data.prefs.wifi?"尚未连接到网络":"练习网络已关闭","在菜单栏的无线局域网菜单中选择一个网络，再试一次。");
   else if(online)body=webArticle(tab);
   else if(site)body=`<article class="website"><img src="assets/${site.hero}.webp" alt=""><h2>${site.sub}</h2><p>${site.body}</p>
@@ -201,7 +204,12 @@ function closeTab(w,index) {
   const s=w.state;
   if(w.app==="safari"&&closePinnedOrGrouped(w,index))return;
   if(w.app==="terminal"&&s.sessions.length>1){
+    const dropped=s.sessions[s.current];
+    if(dropped&&typeof agentDetachTui==="function"){
+      for(const p of dropped.panes||[dropped])agentDetachTui(p?.tui);
+    }
     s.sessions.splice(s.current,1);s.current=Math.min(s.current,s.sessions.length-1);draw(w);
+    if(typeof notifyActivityPro==="function")notifyActivityPro();
   }else if(w.app==="finder"&&s.tabs.length>1) {
     s.tabs.splice(s.tab,1);s.tab=Math.min(s.tabs.length-1,s.tab);restorePosition(w);
   }else if(w.app==="safari"&&s.browser.length>1){
@@ -409,7 +417,7 @@ function appAction(action,arg,w) {
         data.reading=[page,...(data.reading||[]).filter(id=>id!==page)];s.panel="reading";save();signal("readlater",page);
       }else{
         const id=uid();
-        data.notes.unshift({id,body:details.title+"\n"+(details.url||page+".mac")+"\n"+details.sub,time:Date.now()});
+        data.notes.unshift({id,body:details.title+"\n"+(details.url||(details.localDev?details.sub:page+".mac"))+"\n"+details.sub,time:Date.now()});
         save();launch("notes",{note:id});signal("share",page);
       }
       break;

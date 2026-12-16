@@ -11,6 +11,15 @@ const _termPro = (() => {
     grass:    { name: "Grass",    label: "Grass（复古绿）",       dot: "#156235" }
   };
 
+  const PROMPT_THEMES = {
+    default:      { name: "Default",      label: "Default（经典 macOS Zsh）" },
+    p10k:         { name: "Powerlevel10k", label: "Powerlevel10k（分段徽章）" },
+    starship:     { name: "Starship",     label: "Starship（极简星舰）" },
+    robbyrussell: { name: "Oh My Zsh",    label: "Oh My Zsh（robbyrussell）" }
+  };
+
+  const MAX_LINES = 500;
+
   const SYSTEM_DIR_ID = "__system";
   const SYSTEM_CHILDREN = [
     ["__sys_apps", { kind: "folder", name: "Applications", virtualSystem: true }],
@@ -19,7 +28,7 @@ const _termPro = (() => {
   ];
 
   const BUILTINS = new Set([
-    "cd", "pwd", "echo", "export", "env", "printenv", "unset",
+    "cd", "pwd", "echo", "printf", "export", "env", "printenv", "unset",
     "alias", "unalias", "history", "clear", "exit", "help", "true", "false"
   ]);
 
@@ -27,14 +36,19 @@ const _termPro = (() => {
     "ls", "cat", "mkdir", "touch", "cp", "mv", "rm", "rmdir",
     "open", "find", "grep", "head", "tail", "wc", "sort", "uniq",
     "tree", "stat", "file", "du", "df", "sw_vers", "uname", "whoami",
-    "hostname", "date", "cal", "which", "man", "pbcopy", "pbpaste",
-    "defaults", "ps", "killall", "zip", "unzip", "seq"
+    "hostname", "date", "cal", "uptime", "sleep", "which", "man",
+    "pbcopy", "pbpaste", "defaults", "ps", "killall", "zip", "unzip", "seq"
   ]);
 
-  const ALL_COMMANDS = [...BUILTINS, ...BIN_COMMANDS].sort();
+  const EDITOR_COMMANDS = new Set(["vim", "vi", "nano"]);
+  const AGENT_COMMANDS = ["claude", "codex", "gemini", "aider"];
+
+  const ALL_COMMANDS = [...BUILTINS, ...BIN_COMMANDS, ...EDITOR_COMMANDS].sort();
 
   const FILE_GLOB_COMMANDS = new Set([
-    "ls", "cat", "rm", "cp", "mv", "head", "tail", "wc", "sort", "uniq", "stat", "file", "zip", "unzip", "open"
+    "ls", "cat", "rm", "cp", "mv", "head", "tail", "wc", "sort", "uniq",
+    "stat", "file", "zip", "unzip", "open", "echo", "touch", "vim", "vi", "nano",
+    "chmod", "xattr", "diff", "git", "aider"
   ]);
 
   const APP_ALIASES = {
@@ -112,13 +126,32 @@ const _termPro = (() => {
     unset: ["unset 变量名...", "删除当前会话中的自定义环境变量", "示例：unset GREET"],
     history: ["history [-c] [N]", "查看或清空命令历史（-c 清空，N 显示最近 N 条）", "提示：按 ⌃R 可交互式反向搜索历史命令"],
     clear: ["clear", "清空当前终端屏幕（快捷键 ⌃L 或 ⌘K）", "示例：clear"],
-    exit: ["exit", "关闭当前终端标签页（仅剩一个标签页时关闭窗口）", "示例：exit"],
-    seq: ["seq [起始] 结束", "生成连续整数序列，便于练习管道与重定向", "示例：seq 1 5 | sort -r"]
+    exit: ["exit", "关闭当前分屏或终端标签页（仅剩一个标签页时关闭窗口）", "示例：exit"],
+    seq: ["seq [起始] 结束", "生成连续整数序列，便于练习管道与重定向", "示例：seq 1 5 | sort -r"],
+    printf: ["printf 格式 [参数...]", "按格式字符串输出文本（支持 %s、%d、%f、\\n、\\t）", "示例：printf \"用户: %s\\n目录: %s\\n\" \"$USER\" \"$PWD\""],
+    uptime: ["uptime", "显示系统运行时长、在线用户数与平均负载", "示例：uptime"],
+    sleep: ["sleep 秒数", "等待指定秒数（在终端仿真中立即返回成功状态，便于脚本串联）", "示例：sleep 1 && echo done"],
+    vim: ["vim [文件路径]", "终端模态代码编辑器（NORMAL / INSERT / COMMAND 模式）", "  i / a / o    进入插入模式（INSERT）编辑代码\n  Esc          返回普通模式（NORMAL）\n  dd / u       删除当前行 / 撤销修改\n  :w / :q / :wq / :q!  保存 / 退出 / 保存并退出 / 强制退出\n提示：顶部状态栏提供一键「插入」「保存 :wq」「退出 :q!」按钮，新手零门槛。"],
+    vi: ["vi [文件路径]", "同 vim，启动终端模态编辑器", "示例：vi src/utils.js"],
+    nano: ["nano [文件路径]", "直观易用的终端文本编辑器", "  ^O / ^S  保存文件\n  ^X       退出编辑器\n底部快捷键栏可直接鼠标点击。"],
+    claude: ["claude [-p 提示词 | mcp list|add|remove | doctor]", "Anthropic Claude Code 终端 AI 编程智能体", "  claude              进入交互式 TUI（支持 /init /plan /diff /mcp /compact /test）\n  claude -p \"...\"     无头模式执行单次任务或配合管道：git diff | claude -p \"审查\"\n  claude mcp list     查看已注册 MCP 服务器"],
+    codex: ["codex [exec \"提示词\" | --approval-mode suggest|auto-edit|full-auto]", "OpenAI Codex CLI 沙箱编程智能体", "  codex               启动交互式 Codex 沙箱终端\n  codex exec \"...\"    非交互执行自动化检查与补丁"],
+    gemini: ["gemini [-p \"提示词\"]", "Google Gemini CLI 终端编程智能体", "  gemini              启动交互式 Gemini CLI（支持 GEMINI.md / /tools / /mcp）\n  git diff | gemini -p \"审查改动\"  Unix 管道代码审查"],
+    aider: ["aider [文件...] [--message \"提示词\"]", "Aider Git 结对编程智能体（自动编辑并生成规范 Commit）", "  aider               启动交互式 Git 结对会话\n  aider app/main.py --message \"修复逻辑\""]
   };
 
   function getProfile() {
     const p = data?.prefs?.terminalProfile;
     return Object.hasOwn(PROFILES, p) ? p : "basic";
+  }
+
+  function getPromptTheme() {
+    const th = data?.prefs?.terminalPromptTheme;
+    return Object.hasOwn(PROMPT_THEMES, th) ? th : "default";
+  }
+
+  function autoSuggestEnabled() {
+    return data?.prefs?.terminalAutoSuggest !== false;
   }
 
   function getFontSize() {
@@ -136,8 +169,21 @@ const _termPro = (() => {
     return data.shellAliases;
   }
 
+  function isDevCwd(cwd) {
+    if (typeof cwd !== "string" || !cwd) return false;
+    if (typeof devIsPosixCwd === "function" && devIsPosixCwd(cwd)) return true;
+    return cwd.startsWith("/");
+  }
+
   function isValidDir(id) {
     if (!id) return false;
+    if (isDevCwd(id)) {
+      if (typeof devStat === "function") {
+        const st = devStat(id);
+        return !!(st && (st.kind === "dir" || st.kind === "folder"));
+      }
+      return false;
+    }
     if (id === SYSTEM_DIR_ID) return true;
     if (isUtilityFolder(id)) return true;
     return data.files[id]?.kind === "folder" && !disconnectedFile(id);
@@ -159,34 +205,71 @@ const _termPro = (() => {
       searching: false,
       searchQuery: "",
       searchIndex: 0,
+      tui: null,
       _proInit: true
     };
   }
 
+  function ensurePane(p) {
+    if (!p || typeof p !== "object") return makeSession("home");
+    if (typeof ensureDevEnv === "function" && isDevCwd(p.cwd)) {
+      try { ensureDevEnv(); } catch { /* ignore */ }
+    }
+    if (!isValidDir(p.cwd)) p.cwd = "home";
+    if (!p.prevCwd || !isValidDir(p.prevCwd)) p.prevCwd = p.cwd;
+    if (!Array.isArray(p.lines)) p.lines = [];
+    if (!Array.isArray(p.history)) p.history = [];
+    if (!p._proInit) {
+      if (!p.history.length && Array.isArray(data?.shellHistory) && data.shellHistory.length) {
+        p.history = [...data.shellHistory];
+        p.cursor = p.history.length;
+      }
+      p._proInit = true;
+    }
+    if (typeof p.cursor !== "number" || p.cursor < 0 || p.cursor > p.history.length) {
+      p.cursor = p.history.length;
+    }
+    if (typeof p.draft !== "string") p.draft = "";
+    if (typeof p.savedDraft !== "string") p.savedDraft = "";
+    if (!p.env || typeof p.env !== "object") p.env = {};
+    if (typeof p.lastStatus !== "number") p.lastStatus = 0;
+    p.searching = !!p.searching;
+    if (typeof p.searchQuery !== "string") p.searchQuery = "";
+    if (typeof p.searchIndex !== "number") p.searchIndex = 0;
+    if (p.tui && typeof p.tui !== "object") p.tui = null;
+    return p;
+  }
+
+  function isSplitTab(tab) {
+    return !!(tab && Array.isArray(tab.panes) && tab.panes.length > 1);
+  }
+
+  function getActivePane(tab) {
+    if (!tab) return makeSession("home");
+    if (isSplitTab(tab)) {
+      const idx = clamp(Number(tab.activePane) || 0, 0, tab.panes.length - 1);
+      tab.activePane = idx;
+      return tab.panes[idx];
+    }
+    return tab;
+  }
+
+  function syncTabMirror(tab) {
+    if (!isSplitTab(tab)) return;
+    const active = getActivePane(tab);
+    tab.cwd = active.cwd;
+  }
+
   function ensureSession(t) {
     if (!t || typeof t !== "object") return makeSession("home");
-    if (!isValidDir(t.cwd)) t.cwd = "home";
-    if (!t.prevCwd || !isValidDir(t.prevCwd)) t.prevCwd = t.cwd;
-    if (!Array.isArray(t.lines)) t.lines = [];
-    if (!Array.isArray(t.history)) t.history = [];
-    if (!t._proInit) {
-      if (!t.history.length && Array.isArray(data?.shellHistory) && data.shellHistory.length) {
-        t.history = [...data.shellHistory];
-        t.cursor = t.history.length;
-      }
-      t._proInit = true;
+    if (isSplitTab(t)) {
+      t.panes = t.panes.slice(0, 2).map(ensurePane);
+      t.splitDir = t.splitDir === "col" ? "col" : "row";
+      t.activePane = clamp(Number(t.activePane) || 0, 0, t.panes.length - 1);
+      syncTabMirror(t);
+      return t;
     }
-    if (typeof t.cursor !== "number" || t.cursor < 0 || t.cursor > t.history.length) {
-      t.cursor = t.history.length;
-    }
-    if (typeof t.draft !== "string") t.draft = "";
-    if (typeof t.savedDraft !== "string") t.savedDraft = "";
-    if (!t.env || typeof t.env !== "object") t.env = {};
-    if (typeof t.lastStatus !== "number") t.lastStatus = 0;
-    t.searching = !!t.searching;
-    if (typeof t.searchQuery !== "string") t.searchQuery = "";
-    if (typeof t.searchIndex !== "number") t.searchIndex = 0;
-    return t;
+    return ensurePane(t);
   }
 
   function ensureWindow(w) {
@@ -203,6 +286,7 @@ const _termPro = (() => {
   }
 
   function fullPathOf(id) {
+    if (isDevCwd(id)) return id;
     if (id === SYSTEM_DIR_ID) return "/System";
     if (id === "__sys_apps") return "/System/Applications";
     if (id === "__sys_lib") return "/System/Library";
@@ -211,50 +295,260 @@ const _termPro = (() => {
     return posixPath(id);
   }
 
+  function displayPathOf(cwd) {
+    if (isDevCwd(cwd)) {
+      if (typeof devDisplayPath === "function") return devDisplayPath(cwd);
+      return cwd === "/Users/guest" ? "~" : cwd.replace(/^\/Users\/guest(?=\/|$)/, "~");
+    }
+    const p = fullPathOf(cwd);
+    if (p === "/Users/guest") return "~";
+    return p.replace(/^\/Users\/guest(?=\/|$)/, "~");
+  }
+
   function shortDirName(cwd) {
+    if (isDevCwd(cwd)) {
+      if (cwd === "/Users/guest") return "~";
+      if (cwd === "/") return "/";
+      const clean = cwd.replace(/\/+$/, "");
+      const idx = clean.lastIndexOf("/");
+      return idx >= 0 ? clean.slice(idx + 1) || "/" : clean;
+    }
     if (cwd === "home") return "~";
     if (cwd === "drive") return "/";
     if (cwd === SYSTEM_DIR_ID) return "System";
     return directoryNames[cwd] || placeName(cwd);
   }
 
+  function windowTitleDir(cwd) {
+    if (isDevCwd(cwd)) return displayPathOf(cwd);
+    return placeName(cwd);
+  }
+
+  function getPromptCtx(cwd) {
+    if (typeof devPromptContext !== "function") return null;
+    try { return devPromptContext(cwd) || null; } catch { return null; }
+  }
+
   function promptPlain(cwd) {
     return `练习账户@MacDeck ${shortDirName(cwd)} % `;
   }
 
-  function promptMarkup(cwd) {
-    return `<span class="t-user">练习账户@MacDeck</span> <span class="t-dir">${esc(shortDirName(cwd))}</span> <span class="t-sym">%</span> `;
+  function detectRuntimeInfo(cwd, ctx) {
+    const venv = ctx?.pyVenv || ctx?.venv || "";
+    const nodeVer = ctx?.nodeVer || ctx?.node || "";
+    const isPyProj = !!(venv ||
+      (typeof cwd === "string" && (cwd.includes("/py-api") || cwd.endsWith("/py-api"))) ||
+      (isDevCwd(cwd) && typeof devStat === "function" && devStat(cwd.replace(/\/+$/, "") + "/pyproject.toml")));
+    if (isPyProj) {
+      return {
+        kind: "python",
+        label: venv ? `Python 3.12 (${venv})` : "Python 3.12",
+        shortLabel: venv ? `py3.12 (${venv})` : "py3.12",
+        venv
+      };
+    }
+    if (nodeVer && ctx?.inProject) {
+      return {
+        kind: "node",
+        label: `Node ${nodeVer}`,
+        shortLabel: nodeVer,
+        venv: ""
+      };
+    }
+    return null;
   }
 
-  function promptSpans(cwd, cmd) {
-    return {
-      k: "spans",
-      s: [
-        ["t-user", "练习账户@MacDeck"],
-        ["", " "],
-        ["t-dir", shortDirName(cwd)],
-        ["t-sym", " % "],
-        ["t-cmd", cmd]
-      ]
-    };
+  function promptTopP10k(pane) {
+    const cwd = pane?.cwd || "home";
+    const lastStatus = pane?.lastStatus || 0;
+    const ctx = getPromptCtx(cwd);
+    const branch = ctx?.gitBranch || ctx?.branch || "";
+    const dirty = !!(ctx?.gitDirty ?? ctx?.dirty);
+    const dispDir = displayPathOf(cwd);
+    const rt = detectRuntimeInfo(cwd, ctx);
+
+    const segs = [
+      `<span class="term-seg term-seg-dir">${icon("folder", 11)}<span class="term-seg-text">${esc(dispDir)}</span></span>`
+    ];
+    if (branch) {
+      segs.push(`<span class="term-seg term-seg-git${dirty ? " dirty" : ""}">⎇ ${esc(branch)}${dirty ? "*" : ""}</span>`);
+    }
+    if (rt?.kind === "python") {
+      segs.push(`<span class="term-seg term-seg-venv">${esc(rt.label)}</span>`);
+    } else if (rt?.kind === "node") {
+      segs.push(`<span class="term-seg term-seg-node">● ${esc(rt.shortLabel)}</span>`);
+    }
+    if (lastStatus) {
+      segs.push(`<span class="term-seg-err">✘ ${lastStatus}</span>`);
+    }
+    return segs.join("");
+  }
+
+  function promptMarkup(paneOrCwd) {
+    const isObj = paneOrCwd && typeof paneOrCwd === "object";
+    const cwd = isObj ? paneOrCwd.cwd : paneOrCwd;
+    const lastStatus = isObj ? (paneOrCwd.lastStatus || 0) : 0;
+    const theme = getPromptTheme();
+    const ctx = getPromptCtx(cwd);
+    const branch = ctx?.gitBranch || ctx?.branch || "";
+    const dirty = !!(ctx?.gitDirty ?? ctx?.dirty);
+    const venv = ctx?.pyVenv || ctx?.venv || "";
+    const rt = detectRuntimeInfo(cwd, ctx);
+    const shortDir = shortDirName(cwd);
+    const dispDir = displayPathOf(cwd);
+
+    if (theme === "p10k") {
+      return `${promptTopP10k(isObj ? paneOrCwd : { cwd, lastStatus })} <span class="${lastStatus ? "term-prompt-err" : "t-exec t-bold"}">❯</span> `;
+    }
+
+    if (theme === "starship") {
+      let out = "";
+      if (venv) out += `<span class="term-venv-pill">(${esc(venv)})</span> `;
+      out += `<span class="term-p-dir">${esc(dispDir)}</span>`;
+      if (branch) {
+        out += ` <span class="t-dim">on</span> <span class="term-p-git">⎇ ${esc(branch)}${dirty ? "*" : ""}</span>`;
+      }
+      if (rt?.kind === "python" && !venv) {
+        out += ` <span class="t-dim">via</span> <span class="term-venv-pill">${esc(rt.label)}</span>`;
+      } else if (rt?.kind === "node") {
+        out += ` <span class="t-dim">via</span> <span class="term-node-pill">● ${esc(rt.shortLabel)}</span>`;
+      }
+      if (lastStatus) {
+        out += ` <span class="term-prompt-err">[${lastStatus}]</span>`;
+      }
+      return `${out} <span class="${lastStatus ? "term-prompt-err" : "term-p-caret"}">❯</span> `;
+    }
+
+    if (theme === "robbyrussell") {
+      let out = `<span class="term-p-arrow${lastStatus ? " err" : ""}">→</span> `;
+      if (venv) out += `<span class="term-venv-pill">(${esc(venv)})</span> `;
+      out += `<span class="term-p-dir">${esc(shortDir)}</span>`;
+      if (branch) {
+        out += ` <span class="term-p-git">git:(</span><span class="t-err">${esc(branch)}</span><span class="term-p-git">)</span>${dirty ? ` <span class="t-warn">✗</span>` : ""}`;
+      }
+      return out + " ";
+    }
+
+    // Default macOS Tahoe zsh (clean on Finder, subtle git/venv badge in Dev repos)
+    let prefix = "";
+    if (venv) prefix += `<span class="term-venv-pill">(${esc(venv)})</span> `;
+    let gitTag = "";
+    if (branch) {
+      gitTag = ` <span class="term-git-pill${dirty ? " dirty" : ""}">⎇ ${esc(branch)}${dirty ? "*" : ""}</span>`;
+    }
+    return `${prefix}<span class="t-user">练习账户@MacDeck</span> <span class="t-dir">${esc(shortDir)}</span>${gitTag} <span class="t-sym">%</span> `;
+  }
+
+  function promptSpans(cwd, cmd, pane) {
+    const ctx = getPromptCtx(cwd);
+    const branch = ctx?.gitBranch || ctx?.branch || "";
+    const dirty = !!(ctx?.gitDirty ?? ctx?.dirty);
+    const venv = ctx?.pyVenv || ctx?.venv || "";
+    const theme = getPromptTheme();
+    const s = [];
+    if (venv) s.push(["t-info", `(${venv}) `]);
+    if (theme === "p10k") {
+      s.push(["t-dir", displayPathOf(cwd)]);
+      if (branch) s.push(["", " "], [dirty ? "t-warn" : "t-exec", `⎇ ${branch}${dirty ? "*" : ""}`]);
+      s.push([pane?.lastStatus ? "t-err" : "t-exec", " ❯ "]);
+    } else if (theme === "starship") {
+      s.push(["t-dir", displayPathOf(cwd)]);
+      if (branch) s.push(["t-dim", " on "], ["t-arch", `⎇ ${branch}${dirty ? "*" : ""}`]);
+      s.push([pane?.lastStatus ? "t-err" : "t-exec", " ❯ "]);
+    } else if (theme === "robbyrussell") {
+      s.push([pane?.lastStatus ? "t-err" : "t-exec", "→ "], ["t-info t-bold", shortDirName(cwd)]);
+      if (branch) s.push(["t-dir", " git:("], ["t-err", branch], ["t-dir", ")"], ...(dirty ? [["t-warn", " ✗"]] : []));
+      s.push(["", " "]);
+    } else {
+      s.push(["t-user", "练习账户@MacDeck"], ["", " "], ["t-dir", shortDirName(cwd)]);
+      if (branch) s.push(["", " "], [dirty ? "t-warn" : "t-arch", `(${branch}${dirty ? "*" : ""})`]);
+      s.push(["t-sym", " % "]);
+    }
+    s.push(["t-cmd", cmd]);
+    return { k: "spans", s };
   }
 
   function pushLines(t, items) {
     for (const item of items) t.lines.push(item);
-    if (t.lines.length > 240) t.lines = t.lines.slice(-240);
+    if (t.lines.length > MAX_LINES) t.lines = t.lines.slice(-MAX_LINES);
+  }
+
+  // --- Safe ANSI Color Renderer (HTML-escaped FIRST -> zero XSS) ---
+  const ANSI_SGR_RE = /\x1b\[([0-9;]*)m/g;
+  const ANSI_OTHER_RE = /\x1b\[[0-9;?]*[A-Za-ln-z]/g;
+
+  function stripAnsi(text) {
+    return String(text ?? "").replace(ANSI_SGR_RE, "").replace(ANSI_OTHER_RE, "");
+  }
+
+  function renderAnsiHtml(rawText) {
+    const clean = String(rawText ?? "").replace(ANSI_OTHER_RE, "");
+    if (!clean.includes("\x1b[")) return esc(clean);
+    let out = "";
+    let last = 0;
+    const st = { bold: false, dim: false, italic: false, underline: false, fg: "", bg: "" };
+    const activeClasses = () => {
+      const cls = [];
+      if (st.bold) cls.push("ansi-bold");
+      if (st.dim) cls.push("ansi-dim");
+      if (st.italic) cls.push("ansi-italic");
+      if (st.underline) cls.push("ansi-underline");
+      if (st.fg) cls.push(st.fg);
+      if (st.bg) cls.push(st.bg);
+      return cls;
+    };
+    const emit = chunk => {
+      if (!chunk) return;
+      const safe = esc(chunk);
+      const cls = activeClasses();
+      out += cls.length ? `<span class="${cls.join(" ")}">${safe}</span>` : safe;
+    };
+    ANSI_SGR_RE.lastIndex = 0;
+    let m;
+    while ((m = ANSI_SGR_RE.exec(clean)) !== null) {
+      if (m.index > last) emit(clean.slice(last, m.index));
+      const codes = m[1] ? m[1].split(";").map(n => Number(n) || 0) : [0];
+      for (const c of codes) {
+        if (c === 0) { st.bold = st.dim = st.italic = st.underline = false; st.fg = ""; st.bg = ""; }
+        else if (c === 1) st.bold = true;
+        else if (c === 2) st.dim = true;
+        else if (c === 3) st.italic = true;
+        else if (c === 4) st.underline = true;
+        else if (c === 22) { st.bold = false; st.dim = false; }
+        else if (c === 23) st.italic = false;
+        else if (c === 24) st.underline = false;
+        else if (c === 30 || c === 90) st.fg = "ansi-gray";
+        else if (c === 31 || c === 91) st.fg = "ansi-red";
+        else if (c === 32 || c === 92) st.fg = "ansi-green";
+        else if (c === 33 || c === 93) st.fg = "ansi-yellow";
+        else if (c === 34 || c === 94) st.fg = "ansi-blue";
+        else if (c === 35 || c === 95) st.fg = "ansi-magenta";
+        else if (c === 36 || c === 96) st.fg = "ansi-cyan";
+        else if (c === 37 || c === 97) st.fg = "";
+        else if (c === 39) st.fg = "";
+        else if (c === 41 || c === 101) st.bg = "ansi-bg-red";
+        else if (c === 42 || c === 102) st.bg = "ansi-bg-green";
+        else if (c === 43 || c === 103) st.bg = "ansi-bg-yellow";
+        else if (c === 44 || c === 104) st.bg = "ansi-bg-blue";
+        else if (c === 49) st.bg = "";
+      }
+      last = m.index + m[0].length;
+    }
+    if (last < clean.length) emit(clean.slice(last));
+    return out;
   }
 
   function renderTranscript(lines) {
     if (!lines.length) return "";
     return lines.map(entry => {
-      if (typeof entry === "string") return esc(entry);
+      if (typeof entry === "string") return renderAnsiHtml(entry);
       if (entry && entry.k === "spans" && Array.isArray(entry.s)) {
-        return entry.s.map(([cls, txt]) => cls ? `<span class="${cls}">${esc(txt)}</span>` : esc(txt)).join("");
+        return entry.s.map(([cls, txt]) => cls ? `<span class="${cls}">${renderAnsiHtml(txt)}</span>` : renderAnsiHtml(txt)).join("");
       }
       if (entry && entry.k === "line") {
-        return entry.c ? `<span class="${entry.c}">${esc(entry.t || "")}</span>` : esc(entry.t || "");
+        return entry.c ? `<span class="${entry.c}">${renderAnsiHtml(entry.t || "")}</span>` : renderAnsiHtml(entry.t || "");
       }
-      return esc(String(entry ?? ""));
+      return renderAnsiHtml(String(entry ?? ""));
     }).join("\n");
   }
 
@@ -424,6 +718,142 @@ const _termPro = (() => {
     return { parentId: resolvePath(dirStr, cwd), name: base };
   }
 
+  // --- Unified Finder + Dev POSIX VFS Adapter ---
+  const FINDER_HOME_DIRS = {
+    desktop: "desktop",
+    documents: "documents",
+    downloads: "downloads",
+    pictures: "pictures",
+    movies: "movies",
+    music: "musicFiles",
+    public: "publicFiles",
+    library: "library",
+    ".trash": "trash"
+  };
+
+  function isDevPathPrefix(raw) {
+    const s = String(raw || "").trim();
+    return /^(?:~|\/Users\/guest)\/(?:projects|\.[^/]+)(?:\/|$)/.test(s) ||
+      /^\/(?:tmp|etc|opt\/homebrew)(?:\/|$)/.test(s);
+  }
+
+  function resolveUnified(raw, cwd) {
+    const s = raw == null ? "." : String(raw).trim();
+    if (!s || s === ".") {
+      return isDevCwd(cwd) ? { kind: "dev", path: cwd } : { kind: "finder", id: cwd };
+    }
+    if (s === "~" || s === "/Users/guest" || s === "/Users/guest/") {
+      return { kind: "finder", id: "home" };
+    }
+    if (s === "/") return { kind: "finder", id: "drive" };
+
+    if (typeof devResolvePath === "function") {
+      try {
+        const res = devResolvePath(s, cwd);
+        if (res && res.kind === "dev" && res.path) {
+          const clean = res.path.length > 1 ? res.path.replace(/\/+$/, "") : res.path;
+          if (clean === "/Users/guest") return { kind: "finder", id: "home" };
+          // Guard against Finder root aliases returning as dev paths
+          const m = clean.match(/^\/Users\/guest\/([^/]+)$/);
+          if (m && Object.hasOwn(FINDER_HOME_DIRS, m[1].toLowerCase())) {
+            const fid = FINDER_HOME_DIRS[m[1].toLowerCase()];
+            if (virtualEntry(fid)) return { kind: "finder", id: fid };
+          }
+          return { kind: "dev", path: clean };
+        }
+        if (res && res.kind === "finder" && res.id) {
+          if (virtualEntry(res.id)) return { kind: "finder", id: res.id };
+        }
+      } catch { /* fall back */ }
+    }
+
+    if (!isDevCwd(cwd)) {
+      const fid = resolvePath(s, cwd);
+      if (fid) return { kind: "finder", id: fid };
+    } else if (s.startsWith("/") || s.startsWith("~")) {
+      const fid = resolvePath(s, "home");
+      if (fid) return { kind: "finder", id: fid };
+    }
+    return null;
+  }
+
+  function normalizeDevPath(raw, cwd) {
+    if (typeof devNormalizePath === "function") {
+      try { return devNormalizePath(raw, cwd); } catch { /* fall back */ }
+    }
+    const base = isDevCwd(cwd) ? cwd : fullPathOf(cwd);
+    let s = String(raw || "").trim();
+    if (s === "~") return "/Users/guest";
+    if (s.startsWith("~/")) s = "/Users/guest/" + s.slice(2);
+    const joined = s.startsWith("/") ? s : (base === "/" ? "/" + s : base + "/" + s);
+    const parts = [];
+    for (const seg of joined.split("/")) {
+      if (!seg || seg === ".") continue;
+      if (seg === "..") parts.pop();
+      else parts.push(seg);
+    }
+    return "/" + parts.join("/");
+  }
+
+  function resolveUnifiedParentAndName(raw, cwd) {
+    const clean = String(raw || "").trim().replace(/\/+$/, "");
+    if (!clean) return { kind: "none", name: "" };
+    const slash = clean.lastIndexOf("/");
+    const dirStr = slash < 0 ? "." : (clean.slice(0, slash) || "/");
+    const base = slash < 0 ? clean : clean.slice(slash + 1);
+    const parent = resolveUnified(dirStr, cwd);
+    if (parent?.kind === "dev") {
+      const full = (parent.path === "/" ? "" : parent.path) + "/" + base;
+      return { kind: "dev", parentPath: parent.path, path: full, name: base };
+    }
+    if (parent?.kind === "finder") {
+      if (parent.id === "home" && (base.startsWith(".") || base === "projects") && typeof devWriteFile === "function") {
+        return { kind: "dev", parentPath: "/Users/guest", path: "/Users/guest/" + base, name: base };
+      }
+      return { kind: "finder", parentId: parent.id, name: base };
+    }
+    if (isDevCwd(cwd) || isDevPathPrefix(clean)) {
+      const full = normalizeDevPath(clean, cwd);
+      const idx = full.lastIndexOf("/");
+      return { kind: "dev", parentPath: full.slice(0, idx) || "/", path: full, name: base };
+    }
+    return { kind: "finder", parentId: null, name: base };
+  }
+
+  function formatModeBits(mode, isDir, xattrs) {
+    const hasXattr = xattrs && (Array.isArray(xattrs) ? xattrs.length > 0 : Object.keys(xattrs).length > 0);
+    const suffix = hasXattr ? "@" : "";
+    if (typeof mode === "string" && /^[d-][rwx-]{9}/.test(mode)) {
+      return mode.slice(0, 10) + (mode.length > 10 ? mode.slice(10) : suffix);
+    }
+    let oct = isDir ? 0o755 : 0o644;
+    if (typeof mode === "number" && Number.isFinite(mode)) {
+      oct = mode & 0o777;
+    } else if (typeof mode === "string" && /^[0-7]{3,4}$/.test(mode.trim())) {
+      oct = parseInt(mode.trim(), 8) & 0o777;
+    }
+    const tri = n => ((n & 4) ? "r" : "-") + ((n & 2) ? "w" : "-") + ((n & 1) ? "x" : "-");
+    return (isDir ? "d" : "-") + tri((oct >> 6) & 7) + tri((oct >> 3) & 7) + tri(oct & 7) + suffix;
+  }
+
+  function devItemColorClass(entry) {
+    if (!entry) return "";
+    if (entry.kind === "dir" || entry.kind === "folder") return "t-dir";
+    const modeStr = formatModeBits(entry.mode, false, null);
+    if (modeStr.includes("x")) return "t-exec";
+    if (/\.(?:zip|tar|gz|tgz|dmg)$/i.test(entry.name || "")) return "t-arch";
+    return "";
+  }
+
+  function listHomeDevOverlay(includeHidden) {
+    if (typeof devListDir !== "function") return [];
+    try {
+      const rows = devListDir("/Users/guest", includeHidden, "/Users/guest");
+      if (!Array.isArray(rows)) return [];
+      return rows.filter(e => e && e.name && !Object.hasOwn(FINDER_HOME_DIRS, e.name.toLowerCase()));
+    } catch { return []; }
+  }
+
   function globToRegex(pattern, caseInsensitive = false) {
     const escaped = String(pattern).replace(/[.+^${}()|[\]\\]/g, "\\$&")
       .replace(/\*/g, ".*")
@@ -436,15 +866,25 @@ const _termPro = (() => {
     const dirPart = slash >= 0 ? raw.slice(0, slash + 1) : "";
     const pat = slash >= 0 ? raw.slice(slash + 1) : raw;
     if (!/[*?]/.test(pat)) return [raw];
-    const dirId = dirPart ? resolvePath(dirPart.replace(/\/$/, "") || "/", cwd) : cwd;
-    if (!dirId) return [raw];
+    const dirTarget = dirPart ? resolveUnified(dirPart.replace(/\/$/, "") || "/", cwd) : resolveUnified(".", cwd);
+    if (!dirTarget) return [raw];
     const includeHidden = pat.startsWith(".");
     const re = globToRegex(pat, false);
-    const matches = dirEntries(dirId, includeHidden)
-      .map(([k, f]) => directoryNames[k] || f.name)
-      .filter(n => re.test(n))
-      .sort((a, b) => a.localeCompare(b, "zh-CN"));
-    return matches.length ? matches.map(n => dirPart + n) : [raw];
+    let names = [];
+    if (dirTarget.kind === "dev") {
+      const rows = typeof devListDir === "function" ? (devListDir(dirTarget.path, includeHidden, cwd) || []) : [];
+      names = rows.map(e => e.name).filter(n => re.test(n));
+    } else {
+      names = dirEntries(dirTarget.id, includeHidden)
+        .map(([k, f]) => directoryNames[k] || f.name)
+        .filter(n => re.test(n));
+      if (dirTarget.id === "home") {
+        const extra = listHomeDevOverlay(includeHidden).map(e => e.name).filter(n => re.test(n));
+        names = [...new Set([...names, ...extra])];
+      }
+    }
+    names.sort((a, b) => a.localeCompare(b, "zh-CN"));
+    return names.length ? names.map(n => dirPart + n) : [raw];
   }
 
   // --- Shell Lexer & Parser ---
@@ -477,10 +917,31 @@ const _termPro = (() => {
       if (ch === "#" && parts === null) {
         break;
       }
+      if (parts === null && input.slice(i, i + 4) === "2>&1" && (i + 4 >= len || /[\s;|&>]/.test(input[i + 4]))) {
+        tokens.push({ op: "2>&1" });
+        i += 4;
+        continue;
+      }
+      if (parts === null && input.slice(i, i + 3) === "2>>") {
+        tokens.push({ op: "2>>" });
+        i += 3;
+        continue;
+      }
+      if (parts === null && input.slice(i, i + 2) === "2>") {
+        tokens.push({ op: "2>" });
+        i += 2;
+        continue;
+      }
       if (ch === "&" && input[i + 1] === "&") {
         flushWord();
         tokens.push({ op: "&&" });
         i += 2;
+        continue;
+      }
+      if (ch === "&") {
+        flushWord();
+        tokens.push({ op: "&" });
+        i++;
         continue;
       }
       if (ch === "|" && input[i + 1] === "|") {
@@ -530,6 +991,30 @@ const _termPro = (() => {
         pushPart(buf, '"');
         continue;
       }
+      if (ch === "$" && input[i + 1] === "(") {
+        let j = i + 2;
+        let depth = 1;
+        let q = "";
+        while (j < len && depth > 0) {
+          const c = input[j];
+          if (q) {
+            if (c === "\\" && q === '"' && j + 1 < len) { j += 2; continue; }
+            if (c === q) q = "";
+            j++;
+            continue;
+          }
+          if (c === "'" || c === '"') { q = c; j++; continue; }
+          if (c === "\\" && j + 1 < len) { j += 2; continue; }
+          if (c === "$" && input[j + 1] === "(") { depth++; j += 2; continue; }
+          if (c === "(") { depth++; j++; continue; }
+          if (c === ")") { depth--; j++; continue; }
+          j++;
+        }
+        if (depth !== 0) return { error: "zsh: 语法错误：命令替换 $(...) 缺少结束括号。" };
+        pushPart(input.slice(i, j), "");
+        i = j;
+        continue;
+      }
       if (ch === "\\") {
         if (i + 1 >= len) return { error: "zsh: 语法错误：末尾存在未完成的转义字符。" };
         pushPart(input[i + 1], "\\");
@@ -544,21 +1029,32 @@ const _termPro = (() => {
   }
 
   function parseSequences(tokens) {
-    // Splits tokens into [{ connector: null|"&&"|"||"|";", stages: [{ words, redirect }] }]
+    // Splits tokens into [{ connector: null|"&&"|"||"|";", background: bool, stages: [{ words, redirect, errRedirect, mergeErr }] }]
     const sequences = [];
-    let currentSeq = { connector: null, stages: [] };
-    let currentStage = { words: [], redirect: null };
+    let currentSeq = { connector: null, background: false, stages: [] };
+    let currentStage = { words: [], redirect: null, errRedirect: null, mergeErr: false };
 
     const pushStage = () => {
-      if (!currentStage.words.length && !currentStage.redirect) return false;
-      if (!currentStage.words.length && currentStage.redirect) return "MISSING_CMD";
+      if (!currentStage.words.length && !currentStage.redirect && !currentStage.errRedirect) return false;
+      if (!currentStage.words.length && (currentStage.redirect || currentStage.errRedirect)) return "MISSING_CMD";
       currentSeq.stages.push(currentStage);
-      currentStage = { words: [], redirect: null };
+      currentStage = { words: [], redirect: null, errRedirect: null, mergeErr: false };
       return true;
     };
 
     for (let i = 0; i < tokens.length; i++) {
       const tok = tokens[i];
+      if (tok.op === "2>&1") {
+        currentStage.mergeErr = true;
+        continue;
+      }
+      if (tok.op === "2>" || tok.op === "2>>") {
+        const next = tokens[i + 1];
+        if (!next || !next.word) return { error: `zsh: 语法错误：${tok.op} 后面缺少目标文件名。` };
+        currentStage.errRedirect = { append: tok.op === "2>>", targetToken: next };
+        i++;
+        continue;
+      }
       if (tok.op === ">" || tok.op === ">>") {
         const next = tokens[i + 1];
         if (!next || !next.word) return { error: `zsh: 语法错误：${tok.op} 后面缺少目标文件名。` };
@@ -571,12 +1067,24 @@ const _termPro = (() => {
         if (ok !== true) return { error: "zsh: 语法错误：管道符 | 附近缺少命令。" };
         continue;
       }
+      if (tok.op === "&") {
+        const ok = pushStage();
+        if (ok === "MISSING_CMD") return { error: "zsh: 语法错误：重定向缺少命令。" };
+        if (currentSeq.stages.length) {
+          currentSeq.background = true;
+          sequences.push(currentSeq);
+          currentSeq = { connector: ";", background: false, stages: [] };
+        } else {
+          return { error: "zsh: 语法错误：意外的运算符 &。" };
+        }
+        continue;
+      }
       if (tok.op === ";" || tok.op === "&&" || tok.op === "||") {
         const ok = pushStage();
         if (ok === "MISSING_CMD") return { error: "zsh: 语法错误：重定向缺少命令。" };
         if (currentSeq.stages.length) {
           sequences.push(currentSeq);
-          currentSeq = { connector: tok.op, stages: [] };
+          currentSeq = { connector: tok.op, background: false, stages: [] };
         } else if (tok.op !== ";") {
           return { error: `zsh: 语法错误：意外的运算符 ${tok.op}。` };
         }
@@ -594,11 +1102,65 @@ const _termPro = (() => {
     return { sequences };
   }
 
-  function expandWord(token, t, extraEnv) {
+  function expandCommandSubstitutions(str, t, extraEnv, w, subDepth) {
+    if (subDepth >= 2 || !str || !str.includes("$(")) return str;
+    let out = "";
+    let i = 0;
+    const len = str.length;
+    while (i < len) {
+      if (str[i] === "$" && str[i + 1] === "(") {
+        let j = i + 2;
+        let depth = 1;
+        let q = "";
+        while (j < len && depth > 0) {
+          const c = str[j];
+          if (q) {
+            if (c === "\\" && q === '"' && j + 1 < len) { j += 2; continue; }
+            if (c === q) q = "";
+            j++;
+            continue;
+          }
+          if (c === "'" || c === '"') { q = c; j++; continue; }
+          if (c === "\\" && j + 1 < len) { j += 2; continue; }
+          if (c === "(") { depth++; j++; continue; }
+          if (c === ")") { depth--; j++; continue; }
+          j++;
+        }
+        if (depth === 0) {
+          const innerCmd = str.slice(i + 2, j - 1).trim();
+          let subOut = "";
+          if (innerCmd) {
+            const subPane = {
+              ...t,
+              env: { ...(t.env || {}), ...(extraEnv || {}) },
+              lines: [],
+              tui: null
+            };
+            const res = executeLine(subPane, w, innerCmd, subDepth + 1, true);
+            subOut = stripAnsi(String(res?.captured || "")).replace(/\n+$/, "");
+          }
+          out += subOut;
+          i = j;
+          continue;
+        }
+      }
+      out += str[i++];
+    }
+    return out;
+  }
+
+  function expandWord(token, t, extraEnv, w = null, subDepth = 0) {
     let out = "";
     let unquotedGlob = false;
     let isQuoted = false;
-    for (const part of token.parts) {
+    const firstPart = token.parts[0];
+    const leadTilde = firstPart && firstPart.quoted === "" && (
+      (firstPart.text === "~" && token.parts.length === 1) ||
+      firstPart.text.startsWith("~/") ||
+      (firstPart.text === "~" && token.parts[1]?.text?.startsWith?.("/"))
+    );
+    for (let pi = 0; pi < token.parts.length; pi++) {
+      const part = token.parts[pi];
       if (part.quoted === "'") {
         isQuoted = true;
         out += part.text;
@@ -607,7 +1169,15 @@ const _termPro = (() => {
         out += part.text;
       } else {
         if (part.quoted === '"') isQuoted = true;
-        const expanded = part.text.replace(/\$\{([A-Za-z_][A-Za-z0-9_]*|\?)\}|\$([A-Za-z_][A-Za-z0-9_]*|\?)/g, (_, a, b) => {
+        let seg = part.text;
+        if (pi === 0 && leadTilde) {
+          const homeDir = getEnv(t, "HOME", extraEnv) || "/Users/guest";
+          seg = homeDir + seg.slice(1);
+        }
+        if (seg.includes("$(") && subDepth < 2) {
+          seg = expandCommandSubstitutions(seg, t, extraEnv, w, subDepth);
+        }
+        const expanded = seg.replace(/\$\{([A-Za-z_][A-Za-z0-9_]*|\?)\}|\$([A-Za-z_][A-Za-z0-9_]*|\?)/g, (_, a, b) => {
           return getEnv(t, a || b, extraEnv);
         });
         if (part.quoted === "" && /[*?]/.test(expanded)) unquotedGlob = true;
@@ -627,7 +1197,7 @@ const _termPro = (() => {
       const tok = tokens[i];
       if (tok.op) {
         out.push(tok);
-        atCmdPos = tok.op === ";" || tok.op === "&&" || tok.op === "||" || tok.op === "|";
+        atCmdPos = tok.op === ";" || tok.op === "&&" || tok.op === "||" || tok.op === "|" || tok.op === "&";
         continue;
       }
       if (atCmdPos && tok.word && tok.parts.every(p => p.quoted === "")) {
@@ -736,6 +1306,27 @@ const _termPro = (() => {
     return { id: created, created: true };
   }
 
+  function writeUnifiedFile(targetRaw, cwd, content, append) {
+    if (String(targetRaw || "").trim() === "/dev/null") return { id: "/dev/null", created: false };
+    const resolved = resolveUnified(targetRaw, cwd);
+    if (resolved?.kind === "dev") {
+      if (typeof devWriteFile !== "function") return { error: `zsh: 无法写入 ${targetRaw}` };
+      const r = devWriteFile(resolved.path, cwd, content, !!append);
+      if (r && r.error) return { error: String(r.error) };
+      return { id: r?.path || resolved.path, created: !!r?.created };
+    }
+    if (!resolved) {
+      const parent = resolveUnifiedParentAndName(targetRaw, cwd);
+      if (parent.kind === "dev") {
+        if (typeof devWriteFile !== "function") return { error: `zsh: 无法写入 ${targetRaw}` };
+        const r = devWriteFile(parent.path, cwd, content, !!append);
+        if (r && r.error) return { error: String(r.error) };
+        return { id: r?.path || parent.path, created: r?.created !== false };
+      }
+    }
+    return writeTextToVfs(targetRaw, cwd, content, append);
+  }
+
   function readInputSources(t, files, stdin) {
     if (!files.length) {
       if (stdin != null) return { sources: [{ label: "", text: stdin }], errors: [] };
@@ -744,11 +1335,21 @@ const _termPro = (() => {
     const sources = [];
     const errors = [];
     for (const raw of files) {
-      const id = resolvePath(raw, t.cwd);
+      const target = resolveUnified(raw, t.cwd);
+      if (target?.kind === "dev") {
+        const st = typeof devStat === "function" ? devStat(target.path, t.cwd) : null;
+        if (!st) { errors.push(`${raw}: No such file or directory（找不到文件或目录）`); continue; }
+        if (st.kind === "dir" || st.kind === "folder") { errors.push(`${raw}: 是一个目录`); continue; }
+        const text = typeof devReadFile === "function" ? devReadFile(target.path, t.cwd) : null;
+        if (text == null) { errors.push(`${raw}: 无法读取文件`); continue; }
+        sources.push({ path: target.path, label: raw, text: String(text) });
+        continue;
+      }
+      const id = target?.kind === "finder" ? target.id : null;
       const tcc = checkFullDisk(raw, id);
       if (tcc) { errors.push(tcc); continue; }
       const f = virtualEntry(id);
-      if (!f) { errors.push(`${raw}: 找不到文件或目录`); continue; }
+      if (!f) { errors.push(`${raw}: No such file or directory（找不到文件或目录）`); continue; }
       if (f.kind === "folder") { errors.push(`${raw}: 是一个目录`); continue; }
       if (f.kind !== "text") { errors.push(`${raw}: 请选择纯文本文稿。`); continue; }
       signal("readText", id);
@@ -771,18 +1372,42 @@ const _termPro = (() => {
       case "false": return fail("", 1);
 
       case "help": {
+        const devSections = [];
+        let hasAgentRow = false;
+        if (typeof devHelpSections === "function") {
+          try {
+            const secs = devHelpSections();
+            if (Array.isArray(secs)) {
+              for (const sec of secs) {
+                if (sec && sec.k === "spans" && Array.isArray(sec.s)) {
+                  devSections.push(sec);
+                  if (sec.s.some(([, txt]) => String(txt).includes("claude"))) hasAgentRow = true;
+                } else if (Array.isArray(sec) && sec.length >= 2) {
+                  devSections.push({ k: "spans", s: [["t-info", String(sec[0]).padEnd(10) + "  "], ["", String(sec[1])]] });
+                } else if (sec && typeof sec === "object") {
+                  const lbl = sec.label || sec.title || "开发工具";
+                  const txt = Array.isArray(sec.commands) ? sec.commands.join("  ") : String(sec.text || sec.items || "");
+                  if (txt) devSections.push({ k: "spans", s: [["t-info", lbl.padEnd(10) + "  "], ["", txt]] });
+                }
+              }
+            }
+          } catch { /* ignore */ }
+        }
         const rows = [
-          { k: "spans", s: [["t-info t-bold", "MacDeck Terminal Pro — macOS Tahoe zsh 常用命令速查"]] },
-          { k: "spans", s: [["t-dim", "─────────────────────────────────────────────────────────"]] },
+          { k: "spans", s: [["t-info t-bold", "MacDeck Terminal Pro — macOS Tahoe Apple Silicon Zsh 命令速查"]] },
+          { k: "spans", s: [["t-dim", "─────────────────────────────────────────────────────────────────"]] },
           { k: "spans", s: [["t-dir", "目录与文件  "], ["", "pwd  ls [-alh]  cd [~|-|..]  tree  find  stat  file  du  df"]] },
           { k: "spans", s: [["t-dir", "增删与整理  "], ["", "mkdir [-p]  touch  cp [-r]  mv  rm [-rf]  rmdir  zip  unzip"]] },
-          { k: "spans", s: [["t-dir", "文本与管道  "], ["", "cat [-n]  echo  grep [-inr]  head  tail  wc  sort  uniq  seq"]] },
-          { k: "spans", s: [["t-exec", "macOS 专属  "], ["", "open [-a App|-R]  pbcopy  pbpaste  defaults  sw_vers  ps  killall"]] },
+          { k: "spans", s: [["t-dir", "文本与管道  "], ["", "cat [-n]  echo  printf  grep [-inr]  head  tail  wc  sort  uniq  seq"]] },
+          { k: "spans", s: [["t-dir", "终端编辑器  "], ["", "vim  vi  nano  （内置完整模态/快捷键编辑，直接写入虚拟文件系统）"]] },
+          { k: "spans", s: [["t-exec", "macOS 专属  "], ["", "open [-a App|-R|URL]  pbcopy  pbpaste  defaults  sw_vers  uptime  ps  killall"]] },
+          ...devSections,
+          ...(!hasAgentRow ? [{ k: "spans", s: [["t-arch", "AI 智能体   "], ["", "claude  codex  gemini  aider  （支持交互 TUI、-p/exec 管道与 MCP）"]] }] : []),
           ...(typeof terminalLiveHelp === "function" ? [{ k: "spans", s: [["t-info", "实时联网    "], ["", Object.keys(terminalLiveHelp()).join("  ")]] }] : []),
           { k: "spans", s: [["t-warn", "Shell 环境  "], ["", "alias  unalias  export  env  unset  history  which  man  cal  date  clear"]] },
-          { k: "spans", s: [["t-dim", "语法与热键  "], ["", "支持管道 | 、重定向 > / >> 、串联 && / ; 、变量 $PWD"]] },
-          { k: "spans", s: [["t-dim", "            "], ["", "Tab 补全 · ↑↓ 历史 · ⌃R 搜索历史 · ⌃C 取消 · ⌃L 清屏 · ⌘+/⌘- 缩放"]] },
-          { k: "spans", s: [["t-dim", "试试："], ["t-cmd", "cd ~/Downloads && ls -lh"], ["t-dim", "  或  "], ["t-cmd", "cat ~/Desktop/写给你的信.txt | grep Mac | wc -l"]] }
+          { k: "spans", s: [["t-dim", "语法与热键  "], ["", "支持管道 | 、重定向 > / >> / 2>&1 、串联 && / || / ; 、后台 & 、变量 $PWD"]] },
+          { k: "spans", s: [["t-dim", "            "], ["", "Tab 补全弹窗 · → 采纳建议 · ↑↓ 历史 · ⌃R 搜索 · ⌘D/⇧⌘D 分屏 · ⌃C 取消"]] },
+          { k: "spans", s: [["t-dim", "试试："], ["t-cmd", "cd ~/projects/macdeck-web && npm test"], ["t-dim", "  或  "], ["t-cmd", "claude"]] }
         ];
         const plain = rows.map(r => r.s.map(x => x[1]).join("")).join("\n");
         return ok(plain, rows);
@@ -817,15 +1442,56 @@ const _termPro = (() => {
           "ProductName:\t\tmacOS",
           "ProductVersion:\t\t26.0",
           "BuildVersion:\t\t26A340",
-          "MacDeck:\t\t14.0 (Tahoe)"
+          "MacDeck:\t\t15.0 (Tahoe)"
         ];
         const rich = [
           { k: "spans", s: [["t-dim", "ProductName:     "], ["t-bold", "macOS"]] },
           { k: "spans", s: [["t-dim", "ProductVersion:  "], ["t-info", "26.0"]] },
           { k: "spans", s: [["t-dim", "BuildVersion:    "], ["", "26A340"]] },
-          { k: "spans", s: [["t-dim", "MacDeck:         "], ["t-exec", "14.0 (Tahoe)"]] }
+          { k: "spans", s: [["t-dim", "MacDeck:         "], ["t-exec", "15.0 (Tahoe)"]] }
         ];
         return ok(lines.join("\n"), rich);
+      }
+
+      case "uptime": {
+        const d = new Date();
+        const pad = n => String(n).padStart(2, "0");
+        const nowStr = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+        const devProcs = typeof devActiveProcesses === "function" ? devActiveProcesses().length : 0;
+        const load1 = (1.18 + devProcs * 0.24).toFixed(2);
+        const load5 = (1.12 + devProcs * 0.14).toFixed(2);
+        const load15 = (1.05 + devProcs * 0.08).toFixed(2);
+        return ok(`${nowStr}  up 3 days,  4:18, 2 users, load averages: ${load1} ${load5} ${load15}`);
+      }
+
+      case "sleep": {
+        const sec = Number(args[0]);
+        if (args.length && (!Number.isFinite(sec) || sec < 0)) {
+          return fail(`sleep: 无效的时间间隔：${args[0]}`);
+        }
+        return ok("");
+      }
+
+      case "printf": {
+        if (!args.length) return fail("printf: 用法：printf 格式 [参数...]");
+        let fmt = String(args[0] || "")
+          .replace(/\\n/g, "\n")
+          .replace(/\\t/g, "\t")
+          .replace(/\\r/g, "\r")
+          .replace(/\\\\/g, "\\");
+        let ai = 1;
+        const out = fmt.replace(/%(-?\d*(?:\.\d+)?)?([sdf%])/g, (_, widthSpec, spec) => {
+          if (spec === "%") return "%";
+          const val = args[ai++] ?? "";
+          if (spec === "d") return String(parseInt(val, 10) || 0);
+          if (spec === "f") {
+            const precM = (widthSpec || "").match(/\.(\d+)/);
+            const prec = precM ? Number(precM[1]) : 6;
+            return (Number(val) || 0).toFixed(prec);
+          }
+          return String(val);
+        });
+        return ok(out.replace(/\n$/, ""));
       }
 
       case "date": {
@@ -1026,13 +1692,19 @@ const _termPro = (() => {
         const targets = args.filter(a => !a.startsWith("-"));
         if (!targets.length) return fail("which: 请指定要查询的命令名称。");
         const map = aliasesMap();
+        const devCmds = new Set(typeof devAllCommands === "function" ? devAllCommands() : []);
+        const brewTools = new Set(["brew", "node", "npm", "npx", "pnpm", "uv", "python3", "python", "pip", "pip3", "pytest", "vitest", "jq", "gh", "tmux", "docker", "ollama", "rg", "fd", "fzf", "claude", "codex", "gemini", "aider"]);
         const out = [];
         let missing = false;
         for (const cmd of targets) {
           if (Object.hasOwn(map, cmd)) {
             out.push(`${cmd}: aliased to ${map[cmd]}`);
-          } else if (BUILTINS.has(cmd)) {
+          } else if (BUILTINS.has(cmd) || cmd === "source" || cmd === ".") {
             out.push(`${cmd}: shell built-in command`);
+          } else if (brewTools.has(cmd) || (typeof agentMatchCommand === "function" && agentMatchCommand(cmd))) {
+            out.push("/opt/homebrew/bin/" + cmd);
+          } else if (EDITOR_COMMANDS.has(cmd) || devCmds.has(cmd)) {
+            out.push("/usr/bin/" + cmd);
           } else if (BIN_COMMANDS.has(cmd) || (typeof terminalLiveMatch === "function" && terminalLiveMatch(cmd))) {
             const prefix = ["ls", "cat", "cp", "mv", "rm", "mkdir", "rmdir", "ps", "date", "hostname"].includes(cmd) ? "/bin/" : "/usr/bin/";
             out.push(prefix + cmd);
@@ -1046,17 +1718,20 @@ const _termPro = (() => {
 
       case "man": {
         const target = args.find(a => !a.startsWith("-"));
-        if (!target) return fail("man: 请指定命令名，例如 man grep 或 man defaults。");
-        const page = MAN_PAGES[target] || (typeof terminalLiveHelp === "function" ? terminalLiveHelp()[target] : null);
+        if (!target) return fail("man: 请指定命令名，例如 man grep、man git 或 man claude。");
+        const page = MAN_PAGES[target] ||
+          (typeof agentManPage === "function" ? agentManPage(target) : null) ||
+          (typeof devManPage === "function" ? devManPage(target) : null) ||
+          (typeof terminalLiveHelp === "function" ? terminalLiveHelp()[target] : null);
         if (!page) return fail(`No manual entry for ${target}\n提示：输入 help 查看所有内置命令。`);
-        const [syn, desc, body] = page;
+        const [syn, desc, body] = Array.isArray(page) ? page : [page.synopsis || target, page.desc || "", page.body || ""];
         const rich = [
           { k: "spans", s: [["t-info t-bold", `${target.toUpperCase()}(1)`], ["t-dim", "  —  MacDeck macOS 手册"]] },
           { k: "spans", s: [["t-warn", "用法  "], ["t-cmd", syn]] },
           { k: "spans", s: [["t-warn", "说明  "], ["", desc]] },
-          ...body.split("\n").map(line => ({ k: "line", t: line, c: "" }))
+          ...String(body || "").split("\n").map(line => ({ k: "line", t: line, c: "" }))
         ];
-        const plain = `${target.toUpperCase()}(1)\n用法：${syn}\n说明：${desc}\n${body}`;
+        const plain = `${target.toUpperCase()}(1)\n用法：${syn}\n说明：${desc}\n${body || ""}`;
         return ok(plain, rich);
       }
 
@@ -1069,7 +1744,17 @@ const _termPro = (() => {
           signal("cd", t.cwd);
           return ok(fullPathOf(t.cwd));
         }
-        const id = resolvePath(targetRaw, t.cwd);
+        const resolved = resolveUnified(targetRaw, t.cwd);
+        if (resolved?.kind === "dev") {
+          const st = typeof devStat === "function" ? devStat(resolved.path, t.cwd) : null;
+          if (!st) return fail(`cd: 找不到文件或目录：${targetRaw}`);
+          if (st.kind !== "dir" && st.kind !== "folder") return fail(`cd: 目标不是文件夹：${targetRaw}`);
+          t.prevCwd = t.cwd;
+          t.cwd = resolved.path;
+          signal("cd", resolved.path);
+          return ok("");
+        }
+        const id = resolved?.kind === "finder" ? resolved.id : null;
         const tcc = checkFullDisk(targetRaw, id);
         if (tcc) return fail(`cd: ${tcc}`);
         const f = virtualEntry(id);
@@ -1100,66 +1785,164 @@ const _termPro = (() => {
         const richAll = [];
         const errs = [];
 
-        for (let ti = 0; ti < targets.length; ti++) {
-          const raw = targets[ti];
-          const id = resolvePath(raw, t.cwd);
-          const tcc = checkFullDisk(raw, id);
-          if (tcc) { errs.push(`ls: ${tcc}`); continue; }
-          const f = virtualEntry(id);
-          if (!f) { errs.push(`ls: 找不到文件或目录：${raw}`); continue; }
-          if (targets.length > 1) {
-            if (ti > 0) { plainAll.push(""); richAll.push(""); }
-            plainAll.push(`${raw}:`);
-            richAll.push({ k: "spans", s: [["t-info", `${raw}:`]] });
-          }
-          if (f.kind !== "folder") {
-            const name = directoryNames[id] || f.name;
-            if (longFmt) {
-              const sz = human ? formatBytesHuman(fileBytes(f) || 0) : String(fileBytes(f) ?? 0);
-              const line = `-rw-r--r--  guest  staff  ${sz.padStart(7)}  ${formatUnixDate(f.date)}  ${name}`;
-              plainAll.push(line);
-              richAll.push({ k: "spans", s: [["t-dim", `-rw-r--r--  guest  staff  ${sz.padStart(7)}  ${formatUnixDate(f.date)}  `], [itemColorClass(f), name]] });
-            } else {
-              plainAll.push(name);
-              richAll.push({ k: "line", t: name, c: itemColorClass(f) });
-            }
-            continue;
-          }
-          signal("ls", id);
-          let rows = dirEntries(id, showAll || !!data.prefs.showHidden);
-          if (bySize) rows.sort(([, a], [, b]) => (fileBytes(b) || 0) - (fileBytes(a) || 0));
-          else if (byTime) rows.sort(([, a], [, b]) => (b.date || 0) - (a.date || 0));
-          else rows.sort(([ka, a], [kb, b]) => (directoryNames[ka] || a.name).localeCompare(directoryNames[kb] || b.name, "zh-CN"));
+        const renderDevListRows = (entriesList) => {
+          const rows = entriesList.slice();
+          if (bySize) rows.sort((a, b) => (b.size || 0) - (a.size || 0));
+          else if (byTime) rows.sort((a, b) => (b.mtime || 0) - (a.mtime || 0));
+          else rows.sort((a, b) => String(a.name).localeCompare(String(b.name), "zh-CN"));
           if (rev) rows.reverse();
-
           if (longFmt) {
-            for (const [k, item] of rows) {
-              const name = directoryNames[k] || item.name;
-              const perms = item.kind === "folder" ? "drwxr-xr-x" : item.kind === "app" ? "drwxr-xr-x" : item.locked ? "-r--r--r--" : "-rw-r--r--";
-              const rawBytes = item.kind === "folder" ? dirEntries(k, false).length * 64 : (fileBytes(item) ?? 0);
+            for (const item of rows) {
+              const isDir = item.kind === "dir" || item.kind === "folder";
+              const perms = formatModeBits(item.mode, isDir, item.xattrs);
+              const rawBytes = isDir ? 128 : (item.size ?? 0);
               const sz = human ? formatBytesHuman(rawBytes) : String(rawBytes);
-              const dt = formatUnixDate(item.date);
+              const dt = formatUnixDate(item.mtime);
               const meta = `${perms}  guest  staff  ${sz.padStart(7)}  ${dt}  `;
-              plainAll.push(meta + name);
-              richAll.push({ k: "spans", s: [["t-dim", meta], [itemColorClass(item), name]] });
+              plainAll.push(meta + item.name);
+              richAll.push({ k: "spans", s: [["t-dim", meta], [devItemColorClass(item), item.name]] });
             }
           } else if (isPiped || onePerLine) {
-            for (const [k, item] of rows) {
-              const name = directoryNames[k] || item.name;
-              plainAll.push(name);
-              richAll.push({ k: "line", t: name, c: itemColorClass(item) });
+            for (const item of rows) {
+              plainAll.push(item.name);
+              richAll.push({ k: "line", t: item.name, c: devItemColorClass(item) });
             }
           } else if (rows.length) {
             const spans = [];
             const names = [];
-            rows.forEach(([k, item], idx) => {
-              const name = directoryNames[k] || item.name;
-              names.push(name);
+            rows.forEach((item, idx) => {
+              names.push(item.name);
               if (idx > 0) spans.push(["", "    "]);
-              spans.push([itemColorClass(item), name]);
+              spans.push([devItemColorClass(item), item.name]);
             });
             plainAll.push(names.join("    "));
             richAll.push({ k: "spans", s: spans });
+          }
+        };
+
+        // POSIX ls: partition file targets vs directory targets (never print file headers like "src/app.js:")
+        const fileItems = [];
+        const dirTargets = [];
+
+        for (const raw of targets) {
+          const resolved = resolveUnified(raw, t.cwd);
+          if (resolved?.kind === "dev") {
+            const st = typeof devStat === "function" ? devStat(resolved.path, t.cwd) : null;
+            if (!st) { errs.push(`ls: ${raw}: No such file or directory（找不到文件或目录）`); continue; }
+            if (st.kind !== "dir" && st.kind !== "folder") {
+              fileItems.push({
+                isDev: true,
+                devEntry: { ...st, name: raw },
+                name: raw,
+                size: st.size ?? 0,
+                mtime: st.mtime || 0
+              });
+            } else {
+              dirTargets.push({ kind: "dev", raw, path: resolved.path });
+            }
+            continue;
+          }
+          const id = resolved?.kind === "finder" ? resolved.id : null;
+          const tcc = checkFullDisk(raw, id);
+          if (tcc) { errs.push(`ls: ${tcc}`); continue; }
+          const f = virtualEntry(id);
+          if (!f) { errs.push(`ls: ${raw}: No such file or directory（找不到文件或目录）`); continue; }
+          if (f.kind !== "folder") {
+            const dispName = targets.length > 1 || raw.includes("/") ? raw : (directoryNames[id] || f.name);
+            fileItems.push({
+              isDev: false,
+              k: id,
+              item: f,
+              name: dispName,
+              size: fileBytes(f) ?? 0,
+              mtime: f.date || 0
+            });
+          } else {
+            dirTargets.push({ kind: "finder", raw, id });
+          }
+        }
+
+        const renderMixedRows = rowsList => {
+          const rows = rowsList.slice();
+          if (bySize) rows.sort((a, b) => b.size - a.size);
+          else if (byTime) rows.sort((a, b) => b.mtime - a.mtime);
+          else rows.sort((a, b) => a.name.localeCompare(b.name, "zh-CN"));
+          if (rev) rows.reverse();
+          if (longFmt) {
+            for (const r of rows) {
+              const perms = r.isDev
+                ? formatModeBits(r.devEntry.mode, r.devEntry.kind === "dir" || r.devEntry.kind === "folder", r.devEntry.xattrs)
+                : (r.item.kind === "folder" ? "drwxr-xr-x" : r.item.kind === "app" ? "drwxr-xr-x" : r.item.locked ? "-r--r--r--" : "-rw-r--r--");
+              const sz = human ? formatBytesHuman(r.size) : String(r.size);
+              const dt = formatUnixDate(r.mtime);
+              const meta = `${perms}  guest  staff  ${sz.padStart(7)}  ${dt}  `;
+              const cls = r.isDev ? devItemColorClass(r.devEntry) : itemColorClass(r.item);
+              plainAll.push(meta + r.name);
+              richAll.push({ k: "spans", s: [["t-dim", meta], [cls, r.name]] });
+            }
+          } else if (isPiped || onePerLine) {
+            for (const r of rows) {
+              const cls = r.isDev ? devItemColorClass(r.devEntry) : itemColorClass(r.item);
+              plainAll.push(r.name);
+              richAll.push({ k: "line", t: r.name, c: cls });
+            }
+          } else if (rows.length) {
+            const spans = [];
+            const names = [];
+            rows.forEach((r, idx) => {
+              const cls = r.isDev ? devItemColorClass(r.devEntry) : itemColorClass(r.item);
+              names.push(r.name);
+              if (idx > 0) spans.push(["", "    "]);
+              spans.push([cls, r.name]);
+            });
+            plainAll.push(names.join("    "));
+            richAll.push({ k: "spans", s: spans });
+          }
+        };
+
+        if (fileItems.length) {
+          renderMixedRows(fileItems);
+        }
+
+        const showDirHeader = targets.length > 1;
+        for (let di = 0; di < dirTargets.length; di++) {
+          const dt = dirTargets[di];
+          if (showDirHeader) {
+            if (fileItems.length || di > 0) { plainAll.push(""); richAll.push(""); }
+            plainAll.push(`${dt.raw}:`);
+            richAll.push({ k: "spans", s: [["t-info", `${dt.raw}:`]] });
+          }
+          if (dt.kind === "dev") {
+            signal("ls", dt.path);
+            const list = typeof devListDir === "function" ? (devListDir(dt.path, showAll || !!data.prefs.showHidden, t.cwd) || []) : [];
+            renderDevListRows(list);
+          } else {
+            const id = dt.id;
+            signal("ls", id);
+            const includeHid = showAll || !!data.prefs.showHidden;
+            let rows = dirEntries(id, includeHid).map(([k, item]) => ({
+              isDev: false,
+              k,
+              item,
+              name: directoryNames[k] || item.name,
+              size: item.kind === "folder" ? dirEntries(k, false).length * 64 : (fileBytes(item) ?? 0),
+              mtime: item.date || 0
+            }));
+            if (id === "home") {
+              const existingNames = new Set(rows.map(r => r.name.toLowerCase()));
+              for (const d of listHomeDevOverlay(includeHid)) {
+                if (!existingNames.has(d.name.toLowerCase())) {
+                  rows.push({
+                    isDev: true,
+                    devEntry: d,
+                    name: d.name,
+                    size: d.kind === "dir" ? 128 : (d.size ?? 0),
+                    mtime: d.mtime || 0
+                  });
+                }
+              }
+            }
+            renderMixedRows(rows);
           }
         }
         if (errs.length) return fail(errs.join("\n"), 1, plainAll.join("\n"), richAll.length ? richAll : null);
@@ -1191,6 +1974,13 @@ const _termPro = (() => {
         for (const raw of targets) {
           const clean = raw.replace(/\/+$/, "");
           if (!clean) continue;
+          const up = resolveUnifiedParentAndName(clean, t.cwd);
+          if (up.kind === "dev" && typeof devMkdir === "function") {
+            const r = devMkdir(up.path, recursive, t.cwd);
+            if (r && r.error) return fail(`mkdir: ${r.error}`);
+            signal("shellCreate", "folder", r?.path || up.path);
+            continue;
+          }
           const tcc = checkFullDisk(clean, resolvePath(clean, t.cwd));
           if (tcc) return fail(`mkdir: ${tcc}`);
           if (recursive) {
@@ -1238,7 +2028,22 @@ const _termPro = (() => {
         const targets = args.filter(a => !a.startsWith("-"));
         if (!targets.length) return fail("touch: 请指定文件名。");
         for (const raw of targets) {
-          const existingId = resolvePath(raw, t.cwd);
+          const existingU = resolveUnified(raw, t.cwd);
+          if (existingU?.kind === "dev") {
+            const st = typeof devStat === "function" ? devStat(existingU.path, t.cwd) : null;
+            if (st && st.kind !== "dir" && typeof devReadFile === "function" && typeof devWriteFile === "function") {
+              devWriteFile(existingU.path, t.cwd, devReadFile(existingU.path, t.cwd) || "", false);
+            }
+            continue;
+          }
+          const up = !existingU ? resolveUnifiedParentAndName(raw, t.cwd) : null;
+          if (up?.kind === "dev" && typeof devWriteFile === "function") {
+            const r = devWriteFile(up.path, t.cwd, "", false);
+            if (r && r.error) return fail(`touch: ${r.error}`);
+            signal("shellCreate", "text", r?.path || up.path);
+            continue;
+          }
+          const existingId = existingU?.kind === "finder" ? existingU.id : resolvePath(raw, t.cwd);
           const tcc = checkFullDisk(raw, existingId);
           if (tcc) return fail(`touch: ${tcc}`);
           if (existingId && data.files[existingId]) {
@@ -1263,6 +2068,103 @@ const _termPro = (() => {
         if (names.length < 2) return fail(`${command}: 用法：${command} ${command === "cp" ? "[-r] " : ""}源路径 目标路径`);
         const destRaw = names[names.length - 1];
         const srcRaws = names.slice(0, -1);
+
+        const destU = resolveUnified(destRaw, t.cwd);
+        const destParentU = !destU ? resolveUnifiedParentAndName(destRaw, t.cwd) : null;
+        const involvesDev = isDevCwd(t.cwd) ||
+          destU?.kind === "dev" ||
+          destParentU?.kind === "dev" ||
+          srcRaws.some(sr => resolveUnified(sr, t.cwd)?.kind === "dev");
+
+        if (involvesDev && typeof devWriteFile === "function") {
+          const destSt = destU?.kind === "dev" ? (typeof devStat === "function" ? devStat(destU.path, t.cwd) : null) : null;
+          const destIsDir = destU?.kind === "dev"
+            ? !!(destSt && (destSt.kind === "dir" || destSt.kind === "folder"))
+            : !!(destU?.kind === "finder" && virtualEntry(destU.id)?.kind === "folder");
+
+          if (srcRaws.length > 1 && !destIsDir) {
+            return fail(`${command}: 多个源文件时，目标必须是已存在的文件夹。`);
+          }
+
+          const copyDevTree = (srcPath, dstPath) => {
+            const st = devStat(srcPath, t.cwd);
+            if (!st) return `${command}: 找不到文件或目录：${srcPath}`;
+            if (st.kind === "dir" || st.kind === "folder") {
+              if (command === "cp" && !recursive) return "cp: 复制整个目录请加 -r 或 -R。";
+              const mk = devMkdir(dstPath, true, t.cwd);
+              if (mk?.error) return `${command}: ${mk.error}`;
+              const kids = devListDir(srcPath, true, t.cwd) || [];
+              for (const k of kids) {
+                const err = copyDevTree(k.path, dstPath.replace(/\/+$/, "") + "/" + k.name);
+                if (err) return err;
+              }
+              return null;
+            }
+            const txt = devReadFile(srcPath, t.cwd) ?? "";
+            const wr = devWriteFile(dstPath, t.cwd, txt, false);
+            return wr?.error ? `${command}: ${wr.error}` : null;
+          };
+
+          for (const srcRaw of srcRaws) {
+            const srcU = resolveUnified(srcRaw, t.cwd);
+            if (!srcU) return fail(`${command}: 找不到文件或目录：${srcRaw}`);
+            const srcName = srcU.kind === "dev"
+              ? (srcU.path.split("/").filter(Boolean).pop() || "file")
+              : (data.files[srcU.id]?.name || virtualEntry(srcU.id)?.name || "file");
+
+            // Destination is Dev VFS
+            if (destU?.kind === "dev" || destParentU?.kind === "dev") {
+              const targetPath = destIsDir
+                ? destU.path.replace(/\/+$/, "") + "/" + srcName
+                : (destU?.kind === "dev" ? destU.path : destParentU.path);
+              if (srcU.kind === "dev") {
+                const err = copyDevTree(srcU.path, targetPath);
+                if (err) return fail(err);
+                if (command === "mv" && srcU.path !== targetPath && typeof devRemove === "function") {
+                  devRemove(srcU.path, true, t.cwd);
+                }
+              } else {
+                const sf = data.files[srcU.id];
+                if (!sf) return fail(`${command}: 找不到文件：${srcRaw}`);
+                if (sf.kind !== "text") return fail(`${command}: 仅支持将纯文本文件复制到开发工作区。`);
+                const wr = devWriteFile(targetPath, t.cwd, sf.text || "", false);
+                if (wr?.error) return fail(`${command}: ${wr.error}`);
+                if (command === "mv") {
+                  checkpoint();
+                  sf.origin = sf.parent;
+                  sf.parent = "trash";
+                  sf.name = uniqueName(sf.name, "trash", srcU.id);
+                  syncFiles();
+                }
+              }
+              continue;
+            }
+
+            // Source is Dev VFS, Destination is Finder
+            if (srcU.kind === "dev") {
+              const st = devStat(srcU.path, t.cwd);
+              if (!st) return fail(`${command}: 找不到文件或目录：${srcRaw}`);
+              if (st.kind === "dir" || st.kind === "folder") return fail(`${command}: 暂不支持将开发目录直接拷贝到访达。`);
+              const txt = devReadFile(srcU.path, t.cwd) ?? "";
+              let parentId, outName;
+              if (destIsDir && destU?.kind === "finder") {
+                parentId = destU.id;
+                outName = srcName;
+              } else {
+                const p = resolveParentAndName(destRaw, "home");
+                parentId = p.parentId;
+                outName = p.name;
+              }
+              if (!parentId || !targetFolder(parentId)) return fail(`${command}: 请指定一个已存在的普通目标文件夹。`);
+              const created = addFile(parentId, uniqueName(outName, parentId), "text", { text: txt });
+              signal("shellCreate", "text", created);
+              if (command === "mv" && typeof devRemove === "function") devRemove(srcU.path, false, t.cwd);
+              continue;
+            }
+          }
+          return ok("");
+        }
+
         const destId = resolvePath(destRaw, t.cwd);
         const destEntry = virtualEntry(destId);
         const destIsDir = destEntry?.kind === "folder";
@@ -1346,7 +2248,21 @@ const _termPro = (() => {
         };
 
         for (const raw of targets) {
-          const id = resolvePath(raw, t.cwd);
+          const u = resolveUnified(raw, t.cwd);
+          if (u?.kind === "dev") {
+            const st = typeof devStat === "function" ? devStat(u.path, t.cwd) : null;
+            if (!st) { if (!force) errs.push(`rm: ${raw}: 找不到文件或目录`); continue; }
+            if ((st.kind === "dir" || st.kind === "folder") && !recursive) {
+              errs.push(`rm: ${raw}: 是一个目录（删除目录请加 -r）`);
+              continue;
+            }
+            if (typeof devRemove === "function") {
+              const r = devRemove(u.path, recursive, t.cwd);
+              if (r && r.error && !force) errs.push(`rm: ${r.error}`);
+            }
+            continue;
+          }
+          const id = u?.kind === "finder" ? u.id : resolvePath(raw, t.cwd);
           const tcc = checkFullDisk(raw, id);
           if (tcc) { errs.push(`rm: ${tcc}`); continue; }
           if (!id || (!data.files[id] && !virtualEntry(id))) {
@@ -1392,7 +2308,20 @@ const _termPro = (() => {
         const errs = [];
         let changed = false;
         for (const raw of targets) {
-          const id = resolvePath(raw, t.cwd);
+          const u = resolveUnified(raw, t.cwd);
+          if (u?.kind === "dev") {
+            const st = typeof devStat === "function" ? devStat(u.path, t.cwd) : null;
+            if (!st) { errs.push(`rmdir: ${raw}: 找不到目录`); continue; }
+            if (st.kind !== "dir" && st.kind !== "folder") { errs.push(`rmdir: ${raw}: 不是目录`); continue; }
+            const kids = typeof devListDir === "function" ? (devListDir(u.path, true, t.cwd) || []) : [];
+            if (kids.length > 0) { errs.push(`rmdir: ${raw}: 目录非空`); continue; }
+            if (typeof devRemove === "function") {
+              const r = devRemove(u.path, false, t.cwd);
+              if (r && r.error) errs.push(`rmdir: ${r.error}`);
+            }
+            continue;
+          }
+          const id = u?.kind === "finder" ? u.id : resolvePath(raw, t.cwd);
           const f = data.files[id];
           if (!f) { errs.push(`rmdir: ${raw}: 找不到用户目录`); continue; }
           if (f.kind !== "folder") { errs.push(`rmdir: ${raw}: 不是目录`); continue; }
@@ -1416,11 +2345,23 @@ const _termPro = (() => {
           else if (args[i] === "-R") { revealFlag = true; }
           else if (!args[i].startsWith("-")) targets.push(args[i]);
         }
+        const openUrlInSafari = urlStr => {
+          const sw = recent("safari") || launch("safari");
+          if (sw) {
+            focusWin(sw);
+            if (typeof browse === "function") browse(sw, urlStr);
+          }
+          signal("shellOpen", urlStr);
+          return ok(`已在 Safari 浏览器中打开 ${urlStr}`);
+        };
         if (appName) {
           const appKey = resolveAppKey(appName);
           if (!appKey || !appInfo[appKey]) return fail(`open: 找不到应用程序「${appName}」`);
           if (!isInstalled(appKey)) return fail(`open: 应用「${nameOf(appKey)}」尚未安装`);
           if (targets.length) {
+            if (appKey === "safari" && /^https?:\/\//i.test(targets[0])) {
+              return openUrlInSafari(targets[0]);
+            }
             const fileId = resolvePath(targets[0], t.cwd);
             if (!fileId || !virtualEntry(fileId)) return fail(`open: 找不到文件或目录：${targets[0]}`);
             if (appKey === "finder") go(null, virtualEntry(fileId).kind === "folder" ? fileId : (data.files[fileId]?.parent || "home"));
@@ -1433,7 +2374,21 @@ const _termPro = (() => {
           return ok("");
         }
         const raw = targets[0] || ".";
-        const id = resolvePath(raw, t.cwd);
+        if (/^https?:\/\//i.test(raw)) {
+          return openUrlInSafari(raw);
+        }
+        const u = resolveUnified(raw, t.cwd);
+        if (u?.kind === "dev") {
+          const st = typeof devStat === "function" ? devStat(u.path, t.cwd) : null;
+          if (!st) return fail(`open: 找不到文件或目录：${raw}`);
+          if (w && w.state) {
+            w.state.inspector = true;
+            signal("devTerm", "inspector");
+          }
+          signal("shellOpen", u.path);
+          return ok(`已在开发者面板中打开 ${displayPathOf(u.path)}`);
+        }
+        const id = u?.kind === "finder" ? u.id : resolvePath(raw, t.cwd);
         const tcc = checkFullDisk(raw, id);
         if (tcc) return fail(`open: ${tcc}`);
         const f = virtualEntry(id);
@@ -1456,15 +2411,40 @@ const _termPro = (() => {
           else if (args[i] === "-type" && args[i + 1]) { typeFilter = args[++i]; }
           else if (args[i] === "-maxdepth" && args[i + 1]) { maxDepth = Math.max(0, Number(args[++i]) || 0); }
         }
-        const dirId = resolvePath(dirRaw, t.cwd);
+        const u = resolveUnified(dirRaw, t.cwd);
+        const re = namePat ? globToRegex(namePat, nameCI) : null;
+        const prefix = dirRaw.replace(/\/+$/, "");
+        const results = [];
+
+        const walkDev = (devPath, dispPath, depth) => {
+          const st = typeof devStat === "function" ? devStat(devPath, t.cwd) : null;
+          if (!st) return;
+          const isDir = st.kind === "dir" || st.kind === "folder";
+          const base = st.name || devPath.split("/").filter(Boolean).pop() || "/";
+          const typeOk = !typeFilter || (typeFilter === "d" && isDir) || (typeFilter === "f" && !isDir);
+          const nameOk = !re || re.test(base);
+          if (typeOk && nameOk) results.push(dispPath);
+          if (!isDir || depth >= maxDepth) return;
+          const kids = typeof devListDir === "function" ? (devListDir(devPath, false, t.cwd) || []) : [];
+          for (const k of kids) {
+            walkDev(k.path, (dispPath === "/" ? "" : dispPath) + "/" + k.name, depth + 1);
+          }
+        };
+
+        if (u?.kind === "dev") {
+          const st = typeof devStat === "function" ? devStat(u.path, t.cwd) : null;
+          if (!st) return fail(`find: 找不到文件或目录：${dirRaw}`);
+          signal("shellFind", u.path);
+          walkDev(u.path, prefix || ".", 0);
+          return ok(results.join("\n"));
+        }
+
+        const dirId = u?.kind === "finder" ? u.id : resolvePath(dirRaw, t.cwd);
         const tcc = checkFullDisk(dirRaw, dirId);
         if (tcc) return fail(`find: ${tcc}`);
         const rootEntry = virtualEntry(dirId);
         if (!rootEntry) return fail(`find: 找不到文件或目录：${dirRaw}`);
         signal("shellFind", dirId);
-        const re = namePat ? globToRegex(namePat, nameCI) : null;
-        const prefix = dirRaw.replace(/\/+$/, "");
-        const results = [];
         const visited = new Set();
 
         const walk = (id, displayPath, depth) => {
@@ -1481,6 +2461,11 @@ const _termPro = (() => {
           for (const [cid, cf] of dirEntries(id, false)) {
             const cname = directoryNames[cid] || cf.name;
             walk(cid, (displayPath === "/" ? "" : displayPath) + "/" + cname, depth + 1);
+          }
+          if (id === "home") {
+            for (const d of listHomeDevOverlay(false)) {
+              walkDev(d.path, (displayPath === "/" ? "" : displayPath) + "/" + d.name, depth + 1);
+            }
           }
         };
         walk(dirId, prefix || ".", 0);
@@ -1511,6 +2496,17 @@ const _termPro = (() => {
 
         const targets = [];
         const errs = [];
+        const collectDevDir = (devPath, rel) => {
+          const kids = typeof devListDir === "function" ? (devListDir(devPath, false, t.cwd) || []) : [];
+          for (const k of kids) {
+            const p = rel ? rel + "/" + k.name : k.name;
+            if (k.kind === "dir" || k.kind === "folder") collectDevDir(k.path, p);
+            else {
+              const txt = typeof devReadFile === "function" ? devReadFile(k.path, t.cwd) : null;
+              if (txt != null) targets.push({ label: p, text: String(txt) });
+            }
+          }
+        };
         const collectDir = (id, rel) => {
           for (const [cid, cf] of dirEntries(id, false)) {
             const cname = directoryNames[cid] || cf.name;
@@ -1522,11 +2518,26 @@ const _termPro = (() => {
 
         if (!fileArgs.length) {
           if (stdin != null) targets.push({ label: "", text: stdin });
-          else if (recursive) collectDir(t.cwd, ".");
-          else return fail("grep: 请指定文件或通过管道传入输入。");
+          else if (recursive) {
+            if (isDevCwd(t.cwd)) collectDevDir(t.cwd, ".");
+            else collectDir(t.cwd, ".");
+          } else return fail("grep: 请指定文件或通过管道传入输入。");
         } else {
           for (const raw of fileArgs) {
-            const id = resolvePath(raw, t.cwd);
+            const u = resolveUnified(raw, t.cwd);
+            if (u?.kind === "dev") {
+              const st = typeof devStat === "function" ? devStat(u.path, t.cwd) : null;
+              if (!st) { errs.push(`grep: ${raw}: 找不到文件或目录`); continue; }
+              if (st.kind === "dir" || st.kind === "folder") {
+                if (recursive) collectDevDir(u.path, raw.replace(/\/+$/, ""));
+                else errs.push(`grep: ${raw}: 是一个目录（递归搜索请加 -r）`);
+              } else {
+                const txt = typeof devReadFile === "function" ? devReadFile(u.path, t.cwd) : null;
+                if (txt != null) targets.push({ label: raw, text: String(txt) });
+              }
+              continue;
+            }
+            const id = u?.kind === "finder" ? u.id : resolvePath(raw, t.cwd);
             const tcc = checkFullDisk(raw, id);
             if (tcc) { errs.push(`grep: ${tcc}`); continue; }
             const f = virtualEntry(id);
@@ -1721,16 +2732,45 @@ const _termPro = (() => {
           else if (args[i] === "-a") showAll = true;
           else if (!args[i].startsWith("-")) dirRaw = args[i];
         }
-        const dirId = resolvePath(dirRaw, t.cwd);
+        const u = resolveUnified(dirRaw, t.cwd);
+        let dirCount = 0, fileCount = 0;
+        const plain = [dirRaw];
+        const rich = [{ k: "line", t: dirRaw, c: "t-dir" }];
+
+        const walkDev = (devPath, prefix, depth) => {
+          if (depth > maxDepth) return;
+          const rows = (typeof devListDir === "function" ? (devListDir(devPath, showAll, t.cwd) || []) : [])
+            .slice().sort((a, b) => a.name.localeCompare(b.name, "zh-CN"));
+          rows.forEach((item, idx) => {
+            const last = idx === rows.length - 1;
+            const branch = last ? "└── " : "├── ";
+            plain.push(prefix + branch + item.name);
+            rich.push({ k: "spans", s: [["t-dim", prefix + branch], [devItemColorClass(item), item.name]] });
+            if (item.kind === "dir" || item.kind === "folder") {
+              dirCount++;
+              walkDev(item.path, prefix + (last ? "    " : "│   "), depth + 1);
+            } else fileCount++;
+          });
+        };
+
+        if (u?.kind === "dev") {
+          const st = typeof devStat === "function" ? devStat(u.path, t.cwd) : null;
+          if (!st) return fail(`tree: 找不到文件或目录：${dirRaw}`);
+          if (st.kind !== "dir" && st.kind !== "folder") return ok(st.name);
+          walkDev(u.path, "", 1);
+          plain.push(`\n${dirCount} directories, ${fileCount} files`);
+          rich.push({ k: "line", t: "", c: "" });
+          rich.push({ k: "line", t: `${dirCount} directories, ${fileCount} files`, c: "t-dim" });
+          return ok(plain.join("\n"), rich);
+        }
+
+        const dirId = u?.kind === "finder" ? u.id : resolvePath(dirRaw, t.cwd);
         const tcc = checkFullDisk(dirRaw, dirId);
         if (tcc) return fail(`tree: ${tcc}`);
         const root = virtualEntry(dirId);
         if (!root) return fail(`tree: 找不到文件或目录：${dirRaw}`);
         if (root.kind !== "folder") return ok(root.name);
 
-        let dirCount = 0, fileCount = 0;
-        const plain = [dirRaw];
-        const rich = [{ k: "line", t: dirRaw, c: "t-dir" }];
         const visited = new Set([dirId]);
 
         const walk = (id, prefix, depth) => {
@@ -1738,8 +2778,10 @@ const _termPro = (() => {
           const rows = dirEntries(id, showAll).sort(([ka, a], [kb, b]) =>
             (directoryNames[ka] || a.name).localeCompare(directoryNames[kb] || b.name, "zh-CN")
           );
+          const devExtras = id === "home" ? listHomeDevOverlay(showAll) : [];
+          const totalLen = rows.length + devExtras.length;
           rows.forEach(([cid, cf], idx) => {
-            const last = idx === rows.length - 1;
+            const last = idx === totalLen - 1;
             const branch = last ? "└── " : "├── ";
             const cname = directoryNames[cid] || cf.name;
             plain.push(prefix + branch + cname);
@@ -1754,6 +2796,16 @@ const _termPro = (() => {
                 visited.add(cid);
                 walk(cid, prefix + (last ? "    " : "│   "), depth + 1);
               }
+            } else fileCount++;
+          });
+          devExtras.forEach((d, di) => {
+            const last = (rows.length + di) === totalLen - 1;
+            const branch = last ? "└── " : "├── ";
+            plain.push(prefix + branch + d.name);
+            rich.push({ k: "spans", s: [["t-dim", prefix + branch], [devItemColorClass(d), d.name]] });
+            if (d.kind === "dir" || d.kind === "folder") {
+              dirCount++;
+              walkDev(d.path, prefix + (last ? "    " : "│   "), depth + 1);
             } else fileCount++;
           });
         };
@@ -1772,7 +2824,31 @@ const _termPro = (() => {
         const rich = [];
         const errs = [];
         for (const raw of targets) {
-          const id = resolvePath(raw, t.cwd);
+          const u = resolveUnified(raw, t.cwd);
+          if (u?.kind === "dev") {
+            const st = typeof devStat === "function" ? devStat(u.path, t.cwd) : null;
+            if (!st) { errs.push(`stat: ${raw}: 找不到文件或目录`); continue; }
+            const isDir = st.kind === "dir" || st.kind === "folder";
+            const bytes = st.size ?? 0;
+            const xattrList = st.xattrs && typeof st.xattrs === "object"
+              ? (Array.isArray(st.xattrs) ? st.xattrs : Object.keys(st.xattrs))
+              : [];
+            const rows = [
+              ["路径", st.path || u.path],
+              ["类型", isDir ? "目录 (directory)" : "常规文件 (regular file)"],
+              ["权限", `${formatModeBits(st.mode, isDir, st.xattrs)}`],
+              ["大小", `${bytes} 字节 (${formatBytesHuman(bytes)})`],
+              ...(xattrList.length ? [["扩展属性", xattrList.join(", ")]] : []),
+              ["修改", new Date(st.mtime || Date.now()).toLocaleString("zh-CN")]
+            ];
+            for (const [k, v] of rows) {
+              plain.push(`${k}: ${v}`);
+              rich.push({ k: "spans", s: [["t-dim", `${k}: `], ["", v]] });
+            }
+            if (targets.length > 1) { plain.push(""); rich.push(""); }
+            continue;
+          }
+          const id = u?.kind === "finder" ? u.id : resolvePath(raw, t.cwd);
           const tcc = checkFullDisk(raw, id);
           if (tcc) { errs.push(`stat: ${tcc}`); continue; }
           const f = virtualEntry(id);
@@ -1806,7 +2882,27 @@ const _termPro = (() => {
         const out = [];
         const errs = [];
         for (const raw of targets) {
-          const id = resolvePath(raw, t.cwd);
+          const u = resolveUnified(raw, t.cwd);
+          if (u?.kind === "dev") {
+            const st = typeof devStat === "function" ? devStat(u.path, t.cwd) : null;
+            if (!st) { errs.push(`${raw}: cannot open (找不到文件或目录)`); continue; }
+            if (st.kind === "dir" || st.kind === "folder") { out.push(`${raw}: directory`); continue; }
+            const name = (st.name || raw).toLowerCase();
+            let desc = "UTF-8 Unicode text";
+            if (/\.(?:js|mjs|cjs|ts|tsx|jsx)$/.test(name)) desc = "JavaScript/TypeScript source, UTF-8 text";
+            else if (/\.py$/.test(name)) desc = "Python script, UTF-8 text";
+            else if (/\.json$/.test(name)) desc = "JSON text data";
+            else if (/\.html?$/.test(name)) desc = "HTML document, UTF-8 text";
+            else if (/\.css$/.test(name)) desc = "CSS stylesheet, UTF-8 text";
+            else if (/\.md$/.test(name)) desc = "Markdown document, UTF-8 text";
+            else if (/\.pub$/.test(name)) desc = "OpenSSH ED25519 public key";
+            else if (/id_ed25519$|id_rsa$/.test(name)) desc = "OpenSSH private key";
+            else if (/\.(?:sh|zsh|zshrc|zprofile)$/.test(name)) desc = "Zsh shell script, UTF-8 text";
+            else if (/\.(?:toml|ya?ml|ini|cfg|conf)$/.test(name)) desc = "Configuration text, UTF-8";
+            out.push(`${raw}: ${desc} (${st.size ?? 0} bytes)`);
+            continue;
+          }
+          const id = u?.kind === "finder" ? u.id : resolvePath(raw, t.cwd);
           const tcc = checkFullDisk(raw, id);
           if (tcc) { errs.push(`file: ${tcc}`); continue; }
           const f = virtualEntry(id);
@@ -1845,13 +2941,39 @@ const _termPro = (() => {
         if (!targets.length) targets.push(".");
         const out = [];
         const errs = [];
+        const calcDevBytes = devPath => {
+          const st = typeof devStat === "function" ? devStat(devPath, t.cwd) : null;
+          if (!st) return 0;
+          if (st.kind !== "dir" && st.kind !== "folder") return st.size || 0;
+          const kids = typeof devListDir === "function" ? (devListDir(devPath, true, t.cwd) || []) : [];
+          return kids.reduce((sum, k) => sum + calcDevBytes(k.path), 0);
+        };
         for (const raw of targets) {
-          const id = resolvePath(raw, t.cwd);
+          const fmt = b => human ? formatBytesHuman(b).padStart(7) : String(Math.ceil(b / 512)).padStart(7);
+          const u = resolveUnified(raw, t.cwd);
+          if (u?.kind === "dev") {
+            const st = typeof devStat === "function" ? devStat(u.path, t.cwd) : null;
+            if (!st) { errs.push(`du: ${raw}: 找不到文件或目录`); continue; }
+            const walkDevDu = (curPath, label, depth) => {
+              const bytes = calcDevBytes(curPath);
+              const curSt = devStat(curPath, t.cwd);
+              if (!summary && depth < maxDepth && curSt && (curSt.kind === "dir" || curSt.kind === "folder")) {
+                for (const k of (devListDir(curPath, false, t.cwd) || [])) {
+                  if (k.kind === "dir" || k.kind === "folder") {
+                    walkDevDu(k.path, (label === "." ? "." : label.replace(/\/+$/, "")) + "/" + k.name, depth + 1);
+                  }
+                }
+              }
+              out.push(`${fmt(bytes)}\t${label}`);
+            };
+            walkDevDu(u.path, raw, 0);
+            continue;
+          }
+          const id = u?.kind === "finder" ? u.id : resolvePath(raw, t.cwd);
           const tcc = checkFullDisk(raw, id);
           if (tcc) { errs.push(`du: ${tcc}`); continue; }
           const f = virtualEntry(id);
           if (!f) { errs.push(`du: ${raw}: 找不到文件或目录`); continue; }
-          const fmt = b => human ? formatBytesHuman(b).padStart(7) : String(Math.ceil(b / 512)).padStart(7);
           const walk = (curId, label, depth) => {
             const bytes = calcDirBytes(curId);
             if (!summary && depth < maxDepth && virtualEntry(curId)?.kind === "folder") {
@@ -1954,6 +3076,12 @@ const _termPro = (() => {
           .reduce((n, win) => n + (win.state.sessions?.length || 1), 0);
         for (let i = 0; i < Math.max(1, termSessions); i++) {
           addRow(900 + i, `ttys00${i}`, "S+", "-zsh", "t-exec");
+        }
+        if (typeof devActiveProcesses === "function") {
+          for (const p of devActiveProcesses()) {
+            const portBadge = p.port ? ` [:${p.port}]` : "";
+            addRow(p.pid || 1200, "ttys000", "S+", `${p.cmdline || p.name}${portBadge}`, "t-info");
+          }
         }
         return ok([header, ...rows].join("\n"), rich);
       }
@@ -2086,8 +3214,11 @@ const _termPro = (() => {
         return ok(log.join("\n"));
       }
 
-      default:
-        return fail(`zsh: command not found: ${command}\n提示：输入 help 查看所有支持命令，或输入 man <命令> 查看说明。`, 127);
+      default: {
+        const hint = suggestClosestCommand(command);
+        const hintLine = hint ? `\n提示：您是不是想输入 ${hint}？（或输入 help 查看全部命令）` : "\n提示：输入 help 查看所有支持命令，或输入 man <命令> 查看说明。";
+        return fail(`zsh: command not found: ${command}${hintLine}`, 127);
+      }
     }
   }
 
@@ -2346,24 +3477,595 @@ const _termPro = (() => {
     return fail(`defaults: 域 ${domain} 不支持修改键「${key}」。可先运行 defaults read ${domain} 查看支持的键。`);
   }
 
-  // --- Full Line Execution (Chains + Pipes + Redirects + Aliases) ---
-  function executeLine(t, w, raw) {
+  // --- Smart Command Suggestion ("did you mean") ---
+  function levenshtein(a, b) {
+    if (a === b) return 0;
+    const m = a.length, n = b.length;
+    if (!m) return n;
+    if (!n) return m;
+    const prev = Array.from({ length: n + 1 }, (_, i) => i);
+    const cur = new Array(n + 1);
+    for (let i = 1; i <= m; i++) {
+      cur[0] = i;
+      for (let j = 1; j <= n; j++) {
+        const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
+      }
+      for (let j = 0; j <= n; j++) prev[j] = cur[j];
+    }
+    return prev[n];
+  }
+
+  function allKnownCommandNames() {
+    const devCmds = typeof devAllCommands === "function" ? devAllCommands() : [];
+    const liveCmds = typeof terminalLiveHelp === "function" ? Object.keys(terminalLiveHelp()) : [];
+    return [...new Set([...ALL_COMMANDS, ...AGENT_COMMANDS, ...devCmds, ...liveCmds, ...Object.keys(aliasesMap())])].sort();
+  }
+
+  function suggestClosestCommand(cmd) {
+    const low = String(cmd || "").toLowerCase();
+    if (!low || low.length > 24) return "";
+    const maxDist = low.length <= 3 ? 1 : 2;
+    let best = "";
+    let bestD = maxDist + 1;
+    for (const cand of allKnownCommandNames()) {
+      const cl = cand.toLowerCase();
+      if (Math.abs(cl.length - low.length) > maxDist) continue;
+      const d = levenshtein(low, cl);
+      if (d < bestD) { bestD = d; best = cand; }
+    }
+    return best;
+  }
+
+  // --- Built-in vim & nano TUI Editors ---
+  function openEditorTui(pane, w, kind, args) {
+    const fileArg = args.find(a => !a.startsWith("-")) || "";
+    let content = "";
+    let isNew = true;
+    let displayPath = fileArg || "[No Name]";
+    let saveTarget = fileArg || "untitled.txt";
+
+    if (fileArg) {
+      const u = resolveUnified(fileArg, pane.cwd);
+      if (u?.kind === "dev") {
+        const st = typeof devStat === "function" ? devStat(u.path, pane.cwd) : null;
+        if (st && (st.kind === "dir" || st.kind === "folder")) {
+          return fail(`${kind}: ${fileArg}: 是一个目录`);
+        }
+        if (st && typeof devReadFile === "function") {
+          content = devReadFile(u.path, pane.cwd) ?? "";
+          isNew = false;
+        }
+        displayPath = displayPathOf(u.path);
+        saveTarget = u.path;
+      } else if (u?.kind === "finder") {
+        const tcc = checkFullDisk(fileArg, u.id);
+        if (tcc) return fail(`${kind}: ${tcc}`);
+        const f = virtualEntry(u.id);
+        if (f?.kind === "folder") return fail(`${kind}: ${fileArg}: 是一个目录`);
+        if (f && f.kind !== "text") return fail(`${kind}: ${fileArg}: 暂不支持编辑二进制文件`);
+        if (f) {
+          content = f.text || "";
+          isNew = false;
+          displayPath = displayPathOf(u.id);
+        }
+      } else {
+        const up = resolveUnifiedParentAndName(fileArg, pane.cwd);
+        if (up.kind === "dev") {
+          displayPath = displayPathOf(up.path);
+          saveTarget = up.path;
+        }
+      }
+    }
+
+    const lineCount = content === "" ? 0 : content.split("\n").length;
+    const bytes = new Blob([content]).size;
+    const statusMsg = kind === "nano"
+      ? (isNew ? "[ New File ]" : `[ Read ${lineCount} lines ]`)
+      : (isNew ? `"${displayPath}" [New]` : `"${displayPath}" ${lineCount}L, ${bytes}B`);
+
+    pane.tui = {
+      kind,
+      fileArg: saveTarget,
+      displayPath,
+      content,
+      savedContent: content,
+      undoStack: [],
+      mode: kind === "vim" ? "NORMAL" : "INSERT",
+      cmdBuf: "",
+      pendingKey: "",
+      statusMsg,
+      dirty: false
+    };
+    signal("devEditor", kind === "nano" ? "nano-open" : "vim-open");
+    return ok("");
+  }
+
+  function syncEditorContentFromDom(w, pane) {
+    if (!w?.el || !pane?.tui) return;
+    const area = $(".term-pane.active .dev-editor-area", w.el) || $(".dev-editor-area", w.el);
+    if (area) {
+      if (area.value !== pane.tui.content) {
+        pane.tui.content = area.value;
+        pane.tui.dirty = pane.tui.content !== pane.tui.savedContent;
+      }
+    }
+    const cmdInp = $(".term-pane.active .dev-vim-cmd", w.el) || $(".dev-vim-cmd", w.el);
+    if (cmdInp && pane.tui.mode === "COMMAND") {
+      pane.tui.cmdBuf = cmdInp.value;
+    }
+  }
+
+  function saveEditorTui(w, pane, andQuit = false) {
+    const tui = pane?.tui;
+    if (!tui || (tui.kind !== "vim" && tui.kind !== "nano")) return false;
+    syncEditorContentFromDom(w, pane);
+    const wr = writeUnifiedFile(tui.fileArg, pane.cwd, tui.content, false);
+    if (wr && wr.error) {
+      tui.statusMsg = (tui.kind === "vim" ? "E212: " : "保存失败: ") + wr.error;
+      draw(w);
+      return false;
+    }
+    tui.savedContent = tui.content;
+    tui.dirty = false;
+    const lineCount = tui.content === "" ? 0 : tui.content.split("\n").length;
+    const bytes = new Blob([tui.content]).size;
+    tui.statusMsg = tui.kind === "nano"
+      ? `[ Wrote ${lineCount} lines ]`
+      : `"${tui.displayPath}" ${lineCount}L, ${bytes}B written`;
+    signal("devEditor", tui.kind === "nano" ? "nano-save" : "vim-save");
+    if (andQuit) {
+      pane.tui = null;
+      pushLines(pane, [{ k: "line", t: `✓ 已保存 ${tui.displayPath}（${lineCount} 行，${bytes} 字节）`, c: "t-exec" }]);
+    }
+    draw(w);
+    return true;
+  }
+
+  function quitEditorTui(w, pane, force = false) {
+    const tui = pane?.tui;
+    if (!tui || (tui.kind !== "vim" && tui.kind !== "nano")) return false;
+    syncEditorContentFromDom(w, pane);
+    if (tui.dirty && !force && tui.kind === "vim") {
+      tui.mode = "NORMAL";
+      tui.cmdBuf = "";
+      tui.statusMsg = "E37: 有未保存更改（输入 :q! 放弃修改，或输入 :wq 保存退出）";
+      draw(w);
+      return false;
+    }
+    pane.tui = null;
+    draw(w);
+    return true;
+  }
+
+  function execVimCommand(w, pane, rawCmd) {
+    const tui = pane?.tui;
+    if (!tui || tui.kind !== "vim") return;
+    const cmd = String(rawCmd || "").trim();
+    tui.mode = "NORMAL";
+    tui.cmdBuf = "";
+    if (!cmd) { draw(w); return; }
+    if (cmd === "w" || cmd === "w!") {
+      saveEditorTui(w, pane, false);
+      return;
+    }
+    if (cmd === "wq" || cmd === "wq!" || cmd === "x" || cmd === "x!") {
+      saveEditorTui(w, pane, true);
+      return;
+    }
+    if (cmd === "q") {
+      quitEditorTui(w, pane, false);
+      return;
+    }
+    if (cmd === "q!" || cmd === "qa!") {
+      quitEditorTui(w, pane, true);
+      return;
+    }
+    if (/^\d+$/.test(cmd)) {
+      const targetLine = Math.max(1, Number(cmd));
+      tui.statusMsg = `跳转到第 ${targetLine} 行`;
+      draw(w);
+      return;
+    }
+    tui.statusMsg = `E492: 未知编辑器命令：${cmd}（支持 :w / :q / :wq / :q! / :x）`;
+    draw(w);
+  }
+
+  function buildGutterHtml(content, kind = "vim") {
+    const count = Math.max(1, String(content || "").split("\n").length);
+    const out = [];
+    for (let i = 1; i <= count; i++) out.push(String(i));
+    if (kind === "vim") {
+      const padTildes = Math.max(4, 18 - count);
+      for (let i = 0; i < padTildes; i++) out.push(`<span class="dev-vim-tilde">~</span>`);
+    }
+    return out.join("\n");
+  }
+
+  function calcCursorLineCol(text, pos) {
+    const safePos = clamp(Number(pos) || 0, 0, String(text || "").length);
+    const before = String(text || "").slice(0, safePos);
+    const lines = before.split("\n");
+    return { ln: lines.length, col: lines[lines.length - 1].length + 1 };
+  }
+
+  function updateEditorPosInPlace(rootEl, area, tui) {
+    if (!rootEl || !area || !tui) return;
+    const posEl = $(".dev-editor-pos", rootEl);
+    if (!posEl) return;
+    const { ln, col } = calcCursorLineCol(area.value, area.selectionStart ?? 0);
+    const lineCount = area.value === "" ? 1 : area.value.split("\n").length;
+    tui.cursorLn = ln;
+    tui.cursorCol = col;
+    posEl.textContent = tui.kind === "nano"
+      ? `Ln ${ln}, Col ${col} · ${lineCount} 行`
+      : `Ln ${ln}, Col ${col} · ${lineCount}L · ${tui.dirty ? "[+]" : "已保存"}`;
+  }
+
+  function renderEditorTui(pane, paneIdx) {
+    const tui = pane.tui;
+    const lineCount = tui.content === "" ? 1 : tui.content.split("\n").length;
+    const gutter = buildGutterHtml(tui.content, tui.kind);
+    const ln = tui.cursorLn || 1;
+    const col = tui.cursorCol || 1;
+
+    if (tui.kind === "nano") {
+      return `<div class="dev-editor-tui dev-editor-nano" data-pane-idx="${paneIdx}">
+        <div class="dev-editor-head dev-nano-head">
+          <span class="dev-nano-brand">GNU nano 7.2</span>
+          <span class="dev-nano-file">${esc(tui.displayPath)}</span>
+          <span class="dev-nano-state">${tui.dirty ? "Modified" : ""}</span>
+        </div>
+        <div class="dev-editor-body">
+          <div class="dev-editor-gutter" aria-hidden="true">${gutter}</div>
+          <textarea class="dev-editor-area" aria-label="Nano 编辑器内容" spellcheck="false" autocomplete="off">${esc(tui.content)}</textarea>
+        </div>
+        <div class="dev-editor-status"><span>${esc(tui.statusMsg)}</span><span class="dev-editor-pos t-dim">Ln ${ln}, Col ${col} · ${lineCount} 行</span></div>
+        <div class="dev-nano-keys">
+          <button type="button" class="dev-nano-key" data-do="nanoSave"><b>^O</b> 写入保存</button>
+          <button type="button" class="dev-nano-key" data-do="nanoQuit"><b>^X</b> 离开退出</button>
+          <button type="button" class="dev-nano-key" data-do="nanoCutLine"><b>^K</b> 剪切当前行</button>
+          <button type="button" class="dev-nano-key" data-do="nanoUndo"><b>^U</b> 撤销修改</button>
+        </div>
+      </div>`;
+    }
+
+    const modeLow = tui.mode.toLowerCase();
+    const footHtml = tui.mode === "COMMAND"
+      ? `<div class="dev-editor-cmd">
+          <span class="dev-editor-mode command">:</span>
+          <input class="dev-vim-cmd" aria-label="Vim 命令输入" value="${esc(tui.cmdBuf)}" placeholder="wq / w / q / q!" spellcheck="false" autocomplete="off">
+          <span class="t-dim">回车执行 · Esc 返回</span>
+        </div>`
+      : `<div class="dev-editor-status">
+          <span class="dev-editor-mode ${modeLow}">-- ${tui.mode} --</span>
+          <span class="dev-editor-msg">${esc(tui.statusMsg)}</span>
+          <span class="dev-editor-pos t-dim">Ln ${ln}, Col ${col} · ${lineCount}L · ${tui.dirty ? "[+]" : "已保存"}</span>
+        </div>`;
+
+    return `<div class="dev-editor-tui dev-editor-vim" data-pane-idx="${paneIdx}">
+      <div class="dev-editor-head">
+        <span class="dev-editor-title"><span class="dev-editor-mode ${modeLow}">VIM</span> ${esc(tui.displayPath)}${tui.dirty ? " <em class=\"t-warn\">[+]</em>" : ""}</span>
+        <span class="dev-editor-actions">
+          ${tui.mode === "INSERT"
+            ? `<button type="button" data-do="vimMode:NORMAL">普通模式 Esc</button>`
+            : `<button type="button" data-do="vimMode:INSERT">插入模式 i</button>`}
+          <button type="button" class="save" data-do="vimSave:quit">保存 :wq</button>
+          <button type="button" data-do="vimQuit:force">退出 :q!</button>
+        </span>
+      </div>
+      <div class="dev-editor-body">
+        <div class="dev-editor-gutter" aria-hidden="true">${gutter}</div>
+        <textarea class="dev-editor-area" aria-label="Vim 编辑器内容" ${tui.mode !== "INSERT" ? "readonly" : ""} spellcheck="false" autocomplete="off">${esc(tui.content)}</textarea>
+      </div>
+      ${footHtml}
+    </div>`;
+  }
+
+  function deleteCurrentLineInTextarea(area, tui) {
+    const val = area.value;
+    const pos = area.selectionStart ?? 0;
+    const lineStart = val.lastIndexOf("\n", pos - 1) + 1;
+    let lineEnd = val.indexOf("\n", pos);
+    if (lineEnd < 0) lineEnd = val.length;
+    else lineEnd += 1;
+    tui.undoStack.push(val);
+    if (tui.undoStack.length > 40) tui.undoStack.shift();
+    const next = val.slice(0, lineStart) + val.slice(lineEnd);
+    area.value = tui.content = next;
+    tui.dirty = tui.content !== tui.savedContent;
+    const nextPos = Math.min(lineStart, next.length);
+    area.setSelectionRange(nextPos, nextPos);
+  }
+
+  function prepareEditorTui(w, pane, rootEl) {
+    const tui = pane?.tui;
+    if (!tui || !rootEl) return;
+    const area = $(".dev-editor-area", rootEl);
+    const gutter = $(".dev-editor-gutter", rootEl);
+    const cmdInp = $(".dev-vim-cmd", rootEl);
+
+    if (area) {
+      area.onscroll = () => {
+        if (gutter) gutter.scrollTop = area.scrollTop;
+      };
+      area.oninput = () => {
+        if (tui.undoStack.length === 0 || tui.undoStack[tui.undoStack.length - 1] !== tui.content) {
+          tui.undoStack.push(tui.content);
+          if (tui.undoStack.length > 40) tui.undoStack.shift();
+        }
+        tui.content = area.value;
+        tui.dirty = tui.content !== tui.savedContent;
+        if (gutter) gutter.innerHTML = buildGutterHtml(tui.content, tui.kind);
+        updateEditorPosInPlace(rootEl, area, tui);
+      };
+      area.onclick = () => updateEditorPosInPlace(rootEl, area, tui);
+      area.onkeyup = () => updateEditorPosInPlace(rootEl, area, tui);
+    }
+
+    if (cmdInp) {
+      cmdInp.oninput = () => { tui.cmdBuf = cmdInp.value; };
+      if (front === w) {
+        cmdInp.focus();
+        cmdInp.setSelectionRange(cmdInp.value.length, cmdInp.value.length);
+      }
+    } else if (area && front === w) {
+      area.focus();
+      updateEditorPosInPlace(rootEl, area, tui);
+    }
+  }
+
+  function handleEditorKey(event, low, cmd, w, pane) {
+    const tui = pane?.tui;
+    if (!tui || (tui.kind !== "vim" && tui.kind !== "nano")) return false;
+    const rootEl = $(".term-pane.active .dev-editor-tui", w.el) || $(".dev-editor-tui", w.el);
+    const area = rootEl ? $(".dev-editor-area", rootEl) : null;
+    const gutter = rootEl ? $(".dev-editor-gutter", rootEl) : null;
+
+    if (tui.kind === "nano") {
+      if (cmd && (low === "o" || low === "s")) {
+        event.preventDefault();
+        saveEditorTui(w, pane, false);
+        return true;
+      }
+      if (cmd && (low === "x" || low === "d")) {
+        event.preventDefault();
+        quitEditorTui(w, pane, true);
+        return true;
+      }
+      if (cmd && low === "k" && area) {
+        event.preventDefault();
+        deleteCurrentLineInTextarea(area, tui);
+        if (gutter) gutter.innerHTML = buildGutterHtml(tui.content, tui.kind);
+        updateEditorPosInPlace(rootEl, area, tui);
+        return true;
+      }
+      if (cmd && low === "u" && area && tui.undoStack.length) {
+        event.preventDefault();
+        area.value = tui.content = tui.undoStack.pop();
+        tui.dirty = tui.content !== tui.savedContent;
+        if (gutter) gutter.innerHTML = buildGutterHtml(tui.content, tui.kind);
+        updateEditorPosInPlace(rootEl, area, tui);
+        return true;
+      }
+      return false;
+    }
+
+    // Vim modes
+    if (tui.mode === "COMMAND") {
+      const cmdInp = rootEl ? $(".dev-vim-cmd", rootEl) : null;
+      if (low === "escape" || (cmd && low === "c")) {
+        event.preventDefault();
+        tui.mode = "NORMAL";
+        tui.cmdBuf = "";
+        draw(w);
+        return true;
+      }
+      if (event.key === "Enter") {
+        event.preventDefault();
+        execVimCommand(w, pane, cmdInp ? cmdInp.value : tui.cmdBuf);
+        return true;
+      }
+      return false;
+    }
+
+    if (tui.mode === "INSERT") {
+      if (low === "escape" || (cmd && low === "[")) {
+        event.preventDefault();
+        syncEditorContentFromDom(w, pane);
+        tui.mode = "NORMAL";
+        tui.statusMsg = "";
+        draw(w);
+        return true;
+      }
+      if (cmd && low === "s") {
+        event.preventDefault();
+        saveEditorTui(w, pane, false);
+        return true;
+      }
+      return false;
+    }
+
+    // Vim NORMAL mode
+    if (cmd && low === "s") {
+      event.preventDefault();
+      saveEditorTui(w, pane, false);
+      return true;
+    }
+    if (cmd && low === "d") {
+      event.preventDefault();
+      quitEditorTui(w, pane, false);
+      return true;
+    }
+    if (cmd) return false;
+
+    const k = event.key;
+    if (k === "i" || k === "a") {
+      event.preventDefault();
+      tui.mode = "INSERT";
+      tui.pendingKey = "";
+      tui.statusMsg = "输入代码，按 Esc 返回普通模式";
+      draw(w);
+      return true;
+    }
+    if (k === "o" || k === "O") {
+      event.preventDefault();
+      if (area) {
+        const val = area.value;
+        const pos = area.selectionStart ?? val.length;
+        const lineEnd = val.indexOf("\n", pos);
+        const insAt = k === "o" ? (lineEnd < 0 ? val.length : lineEnd) : (val.lastIndexOf("\n", pos - 1) + 1);
+        tui.undoStack.push(val);
+        tui.content = val.slice(0, insAt) + "\n" + val.slice(insAt);
+        tui.dirty = tui.content !== tui.savedContent;
+      }
+      tui.mode = "INSERT";
+      tui.pendingKey = "";
+      tui.statusMsg = "输入代码，按 Esc 返回普通模式";
+      draw(w);
+      return true;
+    }
+    if (k === ":") {
+      event.preventDefault();
+      tui.mode = "COMMAND";
+      tui.cmdBuf = "";
+      tui.pendingKey = "";
+      draw(w);
+      return true;
+    }
+    if (k === "d") {
+      event.preventDefault();
+      if (tui.pendingKey === "d" && area) {
+        tui.pendingKey = "";
+        deleteCurrentLineInTextarea(area, tui);
+        if (gutter) gutter.innerHTML = buildGutterHtml(tui.content, tui.kind);
+        tui.statusMsg = "已删除当前行（按 u 撤销）";
+        const msgEl = rootEl ? $(".dev-editor-msg", rootEl) : null;
+        if (msgEl) msgEl.textContent = tui.statusMsg;
+        updateEditorPosInPlace(rootEl, area, tui);
+      } else {
+        tui.pendingKey = "d";
+      }
+      return true;
+    }
+    if (k === "u") {
+      event.preventDefault();
+      tui.pendingKey = "";
+      if (area && tui.undoStack.length) {
+        area.value = tui.content = tui.undoStack.pop();
+        tui.dirty = tui.content !== tui.savedContent;
+        if (gutter) gutter.innerHTML = buildGutterHtml(tui.content, tui.kind);
+        tui.statusMsg = "已撤销一步修改";
+        const msgEl = rootEl ? $(".dev-editor-msg", rootEl) : null;
+        if (msgEl) msgEl.textContent = tui.statusMsg;
+        updateEditorPosInPlace(rootEl, area, tui);
+      }
+      return true;
+    }
+    if (k === "G" && area) {
+      event.preventDefault();
+      tui.pendingKey = "";
+      area.setSelectionRange(area.value.length, area.value.length);
+      area.scrollTop = area.scrollHeight;
+      updateEditorPosInPlace(rootEl, area, tui);
+      return true;
+    }
+    if (k === "g") {
+      event.preventDefault();
+      if (tui.pendingKey === "g" && area) {
+        tui.pendingKey = "";
+        area.setSelectionRange(0, 0);
+        area.scrollTop = 0;
+        updateEditorPosInPlace(rootEl, area, tui);
+      } else {
+        tui.pendingKey = "g";
+      }
+      return true;
+    }
+    if (["h", "j", "k", "l", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(k)) {
+      tui.pendingKey = "";
+      if (["j", "k", "h", "l"].includes(k) && area) {
+        event.preventDefault();
+        const pos = area.selectionStart ?? 0;
+        const val = area.value;
+        let next = pos;
+        if (k === "h") next = Math.max(0, pos - 1);
+        else if (k === "l") next = Math.min(val.length, pos + 1);
+        else if (k === "j") {
+          const nl = val.indexOf("\n", pos);
+          next = nl < 0 ? val.length : Math.min(val.length, nl + 1);
+        } else if (k === "k") {
+          const prevEnd = val.lastIndexOf("\n", Math.max(0, pos - 1));
+          next = prevEnd < 0 ? 0 : val.lastIndexOf("\n", Math.max(0, prevEnd - 1)) + 1;
+        }
+        area.setSelectionRange(next, next);
+        updateEditorPosInPlace(rootEl, area, tui);
+      }
+      return true;
+    }
+    if (k.length === 1) {
+      event.preventDefault();
+      tui.pendingKey = "";
+      return true;
+    }
+    return false;
+  }
+
+  // --- Full Line Execution (Chains + Pipes + Redirects + Aliases + Dev/Agent Dispatch) ---
+  function refreshPaneOutputInPlace(w, pane) {
+    if (!w?.el) return;
+    const pre = $(".term-pane.active .term-output", w.el) || $(".term-output", w.el);
+    const screen = $(".term-pane.active .terminal-screen", w.el) || $(".terminal-screen", w.el);
+    if (pre) {
+      pre.innerHTML = renderTranscript(pane.lines || []);
+      if (screen) screen.scrollTop = screen.scrollHeight;
+    }
+  }
+
+  function dispatchStage(t, w, cmd, finalArgs, stdin, stagePiped, ctx) {
+    // 1. Shell builtins & Finder/Dev unified file commands
+    if (BUILTINS.has(cmd) || BIN_COMMANDS.has(cmd)) {
+      return runCommand(t, w, cmd, finalArgs, stdin, stagePiped);
+    }
+    // 2. Built-in vim / vi / nano TUI editor
+    if (EDITOR_COMMANDS.has(cmd)) {
+      return openEditorTui(t, w, cmd === "nano" ? "nano" : "vim", finalArgs);
+    }
+    // 3. AI Coding Agents CLI (claude / codex / gemini / aider)
+    if (typeof agentMatchCommand === "function" && agentMatchCommand(cmd) && typeof agentRunCommand === "function") {
+      const res = agentRunCommand(t, w, cmd, finalArgs, stdin, stagePiped, ctx);
+      if (res && res.tui) t.tui = res.tui;
+      return res || ok("");
+    }
+    // 4. Developer Environment Toolchain (git, brew, nvm, node, npm, uv, python3, pytest, lsof, kill, jq, localhost curl, ...)
+    if (typeof devMatchCommand === "function" && devMatchCommand(cmd, finalArgs) && typeof devRunCommand === "function") {
+      const res = devRunCommand(t, w, cmd, finalArgs, stdin, stagePiped, ctx);
+      if (res && res.tui) t.tui = res.tui;
+      return res || ok("");
+    }
+    // 6. Unknown command fallback (step 5 live network handled async in executeLine)
+    return runCommand(t, w, cmd, finalArgs, stdin, stagePiped);
+  }
+
+  function executeLine(t, w, raw, subDepth = 0, captureOnly = false) {
     const lexed = lex(raw);
     if (lexed.error) {
       t.lastStatus = 2;
-      return [{ k: "line", t: lexed.error, c: "t-err" }];
+      return captureOnly ? { captured: "" } : [{ k: "line", t: lexed.error, c: "t-err" }];
     }
-    if (!lexed.tokens.length) return [];
+    if (!lexed.tokens.length) return captureOnly ? { captured: "" } : [];
 
     const expandedStream = expandTokenAliases(lexed.tokens);
     const parsed = parseSequences(expandedStream);
     if (parsed.error) {
       t.lastStatus = 2;
-      return [{ k: "line", t: parsed.error, c: "t-err" }];
+      return captureOnly ? { captured: "" } : [{ k: "line", t: parsed.error, c: "t-err" }];
     }
 
     const outputLines = [];
+    const capturedChunks = [];
     let closedWindow = false;
+    const activeTab = w?.state?.sessions?.[w.state.current];
 
     for (const seq of parsed.sequences) {
       if (seq.connector === "&&" && t.lastStatus !== 0) continue;
@@ -2371,7 +4073,7 @@ const _termPro = (() => {
 
       const stageCount = seq.stages.length;
       const isPipeline = stageCount > 1;
-      if (isPipeline) signal("shellPipe", stageCount);
+      if (isPipeline && !captureOnly) signal("shellPipe", stageCount);
 
       let stdin = null;
       let lastRes = ok("");
@@ -2388,7 +4090,7 @@ const _termPro = (() => {
           const firstUnquoted = tok.parts[0]?.quoted === "" ? tok.parts[0].text : "";
           const eqPos = firstUnquoted.indexOf("=");
           if (eqPos > 0 && /^[A-Za-z_][A-Za-z0-9_]*$/.test(firstUnquoted.slice(0, eqPos))) {
-            const full = expandWord(tok, t, tempEnv).value;
+            const full = expandWord(tok, t, tempEnv, w, subDepth).value;
             const eq = full.indexOf("=");
             tempEnv[full.slice(0, eq)] = full.slice(eq + 1);
             idx++;
@@ -2403,15 +4105,16 @@ const _termPro = (() => {
           continue;
         }
 
-        const cmdTok = expandWord(expandedTokens[idx], t, tempEnv);
+        const cmdTok = expandWord(expandedTokens[idx], t, tempEnv, w, subDepth);
         const cmd = cmdTok.value;
         if (cmd === "exit") {
-          closeTab(w);
+          if (captureOnly) return { captured: capturedChunks.join("\n") };
+          closeActivePaneOrTab(w);
           closedWindow = true;
           return null;
         }
 
-        const rawArgObjs = expandedTokens.slice(idx + 1).map(tok => expandWord(tok, t, tempEnv));
+        const rawArgObjs = expandedTokens.slice(idx + 1).map(tok => expandWord(tok, t, tempEnv, w, subDepth));
         const finalArgs = [];
         for (const a of rawArgObjs) {
           if (a.unquotedGlob && FILE_GLOB_COMMANDS.has(cmd)) {
@@ -2421,50 +4124,78 @@ const _termPro = (() => {
           }
         }
 
-        // Delegate live network commands (curl, ping, nslookup, dig, whois, myip, speedtest)
-        if (typeof terminalLiveMatch === "function" && terminalLiveMatch(cmd) && typeof terminalRunLive === "function") {
+        const stagePiped = captureOnly || si < stageCount - 1 || !!stage.redirect;
+        const stageCtx = {
+          background: !!seq.background,
+          isPiped: stagePiped,
+          env: buildEnv(t),
+          cwd: t.cwd,
+          pane: t,
+          win: w,
+          redraw: () => { if (!captureOnly) draw(w); },
+          writeFile: (targetName, content, append) => writeUnifiedFile(targetName, t.cwd, content, append),
+          pushLines: items => { if (!captureOnly) { pushLines(t, items); refreshPaneOutputInPlace(w, t); } }
+        };
+
+        // Check dispatch order: builtins (1) / editors (2) / agents (3) / dev-env (4) BEFORE live network (5)!
+        const handledBeforeLive =
+          BUILTINS.has(cmd) ||
+          BIN_COMMANDS.has(cmd) ||
+          EDITOR_COMMANDS.has(cmd) ||
+          (typeof agentMatchCommand === "function" && agentMatchCommand(cmd)) ||
+          (typeof devMatchCommand === "function" && devMatchCommand(cmd, finalArgs));
+
+        // 5. Delegate public-internet live network commands (curl to public URL, ping, nslookup, dig, whois, myip, speedtest)
+        if (!captureOnly && !handledBeforeLive && typeof terminalLiveMatch === "function" && terminalLiveMatch(cmd) && typeof terminalRunLive === "function") {
           if (outputLines.length) {
             pushLines(t, outputLines);
             outputLines.length = 0;
           }
           const restStages = seq.stages.slice(si + 1).map(st => {
-            const words = st.words.map(tok => expandWord(tok, t, tempEnv).value);
+            const words = st.words.map(tok => expandWord(tok, t, tempEnv, w, subDepth).value);
             return { cmd: words[0] || "", args: words.slice(1) };
           }).filter(st => st.cmd);
           const finalStage = seq.stages[stageCount - 1];
           const redir = finalStage?.redirect
-            ? { target: expandWord(finalStage.redirect.targetToken, t, tempEnv).value, append: finalStage.redirect.append }
+            ? { target: expandWord(finalStage.redirect.targetToken, t, tempEnv, w, subDepth).value, append: finalStage.redirect.append }
             : null;
           const runPipe = restStages.length
             ? initialText => {
-                let pipeIn = String(initialText ?? "");
+                let pipeIn = stripAnsi(String(initialText ?? ""));
                 let pipeRes = ok(pipeIn);
                 for (let pi = 0; pi < restStages.length; pi++) {
                   const pStage = restStages[pi];
                   const pipedNext = pi < restStages.length - 1 || !!redir;
-                  pipeRes = runCommand(t, w, pStage.cmd, pStage.args, pipeIn, pipedNext);
-                  pipeIn = pipeRes.stdout || "";
+                  pipeRes = dispatchStage(t, w, pStage.cmd, pStage.args, pipeIn, pipedNext, stageCtx);
+                  pipeIn = stripAnsi(pipeRes.stdout || "");
                 }
                 return pipeRes;
               }
             : null;
-          terminalRunLive(cmd, finalArgs, {
+          const livePromise = terminalRunLive(cmd, finalArgs, {
             t,
             w,
-            writeFile: (targetName, content, append) => writeTextToVfs(targetName, t.cwd, content, append),
+            writeFile: (targetName, content, append) => writeUnifiedFile(targetName, t.cwd, content, append),
             pipeRest: restStages.length ? restStages : null,
             runPipe,
             redirect: redir,
             redraw: () => draw(w)
           });
+          if (livePromise && typeof livePromise.finally === "function" && isSplitTab(activeTab)) {
+            livePromise.finally(() => { if (w && wins.has(w.id)) draw(w); });
+          }
           return [];
         }
 
         // Apply temporary inline env during execution
         const savedEnv = { ...t.env };
         Object.assign(t.env, tempEnv);
-        const stagePiped = si < stageCount - 1 || !!stage.redirect;
-        lastRes = runCommand(t, w, cmd, finalArgs, stdin, stagePiped);
+        if (captureOnly && EDITOR_COMMANDS.has(cmd)) {
+          lastRes = ok("");
+        } else {
+          lastRes = dispatchStage(t, w, cmd, finalArgs, stdin, stagePiped, stageCtx);
+        }
+        if (!lastRes || typeof lastRes !== "object") lastRes = ok("");
         // Keep persistent env mutations for export/unset, restore only inline overrides for other cmds
         if (cmd !== "export" && cmd !== "unset") {
           for (const k of Object.keys(tempEnv)) {
@@ -2472,46 +4203,170 @@ const _termPro = (() => {
             else delete t.env[k];
           }
         }
+        if (!captureOnly) syncTabMirror(activeTab);
 
-        t.lastStatus = lastRes.status;
+        t.lastStatus = Number(lastRes.status || 0);
 
-        if (lastRes.stderr) {
-          for (const errLine of lastRes.stderr.split("\n")) {
+        if (stage.mergeErr && lastRes.stderr) {
+          lastRes = {
+            ...lastRes,
+            stdout: [lastRes.stdout, lastRes.stderr].filter(Boolean).join("\n"),
+            stderr: ""
+          };
+        }
+
+        if (stage.errRedirect && lastRes.stderr) {
+          const errTarget = expandWord(stage.errRedirect.targetToken, t, tempEnv, w, subDepth).value;
+          const ewr = writeUnifiedFile(errTarget, t.cwd, stripAnsi(lastRes.stderr), stage.errRedirect.append);
+          if (ewr.error && !captureOnly) {
+            outputLines.push({ k: "line", t: ewr.error, c: "t-err" });
+          }
+          lastRes = { ...lastRes, stderr: "" };
+        }
+
+        if (lastRes.stderr && !captureOnly) {
+          for (const errLine of String(lastRes.stderr).split("\n")) {
             outputLines.push({ k: "line", t: errLine, c: "t-err" });
           }
         }
 
         if (stage.redirect) {
-          const targetName = expandWord(stage.redirect.targetToken, t, tempEnv).value;
-          const wr = writeTextToVfs(targetName, t.cwd, lastRes.stdout || "", stage.redirect.append);
+          const targetName = expandWord(stage.redirect.targetToken, t, tempEnv, w, subDepth).value;
+          const wr = writeUnifiedFile(targetName, t.cwd, stripAnsi(lastRes.stdout || ""), stage.redirect.append);
           if (wr.error) {
             t.lastStatus = 1;
-            outputLines.push({ k: "line", t: wr.error, c: "t-err" });
-          } else {
+            if (!captureOnly) outputLines.push({ k: "line", t: wr.error, c: "t-err" });
+          } else if (!captureOnly) {
             signal("shellRedirect", stage.redirect.append ? ">>" : ">", wr.id);
             if (wr.created) signal("shellCreate", "text", wr.id);
           }
           stdin = "";
           lastRes = ok("");
         } else if (si < stageCount - 1) {
-          stdin = lastRes.stdout || "";
+          stdin = stripAnsi(lastRes.stdout || "");
         }
+
+        if (t.tui) break;
       }
 
-      if (!closedWindow) {
+      if (captureOnly) {
+        if (lastRes.stdout) capturedChunks.push(stripAnsi(String(lastRes.stdout)));
+      } else if (!closedWindow) {
         if (lastRes.rich && lastRes.rich.length) {
           outputLines.push(...lastRes.rich);
         } else if (lastRes.stdout) {
-          const clipped = lastRes.stdout.slice(0, 18000);
+          const clipped = String(lastRes.stdout).slice(0, 18000);
           outputLines.push(...clipped.split("\n"));
         }
       }
+      if (t.tui) break;
     }
 
-    return outputLines;
+    return captureOnly ? { captured: capturedChunks.join("\n") } : outputLines;
   }
 
-  // --- Tab Completion (Command + App + Nested Path + LCP + Ambiguity Listing) ---
+  // --- Inline Ghost Autosuggestions (In-place 60fps updates, ZERO draw(w) on typing!) ---
+  const CURATED_SUGGESTIONS = [
+    "cd ~/projects/macdeck-web",
+    "cd ~/projects/py-api",
+    "npm test",
+    "npm run dev &",
+    "open http://localhost:5173",
+    "git status",
+    "git switch -c feat/fix-discount",
+    "git diff",
+    "git diff | claude -p \"审查本次改动\"",
+    "git diff | gemini -p \"审查本次改动\"",
+    "git add .",
+    "git commit -m \"fix: calculateDiscount\"",
+    "git log --oneline",
+    "git worktree add ../macdeck-feat -b feat/agent-lab",
+    "brew doctor",
+    "brew install jq",
+    "xcode-select -p",
+    "nvm ls",
+    "nvm use 22",
+    "uv venv",
+    "source .venv/bin/activate",
+    "pip list",
+    "pytest",
+    "ssh-keygen -t ed25519",
+    "chmod 600 ~/.ssh/id_ed25519",
+    "cat ~/.ssh/id_ed25519.pub | pbcopy",
+    "lsof -i :5173",
+    "curl -s http://localhost:5173/api/health | jq",
+    "claude",
+    "claude mcp list",
+    "claude mcp add github",
+    "codex",
+    "codex exec \"检查 src/utils.js 折扣计算逻辑\"",
+    "gemini",
+    "aider app/main.py --message \"修复接口逻辑\"",
+    "vim src/utils.js",
+    "nano src/utils.js",
+    "docker ps",
+    "docker compose up -d",
+    "ollama list",
+    "tmux new -s dev",
+    "source ~/.zshrc"
+  ];
+
+  function computeGhostFull(pane, draft) {
+    if (!autoSuggestEnabled() || !draft || draft.length < 1 || pane?._ac) return "";
+    const low = draft.toLowerCase();
+    // 1. Session history + persistent history (most recent first)
+    const hist = [...(data?.shellHistory || []), ...(pane?.history || [])];
+    for (let i = hist.length - 1; i >= 0; i--) {
+      const h = hist[i];
+      if (h && h.length > draft.length && h.startsWith(draft)) return h;
+    }
+    for (let i = hist.length - 1; i >= 0; i--) {
+      const h = hist[i];
+      if (h && h.length > draft.length && h.toLowerCase().startsWith(low)) {
+        return draft + h.slice(draft.length);
+      }
+    }
+    // 2. Curated dev commands
+    for (const s of CURATED_SUGGESTIONS) {
+      if (s.length > draft.length && s.toLowerCase().startsWith(low)) {
+        return draft + s.slice(draft.length);
+      }
+    }
+    // 3. devComplete fallback for single-token prefixes
+    if (!draft.includes(" ") && typeof devComplete === "function") {
+      try {
+        const res = devComplete(draft, "", pane?.cwd || "home");
+        if (Array.isArray(res) && res.length) {
+          const first = typeof res[0] === "string" ? res[0] : (res[0]?.value || res[0]?.label || "");
+          if (first && first.length > draft.length && first.toLowerCase().startsWith(low)) {
+            return draft + first.slice(draft.length);
+          }
+        }
+      } catch { /* ignore */ }
+    }
+    return "";
+  }
+
+  function renderGhostInnerHtml(pane, draft) {
+    const full = computeGhostFull(pane, draft);
+    if (!full || full.length <= draft.length) return "";
+    const rest = full.slice(draft.length);
+    return `<span class="term-ghost-prefix">${esc(draft)}</span><span class="term-ghost-rest">${esc(rest)}</span>`;
+  }
+
+  function updateGhostInPlace(field, pane) {
+    if (!field) return;
+    const wrap = field.closest(".term-input-wrap");
+    const ghost = wrap ? $(".term-ghost", wrap) : null;
+    if (!ghost) return;
+    if (field.scrollLeft > 0 || !field.value) {
+      ghost.innerHTML = "";
+      return;
+    }
+    ghost.innerHTML = renderGhostInnerHtml(pane, field.value);
+  }
+
+  // --- Interactive Tab Completion Popup (.term-ac-pop, ZERO <input>/<pre>) ---
   function longestCommonPrefix(list) {
     if (!list.length) return "";
     let prefix = list[0];
@@ -2524,12 +4379,87 @@ const _termPro = (() => {
     return prefix;
   }
 
-  function handleTabCompletion(w, t, field) {
+  function dismissAcPopup(w, pane) {
+    if (pane) pane._ac = null;
+    if (w?.el) {
+      for (const el of $$(".term-ac-pop", w.el)) el.remove();
+    }
+  }
+
+  function mountAcPopup(w, pane, field) {
+    if (!w?.el || !pane?._ac || !field) return;
+    const screen = field.closest(".terminal-screen");
+    if (!screen) return;
+    const ac = pane._ac;
+    let popEl = $(".term-ac-pop", screen);
+    if (!popEl) {
+      popEl = document.createElement("div");
+      popEl.className = "term-ac-pop";
+      popEl.setAttribute("role", "listbox");
+      popEl.setAttribute("aria-label", "命令与路径补全候选");
+      screen.appendChild(popEl);
+    }
+    const visible = ac.items.slice(0, 12);
+    popEl.innerHTML = visible.map((item, idx) => {
+      const on = idx === ac.index ? " on" : "";
+      const kindBadge = item.isDir ? "dir" : (item.kind || "");
+      return `<button type="button" class="term-ac-item${on}" role="option" aria-selected="${idx === ac.index}" data-do="termAcPick:${idx}">
+        <span class="term-ac-name${item.isDir ? " t-dir" : ""}">${esc(item.label || item.value)}${item.isDir ? "/" : ""}</span>
+        ${item.desc ? `<span class="term-ac-desc">${esc(item.desc)}</span>` : (kindBadge ? `<span class="term-ac-kind">${esc(kindBadge)}</span>` : "")}
+      </button>`;
+    }).join("") + (ac.items.length > 12 ? `<div class="term-ac-more">共 ${ac.items.length} 项 · ↑↓/Tab 切换 · Enter 选定 · Esc 关闭</div>` : `<div class="term-ac-more">↑↓/Tab 切换 · Enter 选定 · Esc 关闭</div>`);
+    const activeItem = $(".term-ac-item.on", popEl);
+    activeItem?.scrollIntoView({ block: "nearest" });
+    screen.scrollTop = screen.scrollHeight;
+  }
+
+  function formatAcReplacement(ac, item) {
+    const rawVal = String(item.value || "");
+    const isDir = !!(item.isDir || rawVal.endsWith("/"));
+    const val = isDir ? rawVal.replace(/\/+$/, "") : rawVal;
+    if (isDir) {
+      const base = (ac.isPathMode ? ac.dirPrefix : "") + val;
+      const quoted = ac.inQuote ? ac.quoteChar + base : base.replace(/([\s'"\\])/g, "\\$1");
+      return quoted + "/";
+    }
+    if (ac.isPathMode) {
+      const base = ac.dirPrefix + val;
+      const quoted = ac.inQuote ? ac.quoteChar + base : base.replace(/([\s'"\\])/g, "\\$1");
+      return quoted + (ac.inQuote ? ac.quoteChar + " " : " ");
+    }
+    return (ac.inQuote ? ac.quoteChar + val + ac.quoteChar : val) + " ";
+  }
+
+  function acceptAcItem(w, pane, field, idx) {
+    const ac = pane?._ac;
+    if (!ac || !ac.items.length) return;
+    const item = ac.items[clamp(idx, 0, ac.items.length - 1)];
+    const replaced = formatAcReplacement(ac, item);
+    const nextVal = ac.prefixBeforeToken + replaced + ac.after;
+    pane.draft = nextVal;
+    dismissAcPopup(w, pane);
+    if (field) {
+      field.value = nextVal;
+      const caret = ac.prefixBeforeToken.length + replaced.length;
+      field.focus();
+      field.setSelectionRange(caret, caret);
+      updateGhostInPlace(field, pane);
+    }
+    signal("devTerm", "complete");
+  }
+
+  function handleTabCompletion(w, pane, field) {
+    // If completion popup is already open, cycle to next item
+    if (pane._ac && pane._ac.items.length) {
+      pane._ac.index = (pane._ac.index + 1) % Math.min(pane._ac.items.length, 12);
+      mountAcPopup(w, pane, field);
+      return;
+    }
+
     const pos = field.selectionStart ?? field.value.length;
     const before = field.value.slice(0, pos);
     const after = field.value.slice(pos);
 
-    // Find start of current token (respecting escaped spaces '\ ')
     let start = before.length;
     while (start > 0) {
       const ch = before[start - 1];
@@ -2550,69 +4480,113 @@ const _termPro = (() => {
     const isCommandPos = !trimmedLead || /[|;&]$/.test(trimmedLead) || /(?:^|[\s|;&])(?:man|which)$/.test(trimmedLead);
     const isAppPos = /(?:^|[\s|;&])(?:open\s+-a|killall(?:\s+-9)?)$/.test(trimmedLead);
 
-    let matches = [];
+    let items = [];
     let isPathMode = false;
     let dirPrefix = "";
-    let isFolderMap = new Map();
 
     if (isCommandPos && !unescaped.includes("/")) {
-      const liveCmds = typeof terminalLiveHelp === "function" ? Object.keys(terminalLiveHelp()) : [];
-      const candidates = [...new Set([...ALL_COMMANDS, ...liveCmds, ...Object.keys(aliasesMap())])].sort();
-      matches = candidates.filter(c => c.toLowerCase().startsWith(unescaped.toLowerCase()));
+      const candidates = allKnownCommandNames();
+      items = candidates
+        .filter(c => c.toLowerCase().startsWith(unescaped.toLowerCase()))
+        .map(c => ({ value: c, label: c, isDir: false, kind: AGENT_COMMANDS.includes(c) ? "agent" : "" }));
     } else if (isAppPos) {
       const apps = [...new Set([...availableApps().map(a => nameOf(a)), ...Object.keys(APP_ALIASES).filter(k => /^[a-z ]+$/.test(k))])];
-      matches = apps.filter(a => a.toLowerCase().startsWith(unescaped.toLowerCase())).sort();
+      items = apps
+        .filter(a => a.toLowerCase().startsWith(unescaped.toLowerCase()))
+        .sort()
+        .map(a => ({ value: a, label: a, isDir: false, kind: "app" }));
     } else {
-      isPathMode = true;
-      const slash = unescaped.lastIndexOf("/");
-      dirPrefix = slash >= 0 ? unescaped.slice(0, slash + 1) : "";
-      const namePart = slash >= 0 ? unescaped.slice(slash + 1) : unescaped;
-      const baseDirStr = dirPrefix ? (dirPrefix === "/" ? "/" : dirPrefix.replace(/\/+$/, "")) : ".";
-      const baseId = resolvePath(baseDirStr, t.cwd);
-      if (baseId && !checkFullDisk(dirPrefix, baseId)) {
-        const rows = dirEntries(baseId, namePart.startsWith(".") || !!data.prefs.showHidden);
-        for (const [k, f] of rows) {
-          const label = directoryNames[k] || f.name;
-          if (label.toLowerCase().startsWith(namePart.toLowerCase())) {
-            matches.push(label);
-            isFolderMap.set(label, f.kind === "folder");
+      // Check dev subcommand completions first when token has no slash
+      const devHits = [];
+      if (!unescaped.includes("/") && typeof devComplete === "function") {
+        try {
+          const dc = devComplete(unescaped, before, pane.cwd);
+          if (Array.isArray(dc)) {
+            for (const entry of dc) {
+              if (typeof entry === "string") {
+                if (entry.toLowerCase().startsWith(unescaped.toLowerCase())) {
+                  const isDir = entry.endsWith("/");
+                  const clean = isDir ? entry.slice(0, -1) : entry;
+                  devHits.push({ value: clean, label: clean, isDir, kind: isDir ? "dir" : "subcmd" });
+                }
+              } else if (entry && entry.value) {
+                const rawVal = String(entry.value);
+                if (rawVal.toLowerCase().startsWith(unescaped.toLowerCase())) {
+                  const isDir = !!(entry.isDir || rawVal.endsWith("/"));
+                  const clean = isDir ? rawVal.replace(/\/+$/, "") : rawVal;
+                  const cleanLbl = String(entry.label || clean).replace(/\/+$/, "");
+                  devHits.push({ value: clean, label: cleanLbl, desc: entry.desc || "", isDir, kind: entry.kind || (isDir ? "dir" : "") });
+                }
+              }
+            }
+          }
+        } catch { /* ignore */ }
+      }
+
+      if (devHits.length) {
+        items = devHits;
+      } else {
+        isPathMode = true;
+        const slash = unescaped.lastIndexOf("/");
+        dirPrefix = slash >= 0 ? unescaped.slice(0, slash + 1) : "";
+        const namePart = slash >= 0 ? unescaped.slice(slash + 1) : unescaped;
+        const baseDirStr = dirPrefix ? (dirPrefix === "/" ? "/" : dirPrefix.replace(/\/+$/, "")) : ".";
+        const baseU = resolveUnified(baseDirStr, pane.cwd);
+        const includeHid = namePart.startsWith(".") || !!data.prefs.showHidden;
+
+        if (baseU?.kind === "dev") {
+          const rows = typeof devListDir === "function" ? (devListDir(baseU.path, includeHid, pane.cwd) || []) : [];
+          for (const r of rows) {
+            if (r.name.toLowerCase().startsWith(namePart.toLowerCase())) {
+              items.push({ value: r.name, label: r.name, isDir: r.kind === "dir" || r.kind === "folder" });
+            }
+          }
+        } else if (baseU?.kind === "finder" && !checkFullDisk(dirPrefix, baseU.id)) {
+          const rows = dirEntries(baseU.id, includeHid);
+          const seen = new Set();
+          for (const [k, f] of rows) {
+            const label = directoryNames[k] || f.name;
+            if (label.toLowerCase().startsWith(namePart.toLowerCase())) {
+              seen.add(label.toLowerCase());
+              items.push({ value: label, label, isDir: f.kind === "folder" });
+            }
+          }
+          if (baseU.id === "home") {
+            for (const d of listHomeDevOverlay(includeHid)) {
+              if (!seen.has(d.name.toLowerCase()) && d.name.toLowerCase().startsWith(namePart.toLowerCase())) {
+                items.push({ value: d.name, label: d.name, isDir: d.kind === "dir" || d.kind === "folder" });
+              }
+            }
           }
         }
-        matches.sort((a, b) => a.localeCompare(b, "zh-CN"));
+        items.sort((a, b) => a.label.localeCompare(b.label, "zh-CN"));
       }
     }
 
-    if (!matches.length) return;
+    if (!items.length) return;
 
-    const formatReplacement = text => {
-      if (inQuote) return quoteChar + dirPrefix + text;
-      return (dirPrefix + text).replace(/([\s'"\\])/g, "\\$1");
-    };
-
-    if (matches.length === 1) {
-      const single = matches[0];
-      const suffix = isPathMode && isFolderMap.get(single) ? "/" : (inQuote ? quoteChar + " " : " ");
-      const replaced = formatReplacement(single) + suffix;
-      field.value = t.draft = prefixBeforeToken + replaced + after;
-      const caret = prefixBeforeToken.length + replaced.length;
-      field.setSelectionRange(caret, caret);
+    const ac = { items, index: 0, prefixBeforeToken, after, dirPrefix, inQuote, quoteChar, isPathMode };
+    if (items.length === 1) {
+      pane._ac = ac;
+      acceptAcItem(w, pane, field, 0);
       return;
     }
 
-    // Multiple matches: expand LCP if helpful, and display candidate list
-    const lcp = longestCommonPrefix(matches);
+    // Multiple matches: expand LCP inline if helpful, and show interactive floating popup!
+    const lcp = longestCommonPrefix(items.map(i => i.value));
     const currentLeaf = isPathMode ? (unescaped.includes("/") ? unescaped.slice(unescaped.lastIndexOf("/") + 1) : unescaped) : unescaped;
     if (lcp.length > currentLeaf.length) {
-      const replaced = formatReplacement(lcp);
-      t.draft = prefixBeforeToken + replaced + after;
+      const partial = isPathMode
+        ? (inQuote ? quoteChar + dirPrefix + lcp : (dirPrefix + lcp).replace(/([\s'"\\])/g, "\\$1"))
+        : (inQuote ? quoteChar + lcp : lcp);
+      field.value = pane.draft = prefixBeforeToken + partial + after;
+      const caret = prefixBeforeToken.length + partial.length;
+      field.setSelectionRange(caret, caret);
     }
-    const spans = [];
-    matches.forEach((m, idx) => {
-      if (idx > 0) spans.push(["", "  "]);
-      spans.push([isFolderMap.get(m) ? "t-dir" : "", m + (isFolderMap.get(m) ? "/" : "")]);
-    });
-    pushLines(t, [{ k: "spans", s: spans }]);
-    draw(w);
+    pane._ac = ac;
+    updateGhostInPlace(field, pane);
+    mountAcPopup(w, pane, field);
+    signal("devTerm", "complete");
   }
 
   // --- Interactive Reverse History Search (Ctrl+R) ---
@@ -2630,6 +4604,15 @@ const _termPro = (() => {
     return q ? uniqueRecent.filter(cmd => cmd.toLowerCase().includes(q)) : uniqueRecent;
   }
 
+  function highlightSearchMatch(cmd, query) {
+    if (!cmd) return `<span class="t-dim">无匹配历史命令</span>`;
+    const q = String(query || "").trim();
+    if (!q) return `<code>${esc(cmd)}</code>`;
+    const idx = cmd.toLowerCase().indexOf(q.toLowerCase());
+    if (idx < 0) return `<code>${esc(cmd)}</code>`;
+    return `<code>${esc(cmd.slice(0, idx))}<mark class="t-match">${esc(cmd.slice(idx, idx + q.length))}</mark>${esc(cmd.slice(idx + q.length))}</code>`;
+  }
+
   function refreshSearchUi(w, t) {
     const bar = $(".term-search-bar", w.el);
     if (!bar) return;
@@ -2640,7 +4623,7 @@ const _termPro = (() => {
     const preview = $(".term-search-preview", bar);
     const count = $(".term-search-count", bar);
     if (preview) {
-      preview.innerHTML = hit ? `<code>${esc(hit)}</code>` : `<span class="t-dim">无匹配历史命令</span>`;
+      preview.innerHTML = highlightSearchMatch(hit, t.searchQuery);
     }
     if (count) {
       count.textContent = matches.length ? `${t.searchIndex + 1}/${matches.length}` : "0/0";
@@ -2656,6 +4639,7 @@ const _termPro = (() => {
     if (hit) {
       t.draft = hit;
       signal("shellSearch", hit);
+      signal("devTerm", "reverse-search");
     }
     if (runNow && hit) {
       runDraftLine(w, t, hit);
@@ -2664,43 +4648,241 @@ const _termPro = (() => {
     }
   }
 
-  function runDraftLine(w, t, rawInput) {
-    const raw = rawInput.trim();
+  function expandHistoryDesignators(raw, pane) {
+    if (!raw || !raw.includes("!")) return { text: raw, expanded: false };
+    const hist = pane.history || [];
+    let out = "";
+    let i = 0;
+    let expanded = false;
+    let inSingle = false;
+    const len = raw.length;
+    while (i < len) {
+      const ch = raw[i];
+      if (ch === "\\" && !inSingle && i + 1 < len) {
+        out += raw.slice(i, i + 2);
+        i += 2;
+        continue;
+      }
+      if (ch === "'") {
+        inSingle = !inSingle;
+        out += ch;
+        i++;
+        continue;
+      }
+      if (!inSingle && ch === "!") {
+        if (raw[i + 1] === "!") {
+          if (!hist.length) return { error: "zsh: event not found: !!" };
+          out += hist[hist.length - 1];
+          expanded = true;
+          i += 2;
+          continue;
+        }
+        const m = raw.slice(i + 1).match(/^(-?\d+)/);
+        if (m) {
+          const num = Number(m[1]);
+          const idx = num > 0 ? num - 1 : hist.length + num;
+          if (!hist.length || idx < 0 || idx >= hist.length) {
+            return { error: `zsh: event not found: !${m[1]}` };
+          }
+          out += hist[idx];
+          expanded = true;
+          i += 1 + m[1].length;
+          continue;
+        }
+      }
+      out += ch;
+      i++;
+    }
+    return { text: out, expanded };
+  }
+
+  function runDraftLine(w, pane, rawInput) {
+    dismissAcPopup(w, pane);
+    let raw = rawInput.trim();
     if (raw === "exit") {
-      closeTab(w);
+      closeActivePaneOrTab(w);
       return;
     }
-    const cwdBefore = t.cwd;
-    t.draft = "";
-    t.savedDraft = "";
-    const inp = $(".prompt-input", w.el);
+    const cwdBefore = pane.cwd;
+    pane.draft = "";
+    pane.savedDraft = "";
+    const inp = $(".term-pane.active .prompt-input", w.el) || $(".prompt-input", w.el);
     if (inp) inp.value = "";
-    pushLines(t, [promptSpans(cwdBefore, raw)]);
+    pushLines(pane, [promptSpans(cwdBefore, raw, pane)]);
     if (raw) {
-      t.history.push(raw);
-      if (t.history.length > 200) t.history = t.history.slice(-200);
-      t.cursor = t.history.length;
+      const histExp = expandHistoryDesignators(raw, pane);
+      if (histExp.error) {
+        pane.lastStatus = 1;
+        pushLines(pane, [{ k: "line", t: histExp.error, c: "t-err" }]);
+        draw(w);
+        return;
+      }
+      if (histExp.expanded) {
+        raw = histExp.text;
+        pushLines(pane, [{ k: "line", t: raw, c: "t-dim" }]);
+        if (raw.trim() === "exit") {
+          closeActivePaneOrTab(w);
+          return;
+        }
+      }
+      pane.history.push(raw);
+      if (pane.history.length > 200) pane.history = pane.history.slice(-200);
+      pane.cursor = pane.history.length;
       const persist = persistentHistory();
       persist.push(raw);
       if (persist.length > 200) data.shellHistory = persist.slice(-200);
       save();
 
-      const out = executeLine(t, w, raw);
-      if (out === null) return; // window/tab closed via exit
-      if (out.length) pushLines(t, out);
+      const out = executeLine(pane, w, raw);
+      if (out === null) return; // pane/tab/window closed via exit
+      if (out.length) pushLines(pane, out);
     }
     draw(w);
   }
 
+  // --- Split Pane Operations ---
+  function cloneToPane(tab) {
+    return {
+      cwd: tab.cwd,
+      prevCwd: tab.prevCwd || tab.cwd,
+      lines: Array.isArray(tab.lines) ? tab.lines : [],
+      history: Array.isArray(tab.history) ? tab.history : [],
+      cursor: tab.cursor ?? 0,
+      draft: tab.draft || "",
+      savedDraft: tab.savedDraft || "",
+      env: tab.env || {},
+      lastStatus: tab.lastStatus || 0,
+      searching: !!tab.searching,
+      searchQuery: tab.searchQuery || "",
+      searchIndex: tab.searchIndex || 0,
+      tui: tab.tui || null,
+      _proInit: true
+    };
+  }
+
+  function splitTab(w, dir = "row") {
+    const tab = ensureWindow(w);
+    if (isSplitTab(tab)) {
+      if (tab.splitDir === dir) {
+        closePane(w, tab.activePane);
+        return;
+      }
+      tab.splitDir = dir;
+      signal("devTerm", "split");
+      draw(w);
+      return;
+    }
+    const p0 = cloneToPane(tab);
+    const p1 = makeSession(p0.cwd);
+    tab.panes = [p0, p1];
+    tab.splitDir = dir;
+    tab.activePane = 1;
+    syncTabMirror(tab);
+    signal("devTerm", "split");
+    draw(w);
+  }
+
+  function refreshActivityAfterDetach() {
+    if (typeof wins === "undefined" || !wins) return;
+    for (const win of wins.values()) {
+      if (win.app === "activity" && typeof draw === "function") draw(win);
+    }
+  }
+
+  function cleanupPaneTui(pane) {
+    if (!pane || pane.tui?.kind !== "agent") return false;
+    if (typeof agentDetachTui === "function") {
+      try { agentDetachTui(pane.tui); } catch { /* ignore */ }
+      return true;
+    }
+    return false;
+  }
+
+  function cleanupTabTui(tab) {
+    if (!tab) return false;
+    let detached = false;
+    if (Array.isArray(tab.panes)) {
+      for (const p of tab.panes) {
+        if (cleanupPaneTui(p)) detached = true;
+      }
+    }
+    if (cleanupPaneTui(tab)) detached = true;
+    return detached;
+  }
+
+  function cleanupWindow(w) {
+    if (!w || w.app !== "terminal" || !Array.isArray(w.state?.sessions)) return;
+    let detached = false;
+    for (const tab of w.state.sessions) {
+      if (cleanupTabTui(tab)) detached = true;
+    }
+    if (detached) refreshActivityAfterDetach();
+  }
+
+  function closePane(w, paneIdx) {
+    const tab = ensureWindow(w);
+    if (!isSplitTab(tab)) return false;
+    const idx = clamp(paneIdx == null ? tab.activePane : Number(paneIdx), 0, tab.panes.length - 1);
+    const closing = tab.panes[idx];
+    const detached = cleanupPaneTui(closing);
+    const survivor = tab.panes[idx === 0 ? 1 : 0] || makeSession("home");
+    delete tab.panes;
+    delete tab.splitDir;
+    delete tab.activePane;
+    Object.assign(tab, ensurePane(survivor));
+    draw(w);
+    if (detached) refreshActivityAfterDetach();
+    return true;
+  }
+
+  function closeActivePaneOrTab(w) {
+    const tab = ensureWindow(w);
+    if (isSplitTab(tab)) {
+      closePane(w, tab.activePane);
+      return;
+    }
+    const detached = cleanupTabTui(tab);
+    closeTab(w);
+    if (detached) refreshActivityAfterDetach();
+  }
+
   // --- View Rendering ---
+  function renderPaneScreen(w, pane, paneIdx, isSplit) {
+    const theme = getPromptTheme();
+    if (pane.tui?.kind === "agent") {
+      const agentHtml = typeof agentRenderTui === "function"
+        ? agentRenderTui(w, pane)
+        : `<div class="t-dim" style="padding:12px">AI Agent TUI 尚未加载。</div>`;
+      return `<div class="terminal-screen term-tui-mode" data-pane-screen="${paneIdx}">${agentHtml}</div>`;
+    }
+    if (pane.tui?.kind === "vim" || pane.tui?.kind === "nano") {
+      return `<div class="terminal-screen term-tui-mode" data-pane-screen="${paneIdx}">${renderEditorTui(pane, paneIdx)}</div>`;
+    }
+    const transcript = renderTranscript(pane.lines);
+    const ghostHtml = renderGhostInnerHtml(pane, pane.draft);
+    const dataAttr = isSplit ? ` data-pane-screen="${paneIdx}"` : "";
+    if (theme === "p10k") {
+      const caretCls = pane.lastStatus ? "term-prompt-err" : "t-exec t-bold";
+      return `<div class="terminal-screen"${dataAttr}><pre class="term-output">${transcript}</pre><label class="term-prompt-row is-p10k"><span class="term-p10k-bar">${promptTopP10k(pane)}</span><b class="term-prompt term-prompt-p10k term-p10k-caret"><span class="${caretCls}">❯</span></b><span class="term-input-wrap"><span class="term-ghost" aria-hidden="true">${ghostHtml}</span><input class="prompt-input" aria-label="模拟终端命令" value="${esc(pane.draft)}" spellcheck="false" autocomplete="off"></span></label></div>`;
+    }
+    const promptCls = theme === "robbyrussell" ? " term-prompt-robby"
+      : (theme === "default" ? "" : ` term-prompt-${theme}`);
+    return `<div class="terminal-screen"${dataAttr}><pre class="term-output">${transcript}</pre><label class="term-prompt-row"><b class="term-prompt${promptCls}">${promptMarkup(pane)}</b><span class="term-input-wrap"><span class="term-ghost" aria-hidden="true">${ghostHtml}</span><input class="prompt-input" aria-label="模拟终端命令" value="${esc(pane.draft)}" spellcheck="false" autocomplete="off"></span></label></div>`;
+  }
+
   function view(w) {
-    const t = ensureWindow(w);
+    const tab = ensureWindow(w);
+    const pane = getActivePane(tab);
     const s = w.state;
     const profile = getProfile();
     const profileInfo = PROFILES[profile];
+    const promptTheme = getPromptTheme();
     const fontSize = getFontSize();
+    const split = isSplitTab(tab);
+    const inspectorOn = !!s.inspector;
 
     w.el.dataset.profile = profile;
+    w.el.dataset.promptTheme = promptTheme;
     w.el.style.setProperty("--term-size", fontSize + "px");
 
     const titleTools = `<div class="term-title-tools">
@@ -2708,29 +4890,36 @@ const _termPro = (() => {
         <span class="term-profile-dot" style="background:${profileInfo.dot}"></span>
         <span class="term-profile-label">${esc(profileInfo.name)}</span>
       </button>
-      ${button("termSearch", "搜索历史命令  ⌃R", "search", "", "tool" + (t.searching ? " picked" : ""))}
+      ${button("termThemeMenu", "切换 Zsh 提示符主题", "code", "", "tool" + (promptTheme !== "default" ? " picked" : ""))}
+      ${button("termSplitV", split ? "关闭分屏  ⌘W" : "垂直分屏  ⌘D", "split", "", "tool" + (split ? " picked" : ""))}
+      ${button("termInspectorToggle", "开发者检查器 (Git / 端口 / MCP)  ⌃⌥I", "panel-right", "", "tool" + (inspectorOn ? " picked" : ""))}
+      ${button("termSearch", "搜索历史命令  ⌃R", "search", "", "tool" + (pane.searching ? " picked" : ""))}
       ${button("clearShell", "清除屏幕  ⌘K", "trash-2")}
     </div>`;
 
     const tabItems = s.sessions.map((session, i) => {
       const activeTab = s.current === i;
-      const label = shortDirName(session.cwd) + " — zsh";
-      return `<button draggable="true" data-tab="${i}" data-do="promptTab:${i}" class="${activeTab ? "here" : ""}" title="${esc(fullPathOf(session.cwd))}">
+      const p = getActivePane(session);
+      const splitBadge = isSplitTab(session) ? `<span class="term-tab-split" aria-hidden="true">${icon("columns", 11)}</span>` : "";
+      const tuiTag = p.tui?.kind === "agent" ? ` (${p.tui.cli || "agent"})`
+        : (p.tui?.kind ? ` (${p.tui.kind})` : "");
+      const label = shortDirName(p.cwd) + " — zsh" + tuiTag;
+      return `<button draggable="true" data-tab="${i}" data-do="promptTab:${i}" class="${activeTab ? "here" : ""}" title="${esc(fullPathOf(p.cwd))}">
         <span class="term-tab-close" data-do="termCloseTab:${i}" title="关闭标签页" aria-label="关闭标签页">×</span>
-        <b class="term-tab-label">${esc(label)}</b>
+        <b class="term-tab-label">${esc(label)}</b>${splitBadge}
       </button>`;
     }).join("");
     const tabbar = `<nav class="tabs term-tabs" aria-label="终端标签页">${tabItems}${button("terminalTab", "新建标签页  ⌘T", "plus")}</nav>`;
 
     let searchBar = "";
-    if (t.searching) {
-      const matches = searchMatches(t);
-      const idx = matches.length ? ((t.searchIndex % matches.length) + matches.length) % matches.length : 0;
+    if (pane.searching) {
+      const matches = searchMatches(pane);
+      const idx = matches.length ? ((pane.searchIndex % matches.length) + matches.length) % matches.length : 0;
       const hit = matches[idx] || "";
       searchBar = `<div class="term-search-bar" role="search">
         <span class="term-search-tag">bck-i-search:</span>
-        <input class="term-search-input" aria-label="搜索历史命令" value="${esc(t.searchQuery)}" placeholder="输入关键词…" spellcheck="false" autocomplete="off">
-        <span class="term-search-preview">${hit ? `<code>${esc(hit)}</code>` : `<span class="t-dim">无匹配历史命令</span>`}</span>
+        <input class="term-search-input" aria-label="搜索历史命令" value="${esc(pane.searchQuery)}" placeholder="输入关键词…" spellcheck="false" autocomplete="off">
+        <span class="term-search-preview">${highlightSearchMatch(hit, pane.searchQuery)}</span>
         <span class="term-search-count">${matches.length ? `${idx + 1}/${matches.length}` : "0/0"}</span>
         ${button("termSearchStep:1", "更早的匹配  ⌃R", "chevron-up")}
         ${button("termSearchStep:-1", "较新的匹配", "chevron-down")}
@@ -2739,15 +4928,52 @@ const _termPro = (() => {
       </div>`;
     }
 
-    const transcript = renderTranscript(t.lines);
-    const titleText = `${placeName(t.cwd)} — zsh`;
+    let mainArea = "";
+    if (split) {
+      const panesHtml = tab.panes.map((p, pi) => {
+        const isAct = pi === tab.activePane;
+        const pCtx = getPromptCtx(p.cwd);
+        const branchPill = pCtx?.gitBranch ? ` <span class="term-pane-git">⎇ ${esc(pCtx.gitBranch)}</span>` : "";
+        return `<div class="term-pane${isAct ? " active" : ""}" data-pane="${pi}">
+          <div class="term-pane-head" data-do="termFocusPane:${pi}">
+            <span class="term-pane-title">${esc(displayPathOf(p.cwd))}${branchPill}</span>
+            <button type="button" class="term-pane-close" data-do="termClosePane:${pi}" title="关闭此分屏" aria-label="关闭此分屏">×</button>
+          </div>
+          ${renderPaneScreen(w, p, pi, true)}
+        </div>`;
+      }).join("");
+      mainArea = `<div class="term-panes ${tab.splitDir === "col" ? "col" : "row"}">${panesHtml}</div>`;
+    } else {
+      mainArea = renderPaneScreen(w, pane, 0, false);
+    }
 
-    return titlebar(titleText, titleTools) +
-      tabbar +
-      searchBar +
-      `<div class="terminal-screen"><pre class="term-output">${transcript}</pre><label class="term-prompt-row"><b class="term-prompt">${promptMarkup(t.cwd)}</b><input class="prompt-input" aria-label="模拟终端命令" value="${esc(t.draft)}" spellcheck="false" autocomplete="off"></label></div>` +
-      `<footer class="status term-status">
-        <span class="term-status-hint">${esc(profileInfo.name)} · zsh · Tab 补全 · ⌃R 历史搜索 · 输入 help 查看全部命令</span>
+    let inspectorHtml = "";
+    if (inspectorOn) {
+      const inner = typeof devInspectorMarkup === "function"
+        ? String(devInspectorMarkup(w, pane) || "")
+        : "";
+      inspectorHtml = inner.trim().startsWith("<aside")
+        ? inner
+        : `<aside class="dev-inspector" aria-label="开发者检查器">${inner || `<div class="dev-insp-empty">开发者检查器模块尚未加载。</div>`}</aside>`;
+    }
+
+    const bodyHtml = inspectorOn
+      ? `<div class="term-body has-inspector">${mainArea}${inspectorHtml}</div>`
+      : mainArea;
+
+    const titleText = `${windowTitleDir(pane.cwd)} — zsh`;
+    const ctx = getPromptCtx(pane.cwd);
+    const rt = detectRuntimeInfo(pane.cwd, ctx);
+    const statusParts = [profileInfo.name, "zsh"];
+    if (ctx?.gitBranch) statusParts.push(`⎇ ${ctx.gitBranch}${ctx.gitDirty ? "*" : ""}`);
+    if (rt) statusParts.push(rt.label);
+    statusParts.push("Tab 补全 · → 建议 · ⌘D 分屏 · ⌃R 搜索");
+
+    // Hide redundant Zsh footer during any TUI mode (vim / nano / claude / codex / gemini / aider)
+    const footerHtml = pane.tui
+      ? ""
+      : `<footer class="status term-status">
+        <span class="term-status-hint">${esc(statusParts.join(" · "))}</span>
         <span class="term-status-right">
           <span class="term-zoom-pill">
             <button data-do="termZoomOut" title="缩小字号  ⌘-" aria-label="缩小字号">−</button>
@@ -2756,40 +4982,87 @@ const _termPro = (() => {
           </span>
         </span>
       </footer>`;
+
+    return titlebar(titleText, titleTools) +
+      tabbar +
+      searchBar +
+      bodyHtml +
+      footerHtml;
   }
 
-  function prepare(w) {
-    if (!w || w.app !== "terminal") return;
-    const t = ensureWindow(w);
-    w.el.dataset.profile = getProfile();
-    w.el.style.setProperty("--term-size", getFontSize() + "px");
-
-    const screen = $(".terminal-screen", w.el);
-    const field = $(".prompt-input", w.el);
-    const searchInput = $(".term-search-input", w.el);
-
-    $(".term-tabs .here", w.el)?.scrollIntoView({ block: "nearest", inline: "nearest" });
-
-    if (field) {
-      field.oninput = () => {
-        t.draft = field.value;
-      };
+  function preparePaneDom(w, tab, pane, paneEl, isActive) {
+    if (!paneEl) return;
+    if (pane.tui?.kind === "agent") {
+      if (isActive && typeof agentPrepareTui === "function") {
+        try { agentPrepareTui(w, pane); } catch { /* ignore */ }
+      }
+      return;
+    }
+    if (pane.tui?.kind === "vim" || pane.tui?.kind === "nano") {
+      if (isActive) prepareEditorTui(w, pane, paneEl);
+      return;
     }
 
-    if (screen && field) {
+    const screen = paneEl.matches?.(".terminal-screen") ? paneEl : $(".terminal-screen", paneEl);
+    const field = $(".prompt-input", paneEl);
+    if (field) {
+      field.oninput = () => {
+        pane.draft = field.value;
+        if (pane._ac) dismissAcPopup(w, pane);
+        updateGhostInPlace(field, pane);
+      };
+      field.onscroll = () => updateGhostInPlace(field, pane);
+    }
+    if (screen) {
       screen.onclick = e => {
         if (e.target.closest("button,a")) return;
         const sel = getSelection();
         if (sel && !sel.isCollapsed) return;
-        if (!t.searching) field.focus();
+        if (isSplitTab(tab)) {
+          const pIdx = Number(screen.dataset.paneScreen);
+          if (Number.isFinite(pIdx) && pIdx !== tab.activePane) {
+            tab.activePane = pIdx;
+            syncTabMirror(tab);
+            for (const el of $$(".term-pane", w.el)) {
+              el.classList.toggle("active", Number(el.dataset.pane) === pIdx);
+            }
+          }
+        }
+        if (!pane.searching && field) field.focus();
       };
+      screen.scrollTop = screen.scrollHeight;
+    }
+    if (isActive && field && !pane.searching && front === w) {
+      field.focus();
+      field.setSelectionRange(field.value.length, field.value.length);
+    }
+  }
+
+  function prepare(w) {
+    if (!w || w.app !== "terminal") return;
+    const tab = ensureWindow(w);
+    const activePane = getActivePane(tab);
+    w.el.dataset.profile = getProfile();
+    w.el.dataset.promptTheme = getPromptTheme();
+    w.el.style.setProperty("--term-size", getFontSize() + "px");
+
+    $(".term-tabs .here", w.el)?.scrollIntoView({ block: "nearest", inline: "nearest" });
+
+    if (isSplitTab(tab)) {
+      const paneEls = $$(".term-pane", w.el);
+      tab.panes.forEach((p, pi) => {
+        preparePaneDom(w, tab, p, paneEls[pi], pi === tab.activePane);
+      });
+    } else {
+      preparePaneDom(w, tab, activePane, $(".terminal-screen", w.el), true);
     }
 
+    const searchInput = $(".term-search-input", w.el);
     if (searchInput) {
       searchInput.oninput = () => {
-        t.searchQuery = searchInput.value;
-        t.searchIndex = 0;
-        refreshSearchUi(w, t);
+        activePane.searchQuery = searchInput.value;
+        activePane.searchIndex = 0;
+        refreshSearchUi(w, activePane);
       };
       searchInput.onkeydown = e => {
         if (e.isComposing || e.keyCode === 229) return;
@@ -2797,31 +5070,31 @@ const _termPro = (() => {
         const isCmd = e.ctrlKey || e.metaKey;
         if (k === "escape" || (isCmd && (k === "c" || k === "g"))) {
           e.preventDefault(); e.stopPropagation();
-          t.searching = false;
+          activePane.searching = false;
           draw(w);
           return;
         }
         if (isCmd && k === "r") {
           e.preventDefault(); e.stopPropagation();
-          t.searchIndex++;
-          refreshSearchUi(w, t);
+          activePane.searchIndex++;
+          refreshSearchUi(w, activePane);
           return;
         }
         if (k === "arrowup" || k === "arrowdown") {
           e.preventDefault(); e.stopPropagation();
-          t.searchIndex += (k === "arrowup" ? 1 : -1);
-          refreshSearchUi(w, t);
+          activePane.searchIndex += (k === "arrowup" ? 1 : -1);
+          refreshSearchUi(w, activePane);
           return;
         }
         if (k === "tab" || k === "arrowright") {
           if (k === "arrowright" && searchInput.selectionStart < searchInput.value.length) return;
           e.preventDefault(); e.stopPropagation();
-          acceptSearch(w, t, false);
+          acceptSearch(w, activePane, false);
           return;
         }
         if (k === "enter") {
           e.preventDefault(); e.stopPropagation();
-          acceptSearch(w, t, true);
+          acceptSearch(w, activePane, true);
           return;
         }
       };
@@ -2829,25 +5102,22 @@ const _termPro = (() => {
         searchInput.focus();
         searchInput.setSelectionRange(searchInput.value.length, searchInput.value.length);
       }
-    } else if (field && front === w) {
-      field.focus();
-      field.setSelectionRange(field.value.length, field.value.length);
     }
-
-    if (screen) screen.scrollTop = screen.scrollHeight;
   }
 
   function drop(w, ids) {
     if (!w || w.app !== "terminal") return;
-    const t = ensureWindow(w);
-    if (t.searching) { t.searching = false; draw(w); }
-    const field = $(".prompt-input", w.el);
+    const tab = ensureWindow(w);
+    const pane = getActivePane(tab);
+    if (pane.searching) { pane.searching = false; draw(w); }
+    const field = $(".term-pane.active .prompt-input", w.el) || $(".prompt-input", w.el);
     if (!field) return;
     const paths = ids.map(id => fullPathOf(id).replace(/([\s'"\\])/g, "\\$1"));
     focusWin(w);
     field.focus();
     field.setRangeText(paths.join(" ") + " ", field.selectionStart, field.selectionEnd, "end");
-    t.draft = field.value;
+    pane.draft = field.value;
+    updateGhostInPlace(field, pane);
   }
 
   function redrawAllTerminals() {
@@ -2863,11 +5133,29 @@ const _termPro = (() => {
     redrawAllTerminals();
   }
 
+  function setPromptTheme(themeId) {
+    if (!Object.hasOwn(PROMPT_THEMES, themeId)) return;
+    data.prefs.terminalPromptTheme = themeId;
+    save();
+    redrawAllTerminals();
+    signal("devTerm", "theme");
+  }
+
   function command(action, arg, w, el) {
     switch (action) {
+      case "closeTab": {
+        if (!w || w.app !== "terminal") return false;
+        const tab = ensureWindow(w);
+        if (isSplitTab(tab)) {
+          closePane(w, tab.activePane);
+          return true;
+        }
+        if (cleanupTabTui(tab)) refreshActivityAfterDetach();
+        return false; // Let standard closeTab handle single-pane tabs & window close
+      }
       case "terminalTab": {
         if (!w || w.app !== "terminal") { launch("terminal"); return true; }
-        const cur = ensureWindow(w);
+        const cur = getActivePane(ensureWindow(w));
         w.state.sessions.push(makeSession(cur.cwd));
         w.state.current = w.state.sessions.length - 1;
         draw(w);
@@ -2884,25 +5172,155 @@ const _termPro = (() => {
         if (!w || w.app !== "terminal") return true;
         ensureWindow(w);
         const s = w.state;
-        if (s.sessions.length <= 1) { closeWin(w); return true; }
+        if (s.sessions.length <= 1) {
+          cleanupWindow(w);
+          closeWin(w);
+          return true;
+        }
         const idx = arg != null && arg !== "" ? clamp(Number(arg), 0, s.sessions.length - 1) : s.current;
+        const detached = cleanupTabTui(s.sessions[idx]);
         s.sessions.splice(idx, 1);
         s.current = clamp(s.current - (idx < s.current ? 1 : 0), 0, s.sessions.length - 1);
         draw(w);
+        if (detached) refreshActivityAfterDetach();
+        return true;
+      }
+      case "termSplitV": {
+        if (!w || w.app !== "terminal") return true;
+        splitTab(w, "row");
+        return true;
+      }
+      case "termSplitH": {
+        if (!w || w.app !== "terminal") return true;
+        splitTab(w, "col");
+        return true;
+      }
+      case "termClosePane": {
+        if (!w || w.app !== "terminal") return true;
+        closePane(w, arg === "" || arg == null ? null : Number(arg));
+        return true;
+      }
+      case "termFocusPane": {
+        if (!w || w.app !== "terminal") return true;
+        const tab = ensureWindow(w);
+        if (isSplitTab(tab)) {
+          tab.activePane = clamp(Number(arg) || 0, 0, tab.panes.length - 1);
+          syncTabMirror(tab);
+          draw(w);
+        }
+        return true;
+      }
+      case "termInspectorToggle": {
+        if (!w || w.app !== "terminal") return true;
+        w.state.inspector = !w.state.inspector;
+        signal("devTerm", "inspector");
+        draw(w);
+        return true;
+      }
+      case "termThemeMenu": {
+        const cur = getPromptTheme();
+        const items = Object.entries(PROMPT_THEMES).map(([id, info]) => [
+          "termTheme:" + id,
+          (cur === id ? "✓　" : "") + info.label
+        ]);
+        if (el) menuFor(el, items, "menu", true);
+        return true;
+      }
+      case "termTheme": {
+        setPromptTheme(arg);
+        return true;
+      }
+      case "devTerm": {
+        if (!w || w.app !== "terminal") return true;
+        if (arg === "split") { splitTab(w, "row"); return true; }
+        if (arg === "splitH") { splitTab(w, "col"); return true; }
+        if (arg === "inspector") {
+          w.state.inspector = !w.state.inspector;
+          signal("devTerm", "inspector");
+          draw(w);
+          return true;
+        }
+        if (arg === "theme" && el) { return command("termThemeMenu", "", w, el); }
+        if (Object.hasOwn(PROMPT_THEMES, arg)) { setPromptTheme(arg); return true; }
+        if (arg === "reverse-search") { return command("termSearch", "", w, el); }
+        return true;
+      }
+      case "termAcPick": {
+        if (!w || w.app !== "terminal") return true;
+        const pane = getActivePane(ensureWindow(w));
+        const field = $(".term-pane.active .prompt-input", w.el) || $(".prompt-input", w.el);
+        acceptAcItem(w, pane, field, Number(arg) || 0);
+        return true;
+      }
+      case "vimMode": {
+        if (!w || w.app !== "terminal") return true;
+        const pane = getActivePane(ensureWindow(w));
+        if (pane.tui?.kind === "vim") {
+          syncEditorContentFromDom(w, pane);
+          pane.tui.mode = arg === "INSERT" ? "INSERT" : arg === "COMMAND" ? "COMMAND" : "NORMAL";
+          pane.tui.pendingKey = "";
+          draw(w);
+        }
+        return true;
+      }
+      case "vimSave": {
+        if (!w || w.app !== "terminal") return true;
+        const pane = getActivePane(ensureWindow(w));
+        saveEditorTui(w, pane, arg === "quit");
+        return true;
+      }
+      case "vimQuit": {
+        if (!w || w.app !== "terminal") return true;
+        const pane = getActivePane(ensureWindow(w));
+        quitEditorTui(w, pane, arg === "force");
+        return true;
+      }
+      case "nanoSave": {
+        if (!w || w.app !== "terminal") return true;
+        const pane = getActivePane(ensureWindow(w));
+        saveEditorTui(w, pane, false);
+        return true;
+      }
+      case "nanoQuit": {
+        if (!w || w.app !== "terminal") return true;
+        const pane = getActivePane(ensureWindow(w));
+        quitEditorTui(w, pane, true);
+        return true;
+      }
+      case "nanoCutLine": {
+        if (!w || w.app !== "terminal") return true;
+        const pane = getActivePane(ensureWindow(w));
+        const area = $(".term-pane.active .dev-editor-area", w.el) || $(".dev-editor-area", w.el);
+        if (pane.tui?.kind === "nano" && area) {
+          deleteCurrentLineInTextarea(area, pane.tui);
+          draw(w);
+        }
+        return true;
+      }
+      case "nanoUndo": {
+        if (!w || w.app !== "terminal") return true;
+        const pane = getActivePane(ensureWindow(w));
+        if (pane.tui?.kind === "nano" && pane.tui.undoStack.length) {
+          pane.tui.content = pane.tui.undoStack.pop();
+          pane.tui.dirty = pane.tui.content !== pane.tui.savedContent;
+          draw(w);
+        }
         return true;
       }
       case "clearShell": {
         if (!w || w.app !== "terminal") return true;
-        const t = ensureWindow(w);
-        t.lines = [];
+        const pane = getActivePane(ensureWindow(w));
+        pane.lines = [];
         draw(w);
         return true;
       }
       case "termReset": {
         if (!w || w.app !== "terminal") return true;
         const idx = w.state.current || 0;
+        const detached = cleanupTabTui(w.state.sessions[idx]);
         w.state.sessions[idx] = makeSession("home");
         draw(w);
+        if (detached) refreshActivityAfterDetach();
         return true;
       }
       case "termProfile": {
@@ -2936,30 +5354,33 @@ const _termPro = (() => {
       }
       case "termSearch": {
         if (!w || w.app !== "terminal") return true;
-        const t = ensureWindow(w);
-        t.searching = !t.searching;
-        t.searchIndex = 0;
-        if (t.searching) signal("shellSearch", t.searchQuery);
+        const pane = getActivePane(ensureWindow(w));
+        pane.searching = !pane.searching;
+        pane.searchIndex = 0;
+        if (pane.searching) {
+          signal("shellSearch", pane.searchQuery);
+          signal("devTerm", "reverse-search");
+        }
         draw(w);
         return true;
       }
       case "termSearchStep": {
         if (!w || w.app !== "terminal") return true;
-        const t = ensureWindow(w);
-        t.searchIndex += Number(arg) || 1;
-        refreshSearchUi(w, t);
+        const pane = getActivePane(ensureWindow(w));
+        pane.searchIndex += Number(arg) || 1;
+        refreshSearchUi(w, pane);
         return true;
       }
       case "termSearchAccept": {
         if (!w || w.app !== "terminal") return true;
-        const t = ensureWindow(w);
-        acceptSearch(w, t, false);
+        const pane = getActivePane(ensureWindow(w));
+        acceptSearch(w, pane, false);
         return true;
       }
       case "termSearchClose": {
         if (!w || w.app !== "terminal") return true;
-        const t = ensureWindow(w);
-        t.searching = false;
+        const pane = getActivePane(ensureWindow(w));
+        pane.searching = false;
         draw(w);
         return true;
       }
@@ -2968,11 +5389,51 @@ const _termPro = (() => {
     }
   }
 
+  function escapeHandler(event, w) {
+    if (!w || w.app !== "terminal") return false;
+    const tab = ensureWindow(w);
+    const pane = getActivePane(tab);
+
+    if (pane._ac) {
+      event.preventDefault();
+      dismissAcPopup(w, pane);
+      const field = $(".term-pane.active .prompt-input", w.el) || $(".prompt-input", w.el);
+      field?.focus();
+      return true;
+    }
+    if (pane.searching) {
+      event.preventDefault();
+      pane.searching = false;
+      draw(w);
+      return true;
+    }
+    if (pane.tui?.kind === "vim") {
+      event.preventDefault();
+      if (pane.tui.mode !== "NORMAL") {
+        syncEditorContentFromDom(w, pane);
+        pane.tui.mode = "NORMAL";
+        pane.tui.cmdBuf = "";
+        pane.tui.pendingKey = "";
+        pane.tui.statusMsg = "";
+        draw(w);
+      }
+      return true;
+    }
+    if (pane.tui?.kind === "nano") {
+      event.preventDefault();
+      return true;
+    }
+    if (pane.tui?.kind === "agent" && typeof agentKey === "function") {
+      if (agentKey(event, "escape", false, w, pane)) return true;
+    }
+    return false;
+  }
+
   function key(event, k, cmd, w) {
     if (!w || w.app !== "terminal") return false;
-    const t = ensureWindow(w);
+    const tab = ensureWindow(w);
+    const pane = getActivePane(tab);
     const low = (k || event.key || "").toLowerCase();
-    const field = $(".prompt-input", w.el);
 
     // Zoom shortcuts: ⌘+ / ⌘- / ⌘0
     if (cmd && !event.altKey) {
@@ -2991,33 +5452,88 @@ const _termPro = (() => {
         setFontSize(13);
         return true;
       }
-      if (low === "l" || low === "k") {
+    }
+
+    // Toggle Dev Inspector: Ctrl+Alt+I
+    if (cmd && event.altKey && !event.shiftKey && low === "i") {
+      event.preventDefault();
+      w.state.inspector = !w.state.inspector;
+      signal("devTerm", "inspector");
+      draw(w);
+      return true;
+    }
+
+    // Cmd+W: close active split pane first before falling through to closeTab
+    if (cmd && !event.shiftKey && !event.altKey && low === "w" && isSplitTab(tab)) {
+      event.preventDefault();
+      closePane(w, tab.activePane);
+      return true;
+    }
+
+    // Active TUI delegation (Agent / vim / nano)
+    if (pane.tui?.kind === "agent") {
+      if (typeof agentKey === "function" && agentKey(event, low, cmd, w, pane)) return true;
+      return false;
+    }
+    if (pane.tui?.kind === "vim" || pane.tui?.kind === "nano") {
+      return handleEditorKey(event, low, cmd, w, pane);
+    }
+
+    // Split Panes: ⌘D vertical, ⇧⌘D horizontal
+    if (cmd && !event.altKey && low === "d") {
+      event.preventDefault();
+      splitTab(w, event.shiftKey ? "col" : "row");
+      return true;
+    }
+
+    const field = event.target?.matches?.(".prompt-input")
+      ? event.target
+      : ($(".term-pane.active .prompt-input", w.el) || $(".prompt-input", w.el));
+
+    // Clear screen & Reverse search
+    if (cmd && !event.altKey) {
+      if (low === "l") {
         event.preventDefault();
-        t.lines = [];
+        pane.lines = [];
+        draw(w);
+        return true;
+      }
+      if (low === "k") {
+        // Real readline Ctrl+K kill-to-end when caret is before end of text; otherwise clear screen (⌘K)
+        if (field && event.target === field && !event.metaKey && field.selectionStart < field.value.length) {
+          event.preventDefault();
+          const cut = field.selectionStart ?? field.value.length;
+          field.value = pane.draft = field.value.slice(0, cut);
+          updateGhostInPlace(field, pane);
+          return true;
+        }
+        event.preventDefault();
+        pane.lines = [];
         draw(w);
         return true;
       }
       if (low === "r" && !event.shiftKey) {
         event.preventDefault();
-        if (!t.searching) {
-          t.searching = true;
-          t.searchQuery = "";
-          t.searchIndex = 0;
+        if (!pane.searching) {
+          pane.searching = true;
+          pane.searchQuery = "";
+          pane.searchIndex = 0;
           signal("shellSearch", "");
+          signal("devTerm", "reverse-search");
           draw(w);
         } else {
-          t.searchIndex++;
-          refreshSearchUi(w, t);
+          pane.searchIndex++;
+          refreshSearchUi(w, pane);
         }
         return true;
       }
     }
 
     // If reverse search input is active, let its own handler or handle Escape here
-    if (t.searching && event.target.matches(".term-search-input")) {
+    if (pane.searching && event.target.matches(".term-search-input")) {
       if (low === "escape") {
         event.preventDefault();
-        t.searching = false;
+        pane.searching = false;
         draw(w);
         return true;
       }
@@ -3026,6 +5542,34 @@ const _termPro = (() => {
 
     if (!event.target.matches(".prompt-input")) return false;
 
+    // Interactive Tab completion popup keyboard navigation
+    if (pane._ac && pane._ac.items.length) {
+      const cap = Math.min(pane._ac.items.length, 12);
+      if (event.key === "ArrowDown" || (event.key === "Tab" && !event.shiftKey && !cmd)) {
+        event.preventDefault();
+        pane._ac.index = (pane._ac.index + 1) % cap;
+        mountAcPopup(w, pane, field);
+        return true;
+      }
+      if (event.key === "ArrowUp" || (event.key === "Tab" && event.shiftKey && !cmd)) {
+        event.preventDefault();
+        pane._ac.index = (pane._ac.index - 1 + cap) % cap;
+        mountAcPopup(w, pane, field);
+        return true;
+      }
+      if (event.key === "Enter" && !cmd) {
+        event.preventDefault();
+        acceptAcItem(w, pane, field, pane._ac.index);
+        return true;
+      }
+      if (low === "escape") {
+        event.preventDefault();
+        dismissAcPopup(w, pane);
+        updateGhostInPlace(field, pane);
+        return true;
+      }
+    }
+
     // Ctrl+C: cancel current line (only when no text selection is active)
     if (cmd && low === "c" && !event.shiftKey && !event.altKey) {
       const sel = getSelection();
@@ -3033,17 +5577,18 @@ const _termPro = (() => {
       const pageHasSel = sel && !sel.isCollapsed && w.el.contains(sel.anchorNode);
       if (!inputHasSel && !pageHasSel) {
         event.preventDefault();
-        pushLines(t, [promptSpans(t.cwd, (field?.value || t.draft) + "^C")]);
-        t.draft = "";
-        t.savedDraft = "";
-        t.cursor = t.history.length;
+        dismissAcPopup(w, pane);
+        pushLines(pane, [promptSpans(pane.cwd, (field?.value || pane.draft) + "^C", pane)]);
+        pane.draft = "";
+        pane.savedDraft = "";
+        pane.cursor = pane.history.length;
         draw(w);
         return true;
       }
       return false;
     }
 
-    // Ctrl+A / Ctrl+E / Ctrl+U (zsh line editing)
+    // Readline keys: Ctrl+A / Ctrl+E / Ctrl+U / Alt+Backspace (backward-kill-word)
     if (cmd && !event.shiftKey && !event.altKey) {
       if (low === "a") {
         event.preventDefault();
@@ -3058,36 +5603,62 @@ const _termPro = (() => {
       if (low === "u") {
         event.preventDefault();
         const cut = field.selectionStart ?? field.value.length;
-        field.value = t.draft = field.value.slice(cut);
+        field.value = pane.draft = field.value.slice(cut);
         field.setSelectionRange(0, 0);
+        updateGhostInPlace(field, pane);
         return true;
+      }
+    }
+    if (event.altKey && (event.key === "Backspace" || (cmd && low === "w"))) {
+      event.preventDefault();
+      const pos = field.selectionStart ?? field.value.length;
+      const left = field.value.slice(0, pos).replace(/\s*\S+\s*$/, "");
+      field.value = pane.draft = left + field.value.slice(pos);
+      field.setSelectionRange(left.length, left.length);
+      updateGhostInPlace(field, pane);
+      return true;
+    }
+
+    // Accept inline ghost autosuggestion with ArrowRight at end of line
+    if (event.key === "ArrowRight" && !cmd && !event.shiftKey && !event.altKey) {
+      if (field.selectionStart === field.value.length && field.selectionEnd === field.value.length && field.value.length > 0) {
+        const full = computeGhostFull(pane, field.value);
+        if (full && full.length > field.value.length) {
+          event.preventDefault();
+          field.value = pane.draft = full;
+          field.setSelectionRange(full.length, full.length);
+          updateGhostInPlace(field, pane);
+          signal("devTerm", "autosuggest");
+          return true;
+        }
       }
     }
 
     // History navigation
     if (event.key === "ArrowUp" || event.key === "ArrowDown") {
       event.preventDefault();
-      if (event.key === "ArrowUp" && t.cursor === t.history.length) {
-        t.savedDraft = field.value;
+      if (event.key === "ArrowUp" && pane.cursor === pane.history.length) {
+        pane.savedDraft = field.value;
       }
-      t.cursor = clamp(t.cursor + (event.key === "ArrowUp" ? -1 : 1), 0, t.history.length);
-      const nextVal = t.cursor === t.history.length ? (t.savedDraft || "") : (t.history[t.cursor] || "");
-      field.value = t.draft = nextVal;
+      pane.cursor = clamp(pane.cursor + (event.key === "ArrowUp" ? -1 : 1), 0, pane.history.length);
+      const nextVal = pane.cursor === pane.history.length ? (pane.savedDraft || "") : (pane.history[pane.cursor] || "");
+      field.value = pane.draft = nextVal;
       field.setSelectionRange(field.value.length, field.value.length);
+      updateGhostInPlace(field, pane);
       return true;
     }
 
     // Tab completion
     if (event.key === "Tab" && !event.shiftKey && !cmd) {
       event.preventDefault();
-      handleTabCompletion(w, t, field);
+      handleTabCompletion(w, pane, field);
       return true;
     }
 
     // Execute line on Enter
     if (event.key === "Enter" && !cmd) {
       event.preventDefault();
-      runDraftLine(w, t, field.value);
+      runDraftLine(w, pane, field.value);
       return true;
     }
 
@@ -3096,16 +5667,28 @@ const _termPro = (() => {
 
   function menus(type, w) {
     const cur = getProfile();
+    const curTheme = getPromptTheme();
+    const inspOn = !!w?.state?.inspector;
+    const isSplit = w?.app === "terminal" && isSplitTab(w.state.sessions?.[w.state.current]);
     switch (type) {
       case "terminalWindow":
         return [
           ["newwin", "新建窗口", "⌘N"],
           ["terminalTab", "新建标签页", "⌘T"],
+          ["termSplitV", "垂直分屏", "⌘D", !w],
+          ["termSplitH", "水平分屏", "⇧⌘D", !w],
+          ...(isSplit ? [["termClosePane", "关闭当前分屏", "⌘W", !w]] : []),
           ["termCloseTab", "关闭标签页", "⌘W", !w],
           null,
+          ["termInspectorToggle", (inspOn ? "✓　" : "") + "开发者检查器（Git / 端口 / MCP）", "⌃⌥I", !w],
           ["termSearch", "搜索历史命令…", "⌃R", !w],
           ["clearShell", "清除屏幕", "⌘K", !w],
           ["termReset", "重置会话", "", !w],
+          null,
+          ...Object.entries(PROMPT_THEMES).map(([id, info]) => [
+            "termTheme:" + id,
+            (curTheme === id ? "✓　" : "") + "提示符：" + info.label
+          ]),
           null,
           ...Object.entries(PROFILES).map(([id, info]) => [
             "termProfile:" + id,
@@ -3118,6 +5701,15 @@ const _termPro = (() => {
           ["termZoomOut", "缩小文字", "⌘-", !w],
           ["termZoomReset", "实际大小", "⌘0", !w],
           null,
+          ["termSplitV", "垂直分屏", "⌘D", !w],
+          ["termSplitH", "水平分屏", "⇧⌘D", !w],
+          ["termInspectorToggle", (inspOn ? "✓　" : "") + "开发者检查器", "⌃⌥I", !w],
+          null,
+          ...Object.entries(PROMPT_THEMES).map(([id, info]) => [
+            "termTheme:" + id,
+            (curTheme === id ? "✓　" : "") + "提示符：" + info.label
+          ]),
+          null,
           ...Object.entries(PROFILES).map(([id, info]) => [
             "termProfile:" + id,
             (cur === id ? "✓　" : "") + "外观：" + info.label
@@ -3126,6 +5718,7 @@ const _termPro = (() => {
       case "file":
         return [
           ["terminalTab", "新建标签页", "⌘T"],
+          ["termSplitV", "垂直分屏", "⌘D", !w],
           ["termCloseTab", "关闭标签页", "⌘W", !w]
         ];
       default:
@@ -3133,12 +5726,30 @@ const _termPro = (() => {
     }
   }
 
-  return { view, command, key, prepare, drop, menus };
+  function openEditorExternal(w, absPath, kind = "vim") {
+    const win = (w && w.app === "terminal") ? w : (recent("terminal") || launch("terminal"));
+    if (!win) return false;
+    const tab = ensureWindow(win);
+    const pane = getActivePane(tab);
+    const res = openEditorTui(pane, win, kind === "nano" ? "nano" : "vim", [String(absPath || "")]);
+    if (res && res.status !== 0 && res.stderr) {
+      if (typeof toast === "function") toast(res.stderr);
+      return false;
+    }
+    focusWin(win);
+    draw(win);
+    return true;
+  }
+
+  return { view, command, key, escape: escapeHandler, prepare, drop, menus, openEditor: openEditorExternal, cleanupWindow };
 })();
 
 function terminalProView(w) { return _termPro.view(w); }
 function terminalProCommand(action, arg, w, el) { return _termPro.command(action, arg, w, el); }
 function terminalProKey(event, key, cmd, w) { return _termPro.key(event, key, cmd, w); }
+function terminalProEscape(event, w) { return _termPro.escape(event, w); }
 function prepareTerminalPro(w) { return _termPro.prepare(w); }
 function terminalProDrop(w, ids) { return _termPro.drop(w, ids); }
 function terminalProMenus(type, w) { return _termPro.menus(type, w); }
+function terminalOpenEditor(w, absPath, kind = "vim") { return _termPro.openEditor(w, absPath, kind); }
+function cleanupTerminalWindow(w) { return _termPro.cleanupWindow(w); }

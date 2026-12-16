@@ -268,6 +268,21 @@ const _actPro = (() => {
     }
   }
 
+  function readDevProcesses() {
+    if (typeof devActiveProcesses !== "function") return [];
+    try {
+      const raw = devActiveProcesses();
+      return Array.isArray(raw) ? raw.filter(Boolean) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function devProcSig() {
+    const list = readDevProcesses();
+    return list.length ? list.map(d => `${d.id || d.pid}:${d.port || ""}:${d.runState || ""}`).join(",") : "0";
+  }
+
   function ensureProcAcc(id, basePid, baseCpuTime, baseDiskR, baseDiskW, baseNetS, baseNetR) {
     let acc = procState.get(id);
     if (!acc) {
@@ -504,6 +519,78 @@ const _actPro = (() => {
       });
     }
 
+    // 2b. Live developer servers & AI coding agent processes from Terminal
+    const devProcs = readDevProcesses();
+    for (let i = 0; i < devProcs.length; i++) {
+      const dp = devProcs[i];
+      const id = String(dp.id || ("dev-" + (dp.pid || (1800 + i))));
+      const basePid = Number(dp.pid) || (1800 + i * 17);
+      const baseCpu = Number.isFinite(Number(dp.cpu)) ? Number(dp.cpu) : (dp.port ? 1.8 : 2.4);
+      const baseMem = Number.isFinite(Number(dp.mem)) ? Number(dp.mem) : (dp.port ? 96 : 142);
+      const cpu = Math.max(0.1, Number(((baseCpu + wave(id, 0.78, Math.max(0.2, baseCpu * 0.25))) * powerFactor).toFixed(1)));
+      const mem = Math.max(16, Number((baseMem + wave(id + "m", 0.34, 3.2)).toFixed(1)));
+      const threads = Number(dp.threads) || (dp.port ? 9 : 7);
+      const ports = Number(dp.ports) || (dp.port ? 124 : 88);
+      const acc = ensureProcAcc(id, basePid, 2 + i * 1.4, 14, 6, dp.port ? 24 : 8, dp.port ? 52 : 18);
+      if (dp.pid && acc.pid !== Number(dp.pid)) acc.pid = Number(dp.pid);
+      if (advance) {
+        acc.cpuSec += (cpu / 100) * 1.5;
+        acc.diskReadMB += 0.015;
+        acc.diskWriteMB += 0.008;
+        if (dp.port || online) {
+          const sDelta = dp.port ? 0.55 : 0.25;
+          const rDelta = dp.port ? 1.15 : 0.5;
+          acc.netSentKB += sDelta;
+          acc.netRecvKB += rDelta;
+          acc.packets += Math.max(1, Math.round((sDelta + rDelta) * 1.2));
+        }
+        acc.ctxSwitches += Math.round(cpu * 42 + threads * 4);
+      }
+      const energy = Number((cpu * 1.12).toFixed(1));
+      const power12h = Number((energy * 1.85).toFixed(1));
+      const rawGlyph = String(dp.glyph || (dp.port ? "code" : "terminal"));
+      const runState = dp.runState || (dp.port ? ("监听 :" + dp.port) : "开发进程");
+      items.push({
+        id,
+        app: null,
+        kind: "dev",
+        name: String(dp.name || "dev"),
+        cmdline: String(dp.cmdline || dp.name || ""),
+        cwd: String(dp.cwd || "/Users/guest/projects"),
+        port: dp.port ? Number(dp.port) : null,
+        openFiles: Array.isArray(dp.openFiles) ? dp.openFiles : [],
+        glyph: SAFE_GLYPHS.has(rawGlyph) ? rawGlyph : "code",
+        tone: String(dp.tone || (dp.port ? "#646cff" : "#d97757")),
+        pid: acc.pid,
+        ppid: Number.isFinite(Number(dp.ppid)) ? Number(dp.ppid) : 528,
+        user: String(dp.user || "练习账户"),
+        winCount: 0,
+        runState,
+        cpu,
+        cpuTime: acc.cpuSec,
+        mem,
+        threads,
+        ports,
+        energy,
+        power12h,
+        appNap: false,
+        preventSleep: !!dp.preventSleep,
+        diskRead: acc.diskReadMB * 1024 * 1024,
+        diskWrite: acc.diskWriteMB * 1024 * 1024,
+        diskReadRate: 14 * 1024,
+        diskWriteRate: 7 * 1024,
+        netSent: acc.netSentKB * 1024,
+        netRecv: acc.netRecvKB * 1024,
+        netSentRate: dp.port ? 480 : (online ? 240 : 0),
+        netRecvRate: dp.port ? 1040 : (online ? 520 : 0),
+        packets: acc.packets,
+        ctxSwitches: acc.ctxSwitches,
+        bundle: String(dp.bundle || dp.cmdline || ("/opt/homebrew/bin/" + (dp.name || "node"))),
+        respawn: false,
+        critical: false
+      });
+    }
+
     // 3. Realistic macOS Tahoe system daemons
     for (const d of SYSTEM_DAEMONS) {
       if (stoppedDaemons.has(d.id)) continue;
@@ -664,7 +751,7 @@ const _actPro = (() => {
 
     const totalThreads = items.reduce((s, p) => s + p.threads, 0);
     const totalMemMB = items.reduce((s, p) => s + p.mem, 0);
-    const appMemGB = Number((items.filter(p => p.kind === "app" || p.kind === "helper").reduce((s, p) => s + p.mem, 0) / 1024 + 2.45).toFixed(2));
+    const appMemGB = Number((items.filter(p => p.kind === "app" || p.kind === "helper" || p.kind === "dev").reduce((s, p) => s + p.mem, 0) / 1024 + 2.45).toFixed(2));
     const wiredGB = Number((2.18 + wins.size * 0.06 + (rec ? 0.35 : 0)).toFixed(2));
     const compressedGB = Number(Math.max(0.32, (totalMemMB / 1024 - 1.4) * 0.42).toFixed(2));
     const usedMemGB = Number(clamp(appMemGB + wiredGB + compressedGB, 4.2, TOTAL_MEM_GB - 0.6).toFixed(2));
@@ -803,7 +890,7 @@ const _actPro = (() => {
         if (p.kind === "daemon" && !p.recordingActive) return false;
       }
       if (!q) return true;
-      const hay = `${p.name} ${p.id} ${p.user} ${p.pid} ${p.runState || ""}`.toLowerCase();
+      const hay = `${p.name} ${p.id} ${p.user} ${p.pid} ${p.runState || ""} ${p.cmdline || ""} ${p.port ? ":" + p.port + " " + p.port : ""}`.toLowerCase();
       return hay.includes(q);
     });
 
@@ -851,12 +938,26 @@ const _actPro = (() => {
     return `<span class="act-daemon-icon" style="--tone:${p.tone || "#6c7689"};--sz:${size}px">${icon(glyph, Math.max(11, Math.round(size * 0.62)))}</span>`;
   }
 
+  function badgeTextFor(p) {
+    if (p.kind === "app") {
+      return `${p.winCount ? p.winCount + " 窗口" : "0 窗口"}${p.runState === "已最小化" ? " · 最小化" : p.runState === "已隐藏" ? " · 隐藏" : ""}`;
+    }
+    if (p.kind === "helper") return "后台";
+    if (p.kind === "dev") {
+      if (p.port && !String(p.runState || "").includes(String(p.port))) {
+        return (p.runState ? p.runState + " · " : "") + "监听 :" + p.port;
+      }
+      return p.runState || "开发进程";
+    }
+    return p.runState;
+  }
+
   function rowMarkup(p, tab, selectedId) {
     const cols = COLUMNS[tab];
     const current = selectedId === p.id ? " current" : "";
     const metaBadge = p.kind === "app"
-      ? `<small class="act-badge">${p.winCount ? p.winCount + " 窗口" : "0 窗口"}${p.runState === "已最小化" ? " · 最小化" : p.runState === "已隐藏" ? " · 隐藏" : ""}</small>`
-      : `<small class="act-badge act-badge-sys">${esc(p.kind === "helper" ? "后台" : p.runState)}</small>`;
+      ? `<small class="act-badge">${esc(badgeTextFor(p))}</small>`
+      : `<small class="act-badge act-badge-sys">${esc(badgeTextFor(p))}</small>`;
     const nameCell = `<span class="act-cell-name">${procGlyphMarkup(p, 19)}<span class="act-name-wrap"><b>${esc(p.name)}</b>${metaBadge}</span></span>`;
     const rest = cols.slice(1).map(c => {
       const val = cellValue(p, c.key);
@@ -1139,9 +1240,7 @@ const _actPro = (() => {
         rowEl.setAttribute("aria-selected", String(isSel));
         const badgeEl = $(".act-badge", rowEl);
         if (badgeEl) {
-          const nextBadge = p.kind === "app"
-            ? `${p.winCount ? p.winCount + " 窗口" : "0 窗口"}${p.runState === "已最小化" ? " · 最小化" : p.runState === "已隐藏" ? " · 隐藏" : ""}`
-            : (p.kind === "helper" ? "后台" : p.runState);
+          const nextBadge = badgeTextFor(p);
           if (badgeEl.textContent !== nextBadge) badgeEl.textContent = nextBadge;
         }
         for (let c = 1; c < cols.length; c++) {
@@ -1267,7 +1366,7 @@ const _actPro = (() => {
             const site = tab.history?.[tab.index];
             if (!site) continue;
             const det = typeof siteDetails === "function" ? siteDetails(site, tab) : null;
-            const addr = det?.url || (site === "home" ? "safari://startpage" : "https://" + site + ".mac/");
+            const addr = det?.url || (site.startsWith("local~") ? (typeof devLocalDisplayUrl === "function" ? devLocalDisplayUrl(site) : "http://localhost:" + site.slice(6)) : (site === "home" ? "safari://startpage" : "https://" + site + ".mac/"));
             lines.push({ kind: "net", path: addr, note: det?.title || (site === "home" ? "起始页" : site) });
           }
         }
@@ -1302,10 +1401,18 @@ const _actPro = (() => {
         let idx = 0;
         for (const win of aw) {
           for (const sess of win.state?.sessions || []) {
-            const cwdPath = typeof posixPath === "function" ? posixPath(sess.cwd || "home") : "/Users/guest";
+            const rawCwd = sess.cwd || "home";
+            const cwdPath = typeof rawCwd === "string" && rawCwd.startsWith("/") ? rawCwd : (typeof posixPath === "function" ? posixPath(rawCwd) : "/Users/guest");
             lines.push({ kind: "folder", path: cwdPath, note: "工作目录 (zsh)" });
             lines.push({ kind: "port", path: "/dev/ttys00" + idx, note: "伪终端设备" });
             idx++;
+          }
+        }
+        for (const dp of readDevProcesses()) {
+          if (dp.port) {
+            lines.push({ kind: "net", path: `TCP 127.0.0.1:${dp.port} (LISTEN)`, note: `${dp.name || "dev"} (PID ${dp.pid})` });
+          } else {
+            lines.push({ kind: "port", path: `pid:${dp.pid} ${dp.cmdline || dp.name || "dev"}`, note: dp.runState || "终端子进程" });
           }
         }
       } else if (p.app === "mail") {
@@ -1320,6 +1427,19 @@ const _actPro = (() => {
       } else if (p.app === "activity") {
         lines.push({ kind: "port", path: "mach-port: com.apple.sysmond", note: "实时遥测采样通道" });
       }
+    } else if (p.kind === "dev") {
+      if (p.cwd) lines.push({ kind: "folder", path: p.cwd, note: "工作目录" });
+      if (p.port) lines.push({ kind: "net", path: `TCP 127.0.0.1:${p.port} (LISTEN)`, note: `本地开发端口 · http://localhost:${p.port}` });
+      if (p.cmdline) lines.push({ kind: "port", path: p.cmdline, note: "启动命令" });
+      for (const entry of p.openFiles || []) {
+        if (!entry) continue;
+        if (typeof entry === "string") {
+          const isTcp = /^(TCP|UDP)\s/i.test(entry);
+          lines.push({ kind: isTcp ? "net" : "file", path: entry, note: isTcp ? "网络套接字" : "已打开文件" });
+        } else if (typeof entry === "object") {
+          lines.push({ kind: entry.kind || "file", path: String(entry.path || ""), note: String(entry.note || "已打开") });
+        }
+      }
     } else if (p.id === "sys-backupd") {
       lines.push({ kind: "folder", path: "/Volumes/Time Machine/Backups.backupdb", note: (data?.backups?.length || 0) + " 个本地时间机器快照" });
     } else if (p.id === "sys-mds_stores") {
@@ -1330,7 +1450,8 @@ const _actPro = (() => {
           const site = tab.history?.[tab.index];
           if (site && site !== "home") {
             const det = typeof siteDetails === "function" ? siteDetails(site, tab) : null;
-            lines.push({ kind: "net", path: det?.url || ("https://" + site + ".mac/"), note: "WebKit 沙盒页面" });
+            const addr = det?.url || (site.startsWith("local~") ? (typeof devLocalDisplayUrl === "function" ? devLocalDisplayUrl(site) : "http://localhost:" + site.slice(6)) : ("https://" + site + ".mac/"));
+            lines.push({ kind: "net", path: addr, note: "WebKit 沙盒页面" });
           }
         }
       }
@@ -1360,6 +1481,12 @@ const _actPro = (() => {
           "      +   1436 AudioConverterFillComplexBuffer",
           "      +     922 CoreAudio::RenderAudioFrames (48000 Hz)",
           "      +   474 mach_wait_until"
+        ]
+      : p.kind === "dev"
+      ? [
+          "      + 1960 uv_run (libuv / event loop)",
+          "      +   1420 kqueue / kevent (listening on localhost socket)",
+          "      +   540 v8::internal::Execution::Call / RuntimeDispatch"
         ]
       : p.app === "terminal"
       ? [
@@ -1427,7 +1554,7 @@ const _actPro = (() => {
       </div>`;
     }
     if (tab === "stats") {
-      const parentName = p.ppid === 0 ? "kernel_task (0)" : p.ppid === 486 ? "Safari 浏览器 (486)" : "launchd (1)";
+      const parentName = p.ppid === 0 ? "kernel_task (0)" : p.ppid === 486 ? "Safari 浏览器 (486)" : p.ppid === 528 ? "终端 (528)" : "launchd (1)";
       return `<div class="act-inspect-grid">
         <div class="act-kv"><span>进程标识符 (PID)</span><b>${p.pid}</b></div>
         <div class="act-kv"><span>父进程</span><b>${esc(parentName)}</b></div>
@@ -1575,6 +1702,19 @@ const _actPro = (() => {
       return;
     }
 
+    if (p.kind === "dev") {
+      if (typeof devKillProcess === "function") devKillProcess(p.pid, forced);
+      signal("stopped", id);
+      signal("devCmd", "kill");
+      toast((forced ? "已强制终止" : "已停止") + "「" + p.name + "」（PID " + p.pid + "）");
+      refreshAll(true);
+      for (const win of wins.values()) {
+        if (win.app === "safari" && safariPage(win.state)?.startsWith("local~")) draw(win);
+        else if (win.app === "terminal" && win.state?.inspector) draw(win);
+      }
+      return;
+    }
+
     if (p.kind === "helper") {
       stoppedHelpers.add(id);
       signal("stopped", id);
@@ -1620,7 +1760,7 @@ const _actPro = (() => {
         ? `将立即终止「${label}」且不保存未存储更改。操作仅针对练习桌面。`
         : `操作仅针对练习桌面中的应用。如果应用无响应，可选择强制退出。`;
     const acceptLabel = isRespawn ? "重新开启" : forceDefault ? "强制退出" : "退出";
-    const iconApp = isApp ? id : "activity";
+    const iconApp = isApp ? id : (p?.kind === "dev" ? "terminal" : "activity");
 
     dialog(title, detail, acceptLabel, () => {
       terminateProcess(id, forceDefault);
@@ -1875,7 +2015,7 @@ const _actPro = (() => {
       ensureTelemetry(false);
       updateWindow(w, false);
       lastPrepareMs = performance.now();
-      lastStructSig = `${running.size}|${wins.size}`;
+      lastStructSig = `${running.size}|${wins.size}|${devProcSig()}`;
       if (hasVisibleActivityWindow()) startTicker();
       else stopTicker();
       return;
@@ -1886,7 +2026,7 @@ const _actPro = (() => {
       return;
     }
     const now = performance.now();
-    const structSig = `${running.size}|${wins.size}`;
+    const structSig = `${running.size}|${wins.size}|${devProcSig()}`;
     if (now - lastPrepareMs < 250 && structSig === lastStructSig) {
       startTicker();
       return;

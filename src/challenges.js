@@ -311,7 +311,8 @@ const challenges=[
       ];
     },
     end:"你的专属智能工作台已经搭建完成：程序坞网页应用、Siri 自然语言控桌面、写作工具、专注电台与 AI 预设一应俱全。"
-  }
+  },
+  ...(typeof devChallenges!=="undefined"?devChallenges:[])
 ];
 function challengeCatalog(){
   const cards=challenges.map(({title,app,brief},i)=>{

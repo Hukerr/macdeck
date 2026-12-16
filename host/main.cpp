@@ -3,15 +3,24 @@
 #include <windows.h>
 #include <shlobj.h>
 #include <shlwapi.h>
+#include <shellapi.h>
 #include <wincrypt.h>
+#include <winhttp.h>
 #include <wrl.h>
 #include <string>
 #include <vector>
 #include <algorithm>
+#include <array>
+#include <atomic>
+#include <cstdint>
 #include <deque>
+#include <filesystem>
+#include <fstream>
 #include <map>
 #include <memory>
+#include <mutex>
 #include <sstream>
+#include <thread>
 #include <WebView2.h>
 
 using Microsoft::WRL::Callback;
@@ -19,7 +28,7 @@ using Microsoft::WRL::ComPtr;
 
 namespace {
 constexpr wchar_t windowClass[] = L"MacPracticeRoomWin32";
-constexpr wchar_t title[] = L"Mac 练习室";
+constexpr wchar_t title[] = L"MacDeck";
 constexpr wchar_t origin[] = L"https://mac-practice.invalid";
 HWND window;
 ComPtr<ICoreWebView2Controller> controller;
@@ -150,6 +159,7 @@ void capture() {
 }
 
 #include "browser.h"
+#include "updater.h"
 
 HRESULT onMessage(ICoreWebView2* sender, ICoreWebView2WebMessageReceivedEventArgs* args) {
     LPWSTR source = nullptr;
@@ -160,6 +170,7 @@ HRESULT onMessage(ICoreWebView2* sender, ICoreWebView2WebMessageReceivedEventArg
     const std::wstring message(raw);
     CoTaskMemFree(raw);
     if (!closing && message.rfind(L"web|",0) == 0) browser::receive(message);
+    if (!closing && message.rfind(L"update|",0) == 0) updater::receive(message);
     if (!closing && message.rfind(L"desktopScale|", 0) == 0) {
         const auto value = message.substr(13);
         for (int scale : {80, 90, 100, 110, 125}) {
@@ -230,6 +241,9 @@ LRESULT CALLBACK onWindow(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
         case browser::dispatchKey:
             browser::forwardKey();
             return 0;
+        case updater::dispatchMsg:
+            updater::flushMessages();
+            return 0;
         case WM_SIZE:
             for (auto& entry:browser::tabs) browser::position(*entry.second);
             if (controller) controller->put_IsVisible(wParam != SIZE_MINIMIZED);
@@ -266,6 +280,7 @@ LRESULT CALLBACK onWindow(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
         case WM_APP + 1:
             if (!closing) return 0;
             KillTimer(hwnd, 1);
+            if (updater::pendingApply) updater::launchSwapScript();
             DestroyWindow(hwnd);
             return 0;
         case WM_TIMER:
@@ -274,11 +289,13 @@ LRESULT CALLBACK onWindow(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
         case WM_APP + 2:
             KillTimer(hwnd, 1);
             closing = false;
+            updater::pendingApply = false;
             if (MessageBoxW(hwnd, L"练习进度尚未确认写入。仍要退出吗？", title,
                             MB_YESNO | MB_ICONWARNING | MB_DEFBUTTON2) == IDYES)
                 DestroyWindow(hwnd);
             return 0;
         case WM_DESTROY:
+            updater::shutdown();
             browser::shutdown();
             if (controller) controller->Close();
             view.Reset();

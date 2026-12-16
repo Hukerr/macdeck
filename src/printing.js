@@ -269,7 +269,7 @@ async function renderPaper(job,index,zoom,canvas){
 async function generatePrintPdf(job){
   const {PDFDocument,degrees}=await pdfWriter();
   const output=await PDFDocument.create();
-  output.setCreator("Mac 练习室");
+  output.setCreator("MacDeck");
   output.setTitle(job.name);
   const [width,height]=paperSize(job);
   const input=job.file.kind==="pdf"?await PDFDocument.load(await (await job.blob).arrayBuffer(),{updateMetadata:false}):null;

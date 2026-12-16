@@ -1,6 +1,6 @@
 "use strict";
 
-const extraSettings={storage:"储存空间",continuity:"隔空投送与接力",backup:"时间机器"};
+const extraSettings={storage:"储存空间",continuity:"隔空投送与接力",backup:"时间机器",update:"软件更新"};
 const settingTopics=[
   ["wifi","无线局域网","无线 网络 WiFi WLAN 互联网 热点 宽带 wifi", "toggle:wifi"],
   ["bluetooth","蓝牙","bluetooth 配对 AirPods 耳机 音箱 蓝牙设备","toggle:bluetooth"],
@@ -18,6 +18,7 @@ const settingTopics=[
   ["general","通用","时间 时钟 日期 12小时制","toggle:clock12"],
   ["storage","储存空间","存储 容量 硬盘 空间 磁盘 清理"],
   ["about","关于本机","系统版本 电脑 配置"],
+  ["update","软件更新","检查更新 新版本 升级 下载 update software","checkUpdates"],
   ["backup","时间机器","time machine 备份 还原"],
   ["continuity","隔空投送与接力","airdrop iPhone 接力 handoff","toggle:handoff"],
   ["control","菜单栏","控制中心 时钟 菜单栏 图标","barMode"],

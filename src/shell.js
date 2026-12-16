@@ -184,7 +184,7 @@ shade.addEventListener("pointermove",e=>{
 });
 function capture() {
   closeModal();closePop();byId("beacon").hidden=true;
-  if(!native)return toast("区域截屏需使用 Windows 版 Mac 练习室。");
+  if(!native)return toast("区域截屏需使用 Windows 版 MacDeck。");
   if(captureSpace||shotCountdown)return toast("正在截屏，请稍候。");
   if(!shotDelay)return movieMode?beginRecording():requestCapture();
   let seconds=shotDelay;
@@ -270,7 +270,7 @@ function route(command,w=front,el) {
   if(action==="clearClips"){confirmClearClips();return;}
   if(action==="copyClip"){copyClipEntry(Number(arg));return;}
   if(controlCommand(action,arg,w,el)||networkCommand(action,arg)||deviceCommand(action,arg,w,el))return;
-  if(displayCommand(action,arg)||focusCommand(action,arg,w,el)||settingsCommand(action,arg,w,el))return;
+  if(displayCommand(action,arg)||focusCommand(action,arg,w,el)||settingsCommand(action,arg,w,el)||updateCommand(action))return;
   if(downloadCommand(action,arg,w,el))return;
   if(action==="scope"){setScope(Number(arg));return;}
   if(action==="clearSpotFilter"){setScope(0);return;}
@@ -314,7 +314,7 @@ function route(command,w=front,el) {
     case "saveLookCopy":closeModal();saveAttachment(arg);return;
     case "printSaveAs":case "printCloud":$(".print-sheet",shade)?.printJob.saveAs(action==="printCloud"?"cloud":null);return;
     case "about":launch("settings",{page:"about"});return;
-    case "aboutApp":dialog(nameOf(active),"Mac 练习室 12.0　·　"+nameOf(active)+" 操作模拟","好",null,null,active);return;
+    case "aboutApp":dialog(nameOf(active),"MacDeck "+appVersion+"　·　"+nameOf(active)+" 操作模拟","好",null,null,active);return;
     case "keyboard":inputMenu(el);return;
     case "inputSource":chooseSource(arg);return;
     case "battery":batteryMenu();return;

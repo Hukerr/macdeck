@@ -142,7 +142,7 @@ async function pdfResult(file,selection){
     output.catalog.set(ctx.obj("Outlines"),outline);
   }
   output.setTitle(file.name.replace(/\.pdf$/i,""));
-  output.setCreator("Mac 练习室");
+  output.setCreator("MacDeck");
   return new Blob([await output.save()],{type:"application/pdf"});
 }
 function mappedRectangle(view,[x1,y1,x2,y2]){

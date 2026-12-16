@@ -54,7 +54,7 @@ function appleMenu(){
   return [["about","关于本机"],null,["dock:settings","系统设置…"],["dock:store","App Store…"],["dock:apps","浏览 App"],["dock:phone","iPhone 镜像"],null,
     ["recentItems","最近使用的项目","›"],null,["force","强制退出…","⌥⌘Esc"],null,
     ["sleep","睡眠"],["power:restart","重新启动…"],["power:off","关机…"],null,["lock","锁定屏幕","⌃⌘Q"],
-    ["power:signout","退出登录“练习账户”…","⇧⌘Q"],null,["hostfull","切换沉浸模式","F10"],["exit","退出 Mac 练习室","Alt F4"]];
+    ["power:signout","退出登录“练习账户”…","⇧⌘Q"],null,["hostfull","切换沉浸模式","F10"],["exit","退出 MacDeck","Alt F4"]];
 }
 function barMenu(type){
   const el=$('[data-do="bar:'+type+'"]',bar);

@@ -180,3 +180,36 @@ body:has(#pop.control-detail:not([hidden])) #coach{left:14px;right:auto}
  .cc-tile .cc-power{height:33px;width:33px}
  .cc-layout .cc-bluetooth .cc-round{border-radius:28px}
 }
+.about-actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:4px}
+.update-card{background:var(--paper);border:1px solid var(--stroke);border-radius:15px;padding:16px 18px;margin:6px 0 12px;display:flex;flex-direction:column;gap:12px}
+.update-head{display:flex;align-items:center;gap:14px}
+.update-head>div{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.update-head h3{margin:0;font-size:16px;font-weight:600;line-height:1.25}
+.update-head small{color:var(--sub);font-size:12px}
+.update-pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:500;padding:3px 10px;border-radius:99px;background:var(--soft);color:var(--ink)}
+.update-pill.ok{background:#22ae6222;color:#178447}
+.dark .update-pill.ok{color:#55db8c}
+.update-pill.found,.update-pill.checking{background:color-mix(in srgb,var(--blue) 15%,transparent);color:var(--blue)}
+.dark .update-pill.found,.dark .update-pill.checking{color:#66b2ff}
+.update-pill.warn{background:#dc3d2c20;color:#c93323}
+.dark .update-pill.warn{color:#ff7b6d}
+@keyframes update-spin{to{transform:rotate(360deg)}}
+body:not(.reduce) .update-pill.spin .ic{animation:update-spin 1.1s linear infinite}
+.update-card p{margin:0}
+.update-detail{font-size:13px;line-height:1.6;color:var(--ink)}
+.update-progress{height:7px;border-radius:99px;background:var(--soft);overflow:hidden}
+.update-progress>div{height:100%;border-radius:99px;background:var(--blue);transition:width .25s ease}
+.update-notes{background:var(--surface);border:1px solid var(--stroke);border-radius:11px;padding:11px 13px;max-height:190px;overflow:auto}
+.update-notes h4{margin:0 0 6px;font-size:13px;font-weight:600}
+.update-notes pre{margin:0;font:12px/1.65 inherit;white-space:pre-wrap;word-break:break-word;color:var(--sub)}
+.update-sha{font-size:12px;color:var(--sub);line-height:1.5}
+.update-sha code{display:block;margin-top:4px;font:11.5px/1.45 ui-monospace,Consolas,monospace;background:var(--soft);padding:5px 8px;border-radius:8px;color:var(--ink);word-break:break-all}
+.update-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.update-actions:empty{display:none}
+.settings-page .update-actions :is(.primary,.soft){height:30px;border-radius:20px;margin:0;padding:0 14px;font-size:13px}
+.settings-page[data-settings-page=update] code{font:12px ui-monospace,Consolas,monospace}
+@container(max-width:440px){
+ .update-card{padding:12px}
+ .update-head{gap:10px}
+ .update-head img{width:44px;height:44px}
+}

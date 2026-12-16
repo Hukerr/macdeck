@@ -47,10 +47,11 @@ function settingsView(w) {
   let body="";
   switch(page){
     case "general":
-      body=button("page:backup","时间机器","history","时间机器","side")+button("page:continuity","隔空投送与接力","radio","隔空投送与接力","side")+button("page:about","关于本机","info","关于本机","side")+button("page:storage","储存空间","hard-drive","储存空间","side")+
+      body=button("page:update","软件更新","cloud-download","软件更新","side")+button("page:backup","时间机器","history","时间机器","side")+button("page:continuity","隔空投送与接力","radio","隔空投送与接力","side")+button("page:about","关于本机","info","关于本机","side")+button("page:storage","储存空间","hard-drive","储存空间","side")+
         switcher("seconds","显示时间中的秒钟")+switcher("clock12","使用 12 小时制")+
         button("page:keyboard","键盘设置","keyboard","键盘与快捷键","side");
       break;
+    case "update":body=softwareUpdateSettings();break;
     case "continuity":body=continuitySettings();break;
     case "backup":body=backupSettings();break;
     case "storage":{
@@ -97,7 +98,7 @@ function settingsView(w) {
         switcher("touchGestures","多点触摸手势","支持多点输入的屏幕可用三指轻扫切换空间，双指轻点显示菜单。")+
         `<div class="pad-lab"><div class="mini-files">${Object.entries(photoData).map(([src,name])=>`<div><img src="assets/${src}.webp" alt="">${name}</div>`).join("")}</div>
         <div class="pad-surface">${icon("touchpad",36)}<span>在这里上下拖动</span></div></div>`+button("learn:gestures","手势指南","hand","打开手势练习","soft");break;
-    case "about":body=`<div class="about">${art("class",78)}<h2>Mac 练习室</h2><p>Windows 模拟桌面 · 12.0<br>参考 macOS Tahoe 26 常用操作设计<br>练习文件和课程记录保存在本机。<br>在线浏览使用 Microsoft Edge WebView2。</p>${button("credits","素材信息","info","素材与许可","soft")}</div>`;break;
+    case "about":body=`<div class="about">${art("class",78)}<h2>MacDeck</h2><p>Windows 模拟桌面 · ${esc(appVersion)}<br>参考 macOS Tahoe 26 常用操作设计<br>练习文件和课程记录保存在本机。<br>在线浏览使用 Microsoft Edge WebView2。</p><div class="about-actions">${button("page:update","软件更新","cloud-download","软件更新…","soft")}${button("credits","素材信息","info","素材与许可","soft")}</div></div>`;break;
   }
   return settingsLayout(w,page,side,body);
 }

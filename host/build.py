@@ -25,7 +25,7 @@ TYPES = {
     ".pdf": "application/pdf",
     ".bin": "application/octet-stream",
 }
-OUTPUT = ROOT / "Mac练习室.exe"
+OUTPUT = ROOT / "MacDeck.exe"
 
 
 def prepare_sdk():
@@ -45,8 +45,8 @@ def make_resources(build):
     shutil.copyfile(ROOT / "host/app.ico", build / "app.ico")
     rc = ['101 ICON "app.ico"', r"""
 1 VERSIONINFO
- FILEVERSION 12,0,0,0
- PRODUCTVERSION 12,0,0,0
+ FILEVERSION 12,1,0,0
+ PRODUCTVERSION 12,1,0,0
  FILEOS 0x40004
  FILETYPE 0x1
 BEGIN
@@ -54,11 +54,11 @@ BEGIN
   BEGIN
     BLOCK "080404B0"
     BEGIN
-      VALUE "FileDescription", "Mac 练习室"
-      VALUE "FileVersion", "12.0.0"
-      VALUE "ProductName", "Mac 练习室"
-      VALUE "ProductVersion", "12.0.0"
-      VALUE "OriginalFilename", "Mac练习室.exe"
+      VALUE "FileDescription", "MacDeck"
+      VALUE "FileVersion", "12.1.0"
+      VALUE "ProductName", "MacDeck"
+      VALUE "ProductVersion", "12.1.0"
+      VALUE "OriginalFilename", "MacDeck.exe"
     END
   END
   BLOCK "VarFileInfo"
@@ -119,7 +119,7 @@ def compile_app(build):
            "/DUNICODE", "/D_UNICODE", ROOT / "host/main.cpp", "resources.res",
            "/Fe:Practice.exe", "/link", "/SUBSYSTEM:WINDOWS", "/OPT:REF", "/OPT:ICF",
            "WebView2LoaderStatic.lib", "user32.lib", "gdi32.lib", "ole32.lib", "shell32.lib",
-           "shlwapi.lib", "crypt32.lib", "advapi32.lib", "version.lib", "oleaut32.lib", "uuid.lib"]
+           "shlwapi.lib", "crypt32.lib", "advapi32.lib", "version.lib", "oleaut32.lib", "uuid.lib", "winhttp.lib"]
     subprocess.run(cmd, check=True, cwd=build, env=env)
     with tempfile.NamedTemporaryFile(dir=ROOT, suffix=".tmp", delete=False) as target:
         staging = Path(target.name)

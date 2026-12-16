@@ -16,7 +16,7 @@ function outputDirectory(w,ids){
 async function combineDocuments(files){
   const {PDFDocument}=await pdfWriter();
   const document=await PDFDocument.create();
-  document.setCreator("Mac 练习室");
+  document.setCreator("MacDeck");
   for(const file of files){
     if(file.kind==="image"){
       const image=await encodePicture(file,"jpg",.94);

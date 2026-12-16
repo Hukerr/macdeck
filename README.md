@@ -5,17 +5,17 @@
 # MacDeck
 
 **Master macOS on Windows before you ever buy a Mac.**  
-在 Windows 上提前练熟 macOS 的 **7.37 MB** 单文件液态玻璃交互桌面与实战舱
+在 Windows 上提前练熟 macOS 的 **7.52 MB** 单文件液态玻璃交互桌面与实战舱
 
-[![Release](https://img.shields.io/badge/Release-v12.0.0-087df5?style=flat-square)](https://github.com/Hukerr/macdeck/releases/latest)
+[![Release](https://img.shields.io/badge/Release-v12.1.0-087df5?style=flat-square)](https://github.com/Hukerr/macdeck/releases/latest)
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-0078d4?style=flat-square&logo=windows)](https://github.com/Hukerr/macdeck/releases/latest)
-[![Size](https://img.shields.io/badge/Single%20EXE-7.37%20MB-22ae62?style=flat-square)](https://github.com/Hukerr/macdeck/releases/latest)
+[![Size](https://img.shields.io/badge/Single%20EXE-7.52%20MB-22ae62?style=flat-square)](https://github.com/Hukerr/macdeck/releases/latest)
 [![Curriculum](https://img.shields.io/badge/Curriculum-158%20Lessons%20·%201%2C192%20Steps-7c56d0?style=flat-square)](#17-章完整课程地图)
 [![Challenges](https://img.shields.io/badge/Challenges-14%20Scenarios-f48420?style=flat-square)](#17-章完整课程地图)
 [![Runtime](https://img.shields.io/badge/Engine-C%2B%2B17%20%2B%20WebView2-1f2937?style=flat-square)](#从源码编译)
 
 <p align="center">
-  <a href="https://github.com/Hukerr/macdeck/releases/latest"><strong>立即下载 v12.0.0</strong></a> ·
+  <a href="https://github.com/Hukerr/macdeck/releases/latest"><strong>立即下载 v12.1.0</strong></a> ·
   <a href="#视觉一览">视觉一览</a> ·
   <a href="#核心能力">核心能力</a> ·
   <a href="#17-章完整课程地图">课程地图</a> ·
@@ -35,14 +35,15 @@
 
 从 Windows 换到 Mac，最卡手的往往不是性能，而是肌肉记忆：红点关窗应用还在、回车是改名而不是打开、文件搬家不是 `Ctrl+X`、菜单栏会跟着前景窗口变、空格键能直接偷看一切……
 
-**MacDeck**（程序内中文名：**Mac 练习室**）把一整套参考 **macOS Tahoe 26** 设计的液态玻璃桌面、**20+ 仿真系统应用**与 **158 节手把手实操互动课** 塞进了一个 **7.37 MB 的绿色单文件 EXE** 里——无需虚拟机、无需配置环境、双击即练，而且自带真实本地文件、Word（`.docx`）、离线 PDF 引擎与可选 WebView2 在线浏览沙盒。
+**MacDeck** 把一整套参考 **macOS Tahoe 26** 设计的液态玻璃桌面、**20+ 仿真系统应用**、**158 节手把手实操互动课** 与 **内置一键软件更新** 塞进了一个 **7.52 MB 的绿色单文件 EXE**（`MacDeck.exe`）里——无需虚拟机、无需配置环境、双击即练，而且自带真实本地文件、Word（`.docx`）、离线 PDF 引擎与可选 WebView2 在线浏览沙盒。
 
 | 特性 | 说明 |
 |---|---|
-| **极致轻量 · 单文件绿色版** | 纯 C++17 + WebView2 静态链接，188 个前端/课程/素材资源全量内嵌于单一 `7.37 MB` EXE，免安装、无后台常驻、不改系统设置 |
+| **极致轻量 · 单文件绿色版** | 纯 C++17 + WebView2 静态链接，189 个前端/课程/素材资源全量内嵌于单一 `7.52 MB` EXE，免安装、无后台常驻、不改系统设置 |
 | **真动作判定的互动课堂** | 17 章 158 课 1,192 步 + 14 场不限顺序独立实战；每一步监听真实桌面事件、自动定位高亮气泡、支持暂停续学与错误纠正 |
 | **Windows 转岗肌肉记忆专训** | 32 道 Windows 对照、141 组快捷键速查、36 道交互式 Mac 键帽跟练、11 项触控板手势练习；支持用“控制面板”“Win+V”等词反查课程 |
 | **不止是玩具 · 支持真实文档** | 自由桌面支持导入/导出电脑真实文件与真 ZIP，读写编辑 `.txt` / `.rtf` / `.docx` / `.html`，内置离线 PDF 引擎与打印另存可检索 PDF |
+| **原生「软件更新」一键升级** | 在 **系统设置 → 通用 → 软件更新** 中按需检查 GitHub Releases（零后台联网），支持下载进度、SHA-256 校验、自动保存进度后原子替换并重启 |
 
 ---
 
@@ -115,6 +116,14 @@
 - **Safari 浏览器**：本地练习站、阅读器、离线阅读列表、书签文件夹、标签页组、固定标签页、下载记录与程序坞 Web App；**自由桌面可选开启独立 WebView2 访问真实 HTTPS 网站**（含无痕窗口、页内查找、下载拦截与网站数据清除）。
 - **日常效率套件**：备忘录（核对清单、表格、`#标签`、`>>` 笔记双链、附件）、邮件、日历、提醒事项、信息、通讯录、照片（浏览/收藏/裁剪/快速操作）、截屏与录屏、音乐、计算器、快捷指令、终端、活动监视器、时间机器、iPhone 镜像与隔空投送模拟、内置拼音输入法、App Store（随行时钟/画板/换算/节拍器）。
 
+### 4. 原生「软件更新」（v12.1.0 新增）
+- **macOS 风格入口**：支持通过 **系统设置 → 通用 → 软件更新**、**关于本机 → 软件更新…**、系统设置搜索（`⌘F`）或 **Spotlight**（`/设置 软件更新`）一键直达。
+- **零后台联网 · 完整校验**：仅在用户手动点击「检查更新」时，由 C++ 原生 WinHTTP 查询 `Hukerr/macdeck` 的 GitHub Releases；下载更新包时显示实时进度与取消按钮，自动校验 `SHA256SUMS.txt` 与 PE 文件头；确认安装前先安全保存所有练习进度，再原子替换单文件 EXE 并重启，同时保留「打开发布页」手动下载通道。
+
+<p align="center">
+  <img src="docs/screenshots/software-update.png" alt="MacDeck 系统设置软件更新界面" width="88%" />
+</p>
+
 ---
 
 ## 17 章完整课程地图
@@ -175,14 +184,15 @@
 
 ## 下载与快速开始
 
-1. 前往 [**Releases 页面**](https://github.com/Hukerr/macdeck/releases/latest) 下载 `MacDeck-v12.0.0-win-x64.zip`（解压后为单文件 `Mac练习室.exe`，约 `7.37 MB`）。
+1. 前往 [**Releases 页面**](https://github.com/Hukerr/macdeck/releases/latest) 下载 `MacDeck-v12.1.0-win-x64.zip`（解压后为单文件 `MacDeck.exe`，约 `7.52 MB`）。
 2. 系统要求：**Windows 10 / 11（64 位 x64）** + **Microsoft Edge WebView2 运行时**（Win11 及大多数 Win10 已自带）。
 3. 首次运行若 Windows SmartScreen 弹出“未知发布者”提示，点击 **更多信息 → 仍要运行** 即可（本地自编译，无商业签名证书）。
+4. 后续升级可直接在程序内打开 **系统设置 → 通用 → 软件更新** 检查并一键更新，旧版练习进度与自由桌面自动延续。
 
 ```text
-版本：v12.0.0 (Windows x64)
-EXE 大小：7,730,688 bytes (7.37 MiB)
-SHA-256：2DE089E5A7FA64904529D02BA9A6AD4B33D6A39953A0958363C4621EFC34AC4C
+版本：v12.1.0 (Windows x64)
+EXE 大小：7,883,776 bytes (7.52 MiB)
+SHA-256：30834A28176B69F8B9BA54085702E2F696222C55065A5066F55CC1D80AF95D78
 ```
 
 ---
@@ -203,7 +213,7 @@ SHA-256：2DE089E5A7FA64904529D02BA9A6AD4B33D6A39953A0958363C4621EFC34AC4C
 python -B -X utf8 .\host\build.py
 ```
 
-编译完成后会在项目根目录生成单文件 `Mac练习室.exe`。
+编译完成后会在项目根目录生成单文件 `MacDeck.exe`。
 
 ### 目录结构
 
@@ -211,13 +221,15 @@ python -B -X utf8 .\host\build.py
 .
 ├── host/
 │   ├── main.cpp           # Win32 + WebView2 原生宿主、资源映射、DPI 缩放、截屏
+│   ├── updater.h          # 原生 WinHTTP GitHub Releases 检查、SHA-256 校验与原子更新
 │   ├── browser.h          # 独立 Profile 在线 WebView2 浏览标签页与键位转发
 │   ├── web-downloads.h    # 在线浏览下载拦截与沙盒管理
 │   ├── build.py           # 单文件静态链接与资源打包构建脚本
 │   └── app.ico            # 应用程序图标
 ├── src/
-│   ├── index.html         # 模拟桌面主入口（84 JS / 14 CSS / 素材共 188 文件）
+│   ├── index.html         # 模拟桌面主入口（85 JS / 14 CSS / 素材共 189 文件）
 │   ├── core.js / shell.js # 窗口管理、命令路由、快捷键与存储协同
+│   ├── updater.js         # 「软件更新」前端状态机与系统设置界面
 │   ├── class.js / *-lessons.js / challenges.js  # 158 节互动课与 14 场实战
 │   ├── system-controls.js / devices.js / networks.js / display.js / focus-modes.js
 │   ├── pdf-engine.js / word-documents.js / rtf.js / printing.js / archives.js
@@ -229,7 +241,8 @@ python -B -X utf8 .\host\build.py
 
 ## 隐私说明与模拟边界
 
-- **本地数据存储**：练习进度、自由桌面状态与导入媒体均保存在本机 `%LOCALAPPDATA%\MacPracticeRoom`（`localStorage` + `IndexedDB`），不上传任何个人数据。
+- **本地数据存储**：练习进度、自由桌面状态与导入媒体均保存在本机 `%LOCALAPPDATA%\MacPracticeRoom`（`localStorage` + `IndexedDB`），从旧版升级到 `MacDeck.exe` 自动无缝继承数据，不上传任何个人数据。
+- **按需联网**：软件更新绝不在后台自动联网；仅当用户主动点击「检查更新」时才会访问 `github.com/Hukerr/macdeck` Releases 接口与下载校验包。
 - **沙盒安全边界**：蓝牙、Wi-Fi、个人热点、电源低电量、夜览/原彩、iPhone 镜像、隔空投送、邮件与信息等均作用于练习环境，不会修改你的真实 Windows 系统设置；音频试听使用本机扬声器，麦克风电平为程序模拟。
 - **文档兼容性边界**：DOCX 支持常用文字格式、基础表格、部分内嵌 PNG/JPEG 与 HTTPS 链接；复杂版式、批注、嵌入对象以及 RTF 中的插图与链接在编辑后重新导出时可能丢失。
 

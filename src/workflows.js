@@ -118,10 +118,12 @@ let player=null,musicGain=null,musicPan=null,musicTimer=null;
 function stopMusic(){
   clearTimeout(musicTimer);
   player?.close();player=null;musicGain=null;musicPan=null;
+  if(typeof cleanupRadio==="function"&&typeof radioNowPlaying==="function"&&radioNowPlaying().playing)cleanupRadio();
 }
 function music(){
   if(player)stopMusic();
   else{
+    if(typeof cleanupRadio==="function")cleanupRadio();
     const context=player=new AudioContext();
     musicGain=context.createGain();
     musicPan=context.createStereoPanner();
@@ -155,9 +157,14 @@ function changeTrack(index,start){
   if(wasPlaying||start)music();
   else draw(recent("music"));
 }
-function musicView(){
+function musicView(w){
+  const isRadio=w?.state?.musicTab==="radio";
+  const tabs=`<div class="segments" role="tablist" aria-label="音乐视图">${button("radioTab:library","资料库","music","资料库",isRadio?"":"selected")}${button("radioTab:radio","广播电台","radio","广播电台",isRadio?"selected":"")}</div>`;
+  if(isRadio&&typeof radioSectionView==="function"){
+    return titlebar("音乐",tabs+button("radioRefresh","刷新电台目录","rotate-cw"))+radioSectionView(w);
+  }
   const track=data.track??0,[title,src]=musicLibrary[track];
-  return titlebar("音乐",button("prevMusic","上一首","skip-back")+button("music","播放或暂停",player?"pause":"play")+button("nextMusic","下一首","skip-forward"))+
+  return titlebar("音乐",tabs+button("prevMusic","上一首","skip-back")+button("music","播放或暂停",player?"pause":"play")+button("nextMusic","下一首","skip-forward"))+
     `<div class="music-shelf scroll"><section><img src="assets/${src}.webp" alt=""><div><small>${player?"正在播放":"练习室原声"}</small><h2>${title}</h2>
     ${button("music","播放或暂停",player?"pause":"play",player?"暂停":"播放","primary")}</div></section><h3>资料库</h3>
     ${musicLibrary.map(([name,cover],i)=>button("chooseTrack:"+i,name,"",`<img alt="" src="assets/${cover}.webp"><b>${name}</b>${i===track&&player?icon("audio-lines"):""}`,"track")).join("")}</div>`;

@@ -36,6 +36,8 @@ const appInfo = {
   calendar:["日历",944,618,"Calendar 日程"], notes:["备忘录",880,528,"Notes 笔记 便签"],
   reminders:["提醒事项",788,526,"Reminders 待办 清单"], calculator:["计算器",306,448,"Calculator 计算"],
   weather:["天气",720,520,"Weather 气象 预报 温度 空气"],
+  maps:["地图",780,540,"Maps 地图 导航 路线 地点"],
+  news:["资讯",800,550,"News 资讯 新闻 RSS 订阅 阅读"],
   settings:["系统设置",745,526,"Settings 控制面板 偏好设置"], text:["文本编辑",635,447,"TextEdit 记事本 文本"],
   preview:["预览",746,506,"Preview 图片 查看器"], shot:["截屏",0,0,"截图 Screenshot"],
   shortcuts:["快捷指令",802,526,"自动化 shortcuts 快捷方式"],music:["音乐",807,515,"Music 播放器 歌曲"],
@@ -69,7 +71,8 @@ const defaultPrefs = {
   sameWall:false,wallFit:"cover",
   terminalProfile:"basic",terminalFontSize:13,
   autoEmptyTrash:false,gatekeeper:"identified",fileVault:false,firewall:true,
-  liveNetwork:false,realTelemetry:false,realClipboard:false,liveSpotSearch:true,safariLiveDefault:true,searchEngine:"bing",tempUnit:"C"
+  liveNetwork:false,realTelemetry:false,realClipboard:false,liveSpotSearch:true,safariLiveDefault:true,searchEngine:"bing",tempUnit:"C",
+  aiProvider:"dmxapi",aiBaseUrl:"https://www.dmxapi.cn/v1/chat/completions",aiModel:"gpt-4o-mini",aiEnabled:false,aiAllowActions:true
 };
 const photoData = {mount:"碧湖泛舟",sea:"海边日落",peaks:"雪山峡谷",lake:"湖畔木屋",trees:"森林小径",desert:"荒漠公路"};
 function freshData() {
@@ -104,7 +107,7 @@ let saved=readSmallSnapshot();
 let data,progress,pausedLesson,lessonsOnHold,challengeSaves,challengeRecords;
 function useSnapshot(snapshot){
   data=snapshot?.space??freshData();
-  data.prefs={...defaultPrefs,...(typeof liveDefaultPrefs==="object"?liveDefaultPrefs:{}),...data.prefs};
+  data.prefs={...defaultPrefs,...(typeof liveDefaultPrefs==="object"?liveDefaultPrefs:{}),...(typeof siriDefaultPrefs==="object"?siriDefaultPrefs:{}),...data.prefs};
   data.dock??=[...pinned];
   data.widgets??=["calendar","time","class"];
   data.widgetPositions??={};
@@ -312,7 +315,7 @@ function closeWin(w=front,quit=false) {
   if(app==="text"&&w.state.file)finishEditing(w);
   if(app==="sounds")stopBeat(w);
   if(app==="phone"){delete data.phoneSite;save();}
-  if(app==="music"&&player)stopMusic();
+  if(app==="music"){if(player)stopMusic();if(typeof cleanupRadio==="function")cleanupRadio();}
   if(app==="text"&&!w.state.file&&hasDraftContent(w.state))saveDraft(w);
   stopFlight(w);
   w.el.remove();
@@ -474,6 +477,8 @@ function draw(w) {
     case "activity":html=activityProView(w);break;
     case "calculator":html=calculatorProView(w);break;
     case "weather":html=weatherView(w);break;
+    case "maps":html=mapsView(w);break;
+    case "news":html=newsView(w);break;
     case "store":html=storeView(w);break;
     case "shortcuts":html=shortcutView(w);break;
     case "music":html=musicView(w);break;
@@ -501,6 +506,9 @@ function draw(w) {
   if(w.app==="notes"&&w.state.noteQuery)filterNotes(w,w.state.noteQuery);
   if(w.app==="activity")prepareActivityPro(w);
   if(w.app==="weather")prepareWeather(w);
+  if(w.app==="maps"&&typeof prepareMaps==="function")prepareMaps(w);
+  if(w.app==="news"&&typeof prepareNews==="function")prepareNews(w);
+  if(w.app==="music"&&typeof prepareRadio==="function")prepareRadio(w);
   if(w.state.edit&&["photos","preview"].includes(w.app))setupPicture(w);
   if($(".imageview",w.el))fitPhoto(w);
 }

@@ -5,20 +5,20 @@
 # MacDeck
 
 **Master macOS on Windows before you ever buy a Mac.**  
-在 Windows 上提前练熟 macOS 的 **8.37 MB** 单文件液态玻璃交互桌面与实战舱
+在 Windows 上提前练熟 macOS 的 **8.97 MB** 单文件液态玻璃交互桌面与实战舱
 
-[![Release](https://img.shields.io/badge/Release-v14.0.0-087df5?style=flat-square)](https://github.com/Hukerr/macdeck/releases/latest)
+[![Release](https://img.shields.io/badge/Release-v14.1.0-087df5?style=flat-square)](https://github.com/Hukerr/macdeck/releases/latest)
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-0078d4?style=flat-square&logo=windows)](https://github.com/Hukerr/macdeck/releases/latest)
-[![Size](https://img.shields.io/badge/Single%20EXE-8.37%20MB-22ae62?style=flat-square)](https://github.com/Hukerr/macdeck/releases/latest)
-[![Curriculum](https://img.shields.io/badge/Curriculum-18%20Chapters%20·%20168%20Lessons%20·%201%2C262%20Steps-7c56d0?style=flat-square)](#18-章完整课程地图)
-[![Challenges](https://img.shields.io/badge/Challenges-16%20Scenarios-f48420?style=flat-square)](#18-章完整课程地图)
+[![Size](https://img.shields.io/badge/Single%20EXE-8.97%20MB-22ae62?style=flat-square)](https://github.com/Hukerr/macdeck/releases/latest)
+[![Curriculum](https://img.shields.io/badge/Curriculum-19%20Chapters%20·%20176%20Lessons%20·%201%2C317%20Steps-7c56d0?style=flat-square)](#19-章完整课程地图)
+[![Challenges](https://img.shields.io/badge/Challenges-18%20Scenarios-f48420?style=flat-square)](#19-章完整课程地图)
 [![Runtime](https://img.shields.io/badge/Engine-C%2B%2B17%20%2B%20WebView2-1f2937?style=flat-square)](#从源码编译)
 
 <p align="center">
-  <a href="https://github.com/Hukerr/macdeck/releases/latest"><strong>立即下载 v14.0.0</strong></a> ·
+  <a href="https://github.com/Hukerr/macdeck/releases/latest"><strong>立即下载 v14.1.0</strong></a> ·
   <a href="#视觉一览">视觉一览</a> ·
   <a href="#核心能力">核心能力</a> ·
-  <a href="#18-章完整课程地图">课程地图</a> ·
+  <a href="#19-章完整课程地图">课程地图</a> ·
   <a href="#windows-键位映射">键位对照</a> ·
   <a href="#从源码编译">从源码编译</a>
 </p>
@@ -35,14 +35,14 @@
 
 从 Windows 换到 Mac，最卡手的往往不是性能，而是肌肉记忆：红点关窗应用还在、回车是改名而不是打开、文件搬家不是 `Ctrl+X`、菜单栏会跟着前景窗口变、空格键能直接偷看一切……
 
-**MacDeck** 把一整套参考 **macOS Tahoe 26** 设计的液态玻璃桌面、**21 款仿真系统应用**、**168 节手把手实操互动课** 与 **内置一键软件更新** 塞进了一个 **8.37 MB 的绿色单文件 EXE**（`MacDeck.exe`）里——无需虚拟机、无需配置环境、双击即练，而且自带真实本地文件、Word（`.docx`）、离线 PDF 引擎、专业级终端/活动监视器/计算器、原生「天气」与网页应用市场，以及按需开启的安全公网桥接与 Windows 本机只读硬件遥测。
+**MacDeck** 把一整套参考 **macOS Tahoe 26** 设计的液态玻璃桌面、**23 款仿真系统应用**、**176 节手把手实操互动课** 与 **内置一键软件更新** 塞进了一个 **8.97 MB 的绿色单文件 EXE**（`MacDeck.exe`）里——无需虚拟机、无需配置环境、双击即练，而且自带真实本地文件、Word（`.docx`）、离线 PDF 引擎、专业级终端/活动监视器/计算器、双引擎 Siri 与 Apple 智能写作工具、原生「天气 / 地图 / 资讯与 RSS」、Apple Music 广播电台与网页应用市场，以及按需开启的安全公网桥接与 Windows 本机只读硬件遥测。
 
 | 特性 | 说明 |
 |---|---|
-| **极致轻量 · 单文件绿色版** | 纯 C++17 + WebView2 静态链接，209 个前端/课程/素材资源全量内嵌于单一 `8.37 MB` EXE，免安装、无后台常驻、不改系统设置 |
-| **真动作判定的互动课堂** | 18 章 168 课 1,262 步 + 16 场不限顺序独立实战；每一步监听真实桌面事件、自动定位高亮气泡、支持暂停续学与错误纠正 |
-| **Windows 转岗肌肉记忆专训** | 36 道 Windows 对照、150 组快捷键速查、36 道交互式 Mac 键帽跟练、11 项触控板手势练习；支持用“控制面板”“Win+V”等词反查课程 |
-| **联网仿真 + 真机遥测（可选）** | 通过 C++ 安全公网桥接（内置 SSRF 防护）按需解锁真实天气、实时汇率、网页应用市场、Safari 直连、终端 `curl/ping/dns/whois/speedtest` 与只读本机 CPU/内存/电池/网络/磁盘遥测及双向剪贴板；进入课堂自动切回 100% 离线沙盒 |
+| **极致轻量 · 单文件绿色版** | 纯 C++17 + WebView2 静态链接，224 个前端/课程/素材资源全量内嵌于单一 `8.97 MB` EXE，免安装、无后台常驻、不改系统设置 |
+| **真动作判定的互动课堂** | 19 章 176 课 1,317 步 + 18 场不限顺序独立实战；每一步监听真实桌面事件、自动定位高亮气泡、支持暂停续学与错误纠正 |
+| **Windows 转岗肌肉记忆专训** | 40 道 Windows 对照、158 组快捷键速查、36 道交互式 Mac 键帽跟练、11 项触控板手势练习；支持用“控制面板”“Win+V”等词反查课程 |
+| **联网仿真 + 智能套件 + 真机遥测** | 通过 C++ 安全公网桥接（内置 SSRF 防护）按需解锁真实天气、实时汇率、网页应用市场、Safari 直连、Siri & Apple 智能、地图路径规划、音乐电台、资讯 RSS、终端 `curl/ping/dns/whois/speedtest` 与只读本机硬件遥测及双向剪贴板；进入课堂自动切回 100% 离线沙盒 |
 | **不止是玩具 · 支持真实文档** | 自由桌面支持导入/导出电脑真实文件与真 ZIP，读写编辑 `.txt` / `.rtf` / `.docx` / `.html`，内置离线 PDF 引擎与打印另存可检索 PDF |
 | **原生「软件更新」一键升级** | 在 **系统设置 → 通用 → 软件更新** 中按需检查 GitHub Releases（零后台联网），支持下载进度、SHA-256 校验、自动保存进度后原子替换并重启 |
 
@@ -54,7 +54,7 @@
   <tr>
     <td width="50%">
       <img src="docs/screenshots/course-hub.png" alt="Mac 课堂主界面" />
-      <p align="center"><strong>Mac 课堂总览</strong> — 168 节互动课、16 场实战、Windows 对照与触控板手势一站入口</p>
+      <p align="center"><strong>Mac 课堂总览</strong> — 176 节互动课、18 场实战、Windows 对照与触控板手势一站入口</p>
     </td>
     <td width="50%">
       <img src="docs/screenshots/interactive-lesson.png" alt="互动课程实时气泡指引" />
@@ -131,6 +131,26 @@
       <p align="center"><strong>本机真机只读遥测 + 终端公网命令（v14 新增）</strong> — 活动监视器实时监测 Windows 硬件状态，终端直连 <code>ping</code>/<code>curl</code>/<code>nslookup</code>/<code>dig</code>/<code>whois</code>/<code>speedtest</code></p>
     </td>
   </tr>
+  <tr>
+    <td width="50%">
+      <img src="docs/screenshots/siri-writing.png" alt="Siri 虹彩边缘光晕与 Apple 智能写作工具" />
+      <p align="center"><strong>Siri 与 Apple 智能写作工具（v14.1 新增）</strong> — 虹彩光晕面板、双引擎自然语言控桌面与备忘录/邮件/文本编辑全局校对改写摘要</p>
+    </td>
+    <td width="50%">
+      <img src="docs/screenshots/maps-route.png" alt="Apple Maps 矢量地图与实时路径规划" />
+      <p align="center"><strong>Apple Maps 矢量地图与路线（v14.1 新增）</strong> — 探索/驾车/深色卫星三视图、Nominatim 全球检索、OSRM 实时路径规划与地点收藏卡</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="docs/screenshots/music-radio.png" alt="Apple Music 广播电台与 24 柱实时频谱" />
+      <p align="center"><strong>Apple Music 广播电台（v14.1 新增）</strong> — 6 套 Web Audio 实时合成声景、24 柱音频频谱、Radio Browser 全球电台与控制中心联动</p>
+    </td>
+    <td width="50%">
+      <img src="docs/screenshots/news-rss.png" alt="Apple News 与 RSS 三栏杂志阅读器" />
+      <p align="center"><strong>资讯与 RSS 杂志阅读器（v14.1 新增）</strong> — RSS 2.0 / Atom 1.0 订阅解析、XSS/CSP 净洗沙盒、字号调节与一键存入备忘录</p>
+    </td>
+  </tr>
 </table>
 
 ---
@@ -151,11 +171,11 @@
   - **显示器 & 电池**：**80%–125% 五档真实 WebView2 界面缩放**（含窄屏自动防裁切夹紧与课内外独立恢复）、亮度、原彩显示、跨午夜定时夜览与色温、低电量模式与模拟电池供电。
   - **专注模式 & 通知**：勿扰/工作/个人与自定义专注模式、1 小时/直到晚上/按星期跨午夜定时、按 App 允许通知；按 App 控制预览隐藏、消息分组、单条清除与临时/持续提醒横幅。
 
-### 3. 21 款内置仿真应用与真实文档能力
+### 3. 23 款内置仿真应用与真实文档能力
 - **访达（Finder）**：多标签页、多视图、侧边栏定制、空格快速查看与幻灯片、文件锁定、彩色自定义标签、批量改名、重名冲突合并、嵌套多条件高级搜索与智能文件夹、模拟 SMB 局域网共享；**自由桌面支持导入/导出本机真实文件、文件夹与真 ZIP 归档**。
-- **文稿、PDF 与打印**：文本编辑（字体、标尺、段落、查找替换、链接、插图、版本复原、标准存储面板）支持读写导出 **TXT / RTF / DOCX / HTML**；预览内置离线 PDF 引擎支持正文搜索、选字高亮、页面旋转/重排/删插/合并；全应用通用打印并另存为**可检索 PDF**。
+- **文稿、PDF 与打印**：文本编辑（字体、标尺、段落、查找替换、链接、插图、版本复原、标准存储面板、Apple 智能写作工具）支持读写导出 **TXT / RTF / DOCX / HTML**；预览内置离线 PDF 引擎支持正文搜索、选字高亮、页面旋转/重排/删插/合并；全应用通用打印并另存为**可检索 PDF**。
 - **Safari 浏览器**：本地练习站、阅读器、离线阅读列表、书签文件夹、标签页组、固定标签页、下载记录与程序坞 Web App；**自由桌面可选开启独立 WebView2 访问真实 HTTPS 网站**（含无痕窗口、页内查找、下载拦截与网站数据清除）。
-- **日常效率套件**：天气（实时/离线预报与桌面小组件）、备忘录（核对清单、表格、`#标签`、`>>` 笔记双链、附件）、邮件、日历、提醒事项、信息、通讯录、照片（浏览/收藏/裁剪/快速操作）、截屏与录屏、音乐、计算器、快捷指令、终端、活动监视器、时间机器、iPhone 镜像与隔空投送模拟、内置拼音输入法、App Store（随行时钟/画板/换算/节拍器 + 网页应用市场）。
+- **日常效率与媒体套件**：天气（实时/离线预报与桌面小组件）、地图（Web Mercator 矢量画布、Nominatim 检索与 OSRM 路线）、资讯与 RSS（三栏杂志阅读器与自定义订阅）、备忘录（核对清单、表格、`#标签`、`>>` 笔记双链、附件与写作工具）、邮件、日历、提醒事项、信息、通讯录、照片（浏览/收藏/裁剪/快速操作）、截屏与录屏、音乐（资料库 + Web Audio 广播电台与 24 柱频谱）、计算器、快捷指令、终端、活动监视器、时间机器、iPhone 镜像与隔空投送模拟、内置拼音输入法、App Store（随行时钟/画板/换算/节拍器 + 网页应用市场）。
 
 ### 4. 原生「软件更新」（v12.1.0 新增）
 - **macOS 风格入口**：支持通过 **系统设置 → 通用 → 软件更新**、**关于本机 → 软件更新…**、系统设置搜索（`⌘F`）或 **Spotlight**（`/设置 软件更新`）一键直达。
@@ -183,14 +203,21 @@
 - **终端 Pro 实时公网诊断命令**：自由桌面开启实时联网后，终端可直接运行真实 `curl`（支持 `-I` / `-s` / `-L` / `-o` 保存练习文件及后置 `| grep` / `| head` / `| tail` / `| wc` / `| sort` / `| uniq` 管道）、`ping`（`-c 1..4` ICMP 延迟统计）、`nslookup` / `dig`（A/AAAA/CNAME/MX/TXT/NS）、`whois`、`myip` 与 `speedtest` 带宽测速。
 - **Windows 本机只读硬件遥测与双向剪贴板（`host/telemetry.h`）**：默认关闭、零后台线程，由用户按需开启；开启后在活动监视器新增「本机真机」视图，以只读方式实时展示宿主机真实 CPU（内核/用户曲线）、物理内存与压力、活跃网卡吞吐曲线、电池电量/充电状态（同步至顶部菜单栏电池图标）与系统盘（`C:\`）只读容量（同步至「储存空间」卡片）；开启「双向剪贴板互通」后，Mac 桌面复制粘贴与 Windows 系统剪贴板实时双向同步。
 
+### 7. Siri 与 Apple 智能、地图、音乐电台、资讯与第 19 章（v14.1.0 新增）
+- **双引擎 Siri 与 Apple 智能 + 全局写作工具（`src/siri-ai.js`）**：顶部菜单栏常驻液态玻璃 Siri 光球（支持 `Alt+Space` / `F6` 随时唤醒）与全屏虹彩边缘光晕；内置零配置本地自然语言意图引擎（控制深浅外观、分屏应用、计算、查天气、查快捷键与直达课程），并可在 **系统设置 → Apple 智能与 Siri** 中按需接入 DMXAPI / OpenAI / DeepSeek / Ollama 等 OpenAI 兼容接口（API Key 仅独立存放于 `localStorage["macdeck-ai-key"]`，绝不混入桌面存档）；在备忘录、邮件与文本编辑中内置 **Apple 智能写作工具**，一键完成校对、专业/友好/简洁改写、摘要与提炼要点并替换原文。
+- **原生「地图」（Apple Maps，`src/maps.js`）**：自绘高精度 Web Mercator 矢量画布，支持 **探索 / 驾车 / 深色卫星** 三套视图、缩放平移与内置地标；开启实时联网后通过安全桥接对接 **OpenStreetMap Nominatim** 全球地标检索与 **OSRM** 实时驾车/步行路线规划，提供发光路线绘制、分段导航列表、地点详情卡与收藏夹。
+- **Apple Music 广播电台与 Web Audio 实时声谱（`src/radio.js`）**：音乐应用升级为「资料库 / 广播电台」双标签，内置 6 套纯前端 **Web Audio API** 实时合成氛围声景（Lo-Fi 专注、深夜爵士、晨光钢琴、雨夜白噪音、海岸浪声、咖啡馆氛围）与 **24 柱实时音频频谱可视化**，联网模式下支持检索收听全球 **Radio Browser** 公共流媒体电台，并与控制中心媒体磁贴实时联动。
+- **原生「资讯与 RSS」三栏杂志阅读器（`src/news-rss.js`）**：内置精选中文/科技资讯源并支持自定义 HTTPS **RSS 2.0 / Atom 1.0** 订阅（全程受 C++ SSRF 防护与前端安全 HTML/XSS/CSP 净洗沙盒保护），支持关键词检索、收藏/稍后阅读、正文字号调节、一键存为备忘录以及在 Safari 中查看原文。
+- **第 19 章课程与 2 场全新独立实战（`src/connected-lessons.js`）**：新增第 19 章「联网服务与 Apple 智能」（8 课 55 步，L169–L176）、第 17–18 场独立实战（「智能出行与资讯筹备」「打造你的专属智能工作台」）、4 道 Windows 对照与 8 组快捷键，课堂内全程 100% 确定性离线运行。
+
 ---
 
-## 18 章完整课程地图
+## 19 章完整课程地图
 
 <details>
-<summary><strong>点击展开全部 18 章（168 节课 · 1,262 步）与 16 场独立实战清单</strong></summary>
+<summary><strong>点击展开全部 19 章（176 节课 · 1,317 步）与 18 场独立实战清单</strong></summary>
 
-### 互动实操课程（168 课）
+### 互动实操课程（176 课）
 
 | 章节 | 主题 | 课数 |
 |---|---|---:|
@@ -212,13 +239,15 @@
 | 16 | 文稿与键盘工作坊（DOCX/RTF、字体标尺、文件锁定、自定义系统快捷键） | 14 课 |
 | 17 | 设置与控制中心（设置搜索、蓝牙耳机、独立音轨、Wi-Fi、缩放/夜览、电池、专注与通知） | 16 课 |
 | 18 | 进阶工具与系统安全（终端管道与别名、活动监视器取样、储存空间、隐私与 Gatekeeper、登录项、计算器编程器与数学笔记） | 10 课 |
+| 19 | 联网服务与 Apple 智能（天气、网页应用、Siri 控桌面、写作工具、地图路线、音乐电台、资讯与 RSS、AI 设置） | 8 课 |
 
-### 独立实战（16 场）
+### 独立实战（18 场）
 
 1. 两份车票，一份原件　2. 晚点通知　3. 把木屋带回家　4. 给日落做张封面  
 5. 整理下载文件夹　6. 做一张出发看板　7. 给小满的迷你手册　8. 出发前的双窗口工作台  
 9. 摄影师的出门清单　10. 没有信号的周末　11. 给照片挑两张主角　12. 交一份能改的行程单  
-13. 登上安静车厢　14. 在咖啡店临时办公　15. 系统体检与空间清理　16. 命令行与全能计算工作流
+13. 登上安静车厢　14. 在咖啡店临时办公　15. 系统体检与空间清理　16. 命令行与全能计算工作流  
+17. 智能出行与资讯筹备　18. 打造你的专属智能工作台
 
 </details>
 
@@ -233,6 +262,7 @@
 | `⌘ Command` | `Ctrl` | 核心命令修饰键（`⌘C/V/W/Q/N/T/F/S/P/I/O`） |
 | `⌥ Option` | `Alt` | 辅助修饰键（`⌥⌘V` 移动文件、`⌥⌘H` 隐藏其他） |
 | `⌘ 空格` | `Ctrl + 空格` 或 `F4` | 打开聚焦搜索（输入法冲突时推荐 `F4`） |
+| `Siri` | `Alt + 空格` 或 `F6` | 唤醒 Siri 与 Apple 智能面板 |
 | `Control + ↑` | `F3` | 打开调度中心（Mission Control） |
 | `⌘ F3` / 五指张开 | `F11` | 显示桌面 |
 | `⌘ Delete` | `Ctrl + Backspace` | 将所选文件移到废纸篓 |
@@ -244,15 +274,15 @@
 
 ## 下载与快速开始
 
-1. 前往 [**Releases 页面**](https://github.com/Hukerr/macdeck/releases/latest) 直接下载单文件 `MacDeck.exe`（约 `8.37 MB`，免解压、免安装，双击即可运行）。
+1. 前往 [**Releases 页面**](https://github.com/Hukerr/macdeck/releases/latest) 直接下载单文件 `MacDeck.exe`（约 `8.97 MB`，免解压、免安装，双击即可运行）。
 2. 系统要求：**Windows 10 / 11（64 位 x64）** + **Microsoft Edge WebView2 运行时**（Win11 及大多数 Win10 已自带）。
 3. 首次运行若 Windows SmartScreen 弹出“未知发布者”提示，点击 **更多信息 → 仍要运行** 即可（本地自编译，无商业签名证书）。
 4. 后续升级可直接在程序内打开 **系统设置 → 通用 → 软件更新** 检查并一键更新，旧版练习进度与自由桌面自动延续。
 
 ```text
-版本：v14.0.0 (Windows x64)
-EXE 大小：8,781,312 bytes (8.37 MiB)
-SHA-256：BE1044B0FDB28B093BC9AF1DF6C2901D025DF18A684602E07180581E9806B22B
+版本：v14.1.0 (Windows x64)
+EXE 大小：9,402,880 bytes (8.97 MiB)
+SHA-256：38744DBCDB4CAD7BB1D8427C38AC7D2BDFEB4D01E169AC7C8E44BC0C1097EA25
 ```
 
 ---
@@ -289,12 +319,13 @@ python -B -X utf8 .\host\build.py
 │   ├── build.py           # 单文件静态链接与资源打包构建脚本
 │   └── app.ico            # 应用程序图标
 ├── src/
-│   ├── index.html         # 模拟桌面主入口（94 JS / 22 CSS / 素材共 209 文件）
+│   ├── index.html         # 模拟桌面主入口（99 JS / 26 CSS / 素材共 224 文件）
 │   ├── core.js / shell.js # 窗口管理、命令路由、快捷键与存储协同
 │   ├── updater.js         # 「软件更新」前端状态机与系统设置界面
+│   ├── siri-ai.js / maps.js / radio.js / news-rss.js                   # v14.1 Siri 与写作工具、地图、音乐电台与资讯 RSS
 │   ├── live-services.js / weather.js / webapps.js / live-tools.js      # v14 实时联网、天气、网页应用与真机遥测
 │   ├── terminal.js / activity.js / system-security.js / calculator.js  # v13 进阶工具与系统安全
-│   ├── class.js / *-lessons.js / power-lessons.js / challenges.js      # 168 节互动课与 16 场实战
+│   ├── class.js / *-lessons.js / connected-lessons.js / challenges.js  # 176 节互动课与 18 场实战
 │   ├── system-controls.js / devices.js / networks.js / display.js / focus-modes.js
 │   ├── pdf-engine.js / word-documents.js / rtf.js / printing.js / archives.js
 │   └── assets/            # 图标、壁纸、示例照片、示例 PDF、PDF.js 离线组件

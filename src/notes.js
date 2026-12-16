@@ -48,6 +48,7 @@ function notesView(w){
   }).join("");
   const tools=note?`<div class="chrome-group">
     ${button("formatMenu","设置文本格式","","Aa","tool type-menu")}
+    ${button("wtOpen:notes","写作工具","audio-lines")}
     ${button("checkNote","核对清单  ⇧⌘L","list-checks")}${button("noteTable","插入表格  ⌥⌘T","grid")}${button("attachFile","添加附件","paperclip")}
     ${button("moveNote","移到文件夹","folder")}
     ${button("pinNote","置顶或取消置顶","pin","",note.pinned?"tool picked":"tool")}

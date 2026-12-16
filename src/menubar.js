@@ -33,7 +33,8 @@ function statusItems(p){
   const order=statusOrder();
   const visible=order.filter(key=>!statusPrefs[key]||p[statusPrefs[key]]);
   const focus=p.focus?button("statusPane:focus",focusLabel(),focusModes()[p.focusMode]?.glyph||"moon","","focus-indicator"):"";
-  return focus+visible.map(key=>buttons[key]).join("");
+  const siriBtn=button("siriToggle","Siri 与 Apple 智能  ⌥空格 / F6","",'<span class="siri-bar-orb" aria-hidden="true"></span>',"siri-bar-btn");
+  return focus+visible.map(key=>buttons[key]).join("")+siriBtn;
 }
 document.addEventListener("pointermove",e=>{
   if(!document.body.classList.contains("hide-menu")||e.clientY>36){
@@ -153,6 +154,8 @@ function simulatePower(mode){
   const reopen=$("input",shade).checked;
   data.prefs.loginWindows=reopen;
   stopMusic();
+  if(typeof cleanupRadio==="function")cleanupRadio();
+  if(typeof closeSiri==="function")closeSiri();
   for(const w of [...wins.values()]){
     if(w.app==="sounds")stopBeat(w);
     if(!reopen||w.state.privateWindow)closeWin(w,true);
@@ -168,6 +171,9 @@ function simulatePower(mode){
   else lockScreen();
 }
 function sleepDesktop(){
+  stopMusic();
+  if(typeof cleanupRadio==="function")cleanupRadio();
+  if(typeof closeSiri==="function")closeSiri();
   overlay("sleep",`<button data-do="wake" aria-label="唤醒模拟桌面">${icon("moon",35)}<span>点按唤醒</span></button>`);
 }
 function powerKeys(e,key){

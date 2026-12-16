@@ -1,6 +1,6 @@
 "use strict";
 
-const appVersion="14.0.0";
+const appVersion="14.1.0";
 const updateRepoUrl="https://github.com/Hukerr/macdeck/releases/latest";
 const updateState={
   status:"idle",

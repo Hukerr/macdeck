@@ -276,6 +276,41 @@ const challenges=[
       ];
     },
     end:"你已经把 zsh 管道重定向、Gatekeeper 放行、文件保险箱与数学笔记连成一套流畅的进阶工作流。"
+  },
+  {
+    title:"智能出行与资讯筹备",app:"maps",lesson:172,
+    brief:"出发前的全套行前筹备：在地图收藏地标并规划路线、在天气里添加目的地城市，再把攻略资讯收藏并存进备忘录。",
+    goals:[
+      ["在「地图」中收藏任意地标，并完成一次路线规划。","按 F4 打开地图，点击一个地标卡片上的星标收藏，再切到「路线规划」点「开始规划路线」。"],
+      ["在「天气」中添加一座新城市（如杭州或成都）到城市列表。","按 F4 打开天气，在左上角搜索框输入「杭州」或「成都」，点搜索结果加入城市列表。"],
+      ["在「资讯」中收藏一篇文章，并将它存为备忘录。","按 F4 打开资讯，点选任意文章后点顶部星标收藏，再点右上角「存为备忘录」。"]
+    ],
+    check(){
+      const defaultCities=["beijing","shanghai","shenzhen","tokyo","sf"];
+      return [
+        !!(Array.isArray(data.mapsFavorites)&&data.mapsFavorites.length>0&&(training.targets.mapsRoute||recent("maps")?.state?.route)),
+        Array.isArray(data.weatherCities)&&data.weatherCities.some(c=>!defaultCities.includes(c.id)),
+        Array.isArray(data.rssStarred)&&data.rssStarred.length>0&&data.notes.some(n=>!n.deleted&&n.body.includes("#资讯摘录"))
+      ];
+    },
+    end:"路线、目的地天气和离线攻略都已就绪。自由桌面开启实时联网后，它们还能自动同步全球地图、气象与最新 RSS。"
+  },
+  {
+    title:"打造你的专属智能工作台",app:"shortcuts",lesson:170,
+    brief:"把网页应用、Siri、写作工具、音乐广播与 Apple 智能设置串成一套高效桌面工作台。",
+    goals:[
+      ["在 App Store 网页应用市场安装至少一个常用网站到程序坞。","打开程序坞里的 App Store，向下滚动到「网页应用市场」，点 GitHub 或任意网站的「安装到程序坞」。"],
+      ["用 Siri 执行一条本地指令（如切换深色模式），并在备忘录中用写作工具替换原文。","点顶部彩色 Siri 球点击「切换深色模式」；再打开备忘录点波形图标打开写作工具，选改写或提取要点后点「替换原文」。"],
+      ["在音乐「广播电台」收藏一个电台，并在系统设置把 Apple 智能预设切到「本地 Ollama」。","按 F4 打开音乐切到「广播电台」点心形收藏任意频道；再打开系统设置 › Apple 智能与 Siri，选择「本地 Ollama」。"]
+    ],
+    check(){
+      return [
+        Object.keys(data.webApps||{}).length>0,
+        !!(training.targets.siriIntent&&training.targets.wtApplied==="备忘录"),
+        Array.isArray(data.radioFavorites)&&data.radioFavorites.length>0&&data.prefs.aiProvider==="ollama"
+      ];
+    },
+    end:"你的专属智能工作台已经搭建完成：程序坞网页应用、Siri 自然语言控桌面、写作工具、专注电台与 AI 预设一应俱全。"
   }
 ];
 function challengeCatalog(){

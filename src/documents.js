@@ -14,7 +14,7 @@ function canOpenDrop(target,ids){
 function textView(w){
   const s=w.state,f=data.files[s.file];
   s.body??=f?.text||"";
-  const controls=button("formatMenu","设置文本格式","","Aa","tool type-menu")+button("openDoc","打开文稿  ⌘O","folder-open")+button("findText","查找  ⌘F","search")+
+  const controls=button("formatMenu","设置文本格式","","Aa","tool type-menu")+button("wtOpen:text","写作工具","audio-lines")+button("openDoc","打开文稿  ⌘O","folder-open")+button("findText","查找  ⌘F","search")+
     button("save","存储  ⌘S","save","存储")+button("saveas","存储为","save-all");
   const find=s.finding?`<div class="find-row">
     <input placeholder="查找" aria-label="查找" value="${esc(s.search||"")}">

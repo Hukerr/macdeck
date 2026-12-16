@@ -22,6 +22,7 @@ function mailComposer(s,letter){
     <textarea required placeholder="写一封练习邮件" aria-label="邮件内容">${esc(draft?.body)}</textarea>
     ${attachmentChips(draft,true)}
     <footer><button type="button" data-do="discardMail" title="放弃草稿" aria-label="放弃草稿">${icon("trash-2")}</button>
+    <button type="button" data-do="wtOpen:mail" title="写作工具" aria-label="写作工具" class="soft">${icon("audio-lines",15)}写作工具</button>
     <span class="grow"></span><button type="button" data-do="saveMail" title="存储草稿　⌘S" class="soft">存储草稿</button>
     <button class="primary" type="submit">发送到模拟邮箱</button></footer></form>`;
 }

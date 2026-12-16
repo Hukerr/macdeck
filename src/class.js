@@ -1,6 +1,6 @@
 "use strict";
 // Each step listens to the same command used by the desktop, menus and keyboard.
-const chapters=["先认路","把文件放对地方","像在 Mac 上工作","独立完成挑战","进阶实操","设备互联与文件管理","日常排障与效率","中文输入与多窗口实战","时间安排与待办","定制自己的 Mac","照片与 PDF 工作坊","多窗口与文件整理","笔记、输入与剪贴板","Safari 浏览与整理","访达搜索与批量整理","文稿与键盘工作坊","设置与控制中心","进阶工具与系统安全"];
+const chapters=["先认路","把文件放对地方","像在 Mac 上工作","独立完成挑战","进阶实操","设备互联与文件管理","日常排障与效率","中文输入与多窗口实战","时间安排与待办","定制自己的 Mac","照片与 PDF 工作坊","多窗口与文件整理","笔记、输入与剪贴板","Safari 浏览与整理","访达搜索与批量整理","文稿与键盘工作坊","设置与控制中心","进阶工具与系统安全","联网服务与 Apple 智能"];
 const openGuideSteps=[
   ["open:finder","点程序坞里的访达笑脸。","dock:finder"],
   ["dir:documents","选左侧的「文稿」。","go:documents"],
@@ -672,7 +672,8 @@ const lessons=[
   ...finderLessons,
   ...documentLessons,
   ...systemLessons,
-  ...powerLessons
+  ...powerLessons,
+  ...connectedLessons
 ];
 const shortcuts=[
   ["系统设置中查找","⌘ F","Ctrl + F"],["系统设置后退与前进","⌘ [ / ]","Ctrl + [ / ]"],
@@ -775,7 +776,15 @@ const shortcuts=[
   ["活动监视器 · 对所选进程取样","⌥ ⌘ S","Ctrl + Alt + S（活动监视器）"],
   ["计算器 · 基本 / 科学 / 编程器 / 数学笔记","⌘ 1 至 4","Ctrl + 1 至 4（计算器）"],
   ["计算器 · 开启或关闭单位换算","⌥ ⌘ C","Ctrl + Alt + C（计算器）"],
-  ["计算器 · 显示或隐藏历史记录","⌥ ⌘ S","Ctrl + Alt + S（计算器）"]
+  ["计算器 · 显示或隐藏历史记录","⌥ ⌘ S","Ctrl + Alt + S（计算器）"],
+  ["唤醒或关闭 Siri","长按 ⌘ 空格 / 听写键","Alt + 空格 / F6（Siri）"],
+  ["关闭 Siri 或写作工具","Esc","Esc（Siri / 写作工具）"],
+  ["写作工具 · 重新生成结果","⌘ Return","Ctrl + Enter（写作工具）"],
+  ["地图 · 探索 / 驾车 / 卫星视图","⌘ 1 / 2 / 3","菜单「显示」（地图）"],
+  ["地图 · 搜索地点 / 路线规划","⌘ F / ⌘ R","搜索框 / 路线规划（地图）"],
+  ["资讯 · 今日全部 / 稍后阅读 / 已收藏","⌘ 1 / 2 / 3","边栏智能视图（资讯）"],
+  ["资讯 · 收藏 / 加入稍后阅读","⌘ D / ⇧ ⌘ D","工具栏星标 / 眼镜（资讯）"],
+  ["资讯 · 增大 / 减小 / 还原字号","⌘ + / − / 0","工具栏 A+ / A−（资讯）"]
 ];
 const gestures=[
   ["右键菜单","双指轻点","两根手指放在一起，轻点一次。也可以按住 Control 再点按。","鼠标右键",2,"tap"],
@@ -880,7 +889,15 @@ const windowsTerms={
   "进程":[160,161,164],"内存占用":[160,161],"cpu":[160],"能耗":[160],"磁盘清理":[162],"存储感知":[162],"释放空间":[162],
   "隐私":[163],"权限":[163],"gatekeeper":[163],"smartscreen":[163],"bitlocker":[163],"文件保险箱":[163],"防火墙":[163],
   "开机启动":[164],"自启动":[164],"启动项":[164],"后台进程":[164],
-  "计算器":[3,165,166],"科学计算":[165],"单位换算":[165],"汇率":[165],"程序员":[166],"二进制":[166],"数学笔记":[166]
+  "计算器":[3,165,166],"科学计算":[165],"单位换算":[165],"汇率":[165],"程序员":[166],"二进制":[166],"数学笔记":[166],
+  "天气":[168,175],"气温":[168],"预报":[168],"华氏度":[168,175],
+  "网页应用":[169],"pwa":[169],"github":[169],
+  "siri":[170,175],"copilot":[170,171,175],"cortana":[170],"智能助手":[170,175],"ai":[170,171,175],
+  "写作工具":[171],"润色":[171],"校对":[171],"改写":[171],"提取要点":[171],
+  "地图":[172],"导航":[172],"路线规划":[172],"卫星":[172],
+  "广播":[173],"电台":[173],"白噪音":[173],"lofi":[173],
+  "资讯":[174],"新闻":[174],"rss":[174],"订阅":[174],"稍后阅读":[174],
+  "实时联网":[175],"搜索引擎":[175],"ollama":[175],"dmxapi":[175]
 };
 function lessonRows(){
   return chapters.map((chapter,i)=>{
@@ -950,7 +967,7 @@ function referencePage(tab,gesture=0){
 function clearWindows(){
   resetWeb();
   pendingSplit=null;hideTilePreview();tileLines.replaceChildren();stage.classList.remove("receiving","expanded");fnHeld=false;
-  stopEdgeDrag();endWidgetDrag();dismissPlanBanner();clearCalendarDrag();stopDemonstration();cancelMenuTracking();cancelPinyin();stopRecording(true);shotDelay=0;stopMusic();cleanupActivityPro();pendingLoginItems=false;clearInteractions();cancelSpring();resetContinuity();cancelCountdown();cancelMotions();byId("shot-thumbnail").hidden=true;
+  stopEdgeDrag();endWidgetDrag();dismissPlanBanner();clearCalendarDrag();stopDemonstration();cancelMenuTracking();cancelPinyin();stopRecording(true);shotDelay=0;stopMusic();if(typeof cleanupRadio==="function")cleanupRadio();if(typeof closeSiri==="function")closeSiri();cleanupActivityPro();pendingLoginItems=false;clearInteractions();cancelSpring();resetContinuity();cancelCountdown();cancelMotions();byId("shot-thumbnail").hidden=true;
   closePop();closeModal();board.hidden=true;board.replaceChildren();
   for(const w of wins.values()){
     if(w.app==="sounds")stopBeat(w);
@@ -1021,7 +1038,7 @@ function snapshotLesson(){
   const pairing=board.className==="pairing"&&!board.hidden&&pendingSplit?{win:pendingSplit.w.id,side:pendingSplit.side,replace:pendingSplit.replace}:null;
   const filePanel=panelSnapshot();
   const stack=popupType==="download-stack"?{id:pop.dataset.folder,anchor:pop.dataset.anchor}:null;
-  const snapshot={index,challenge,step,targets,caret,data,powerPractice:lessons[index][0]===17?powerPracticeSnapshot():null,systemPractice:lessons[index][0]===16?systemPracticeSnapshot():null,
+  const snapshot={index,challenge,step,targets,caret,data,connectedPractice:lessons[index][0]===18?connectedPracticeSnapshot():null,powerPractice:lessons[index][0]===17?powerPracticeSnapshot():null,systemPractice:lessons[index][0]===16?systemPracticeSnapshot():null,
     documentPractice:lessons[index][0]===15?documentPracticeSnapshot(field):null,filePractice:lessons[index][0]===14?folderPracticeSnapshot():null,browser:lessons[index][0]===13?browserSnapshot():null,writing:writingLesson?writingSnapshot(field):null,converting,spot,filePanel,quickAttachment:viewer?.attachment?.id,pathInput:modalType==="path-picker"?$("input",shade).value:null,piles:[...expandedPiles],conflict:suspendedTransfer(),future,pairing,stack,calendarUndo,calendarRedo,editingPlan,updated:Date.now(),space,spaces,desktopSlots,windows,running:[...running],active,chosen,desktopSelection,clip,history,recentCopies,
     printing:printSettings(),quickId:viewer?.sequence[viewer.index],quickGrid:viewer?.grid,quickPage:viewer?.pdfPage,front:front?.id,selection:selectionWin?.id,modal:modalType,board:board.hidden?null:board.className};
   return structuredClone(snapshot);
@@ -1159,6 +1176,7 @@ function continueLesson(snapshot){
   if(lessons[index][0]===15)resumeDocumentPractice(snapshot,task);
   if(lessons[index][0]===16)resumeSystemPractice(snapshot,task);
   if(lessons[index][0]===17)resumePowerPractice(snapshot,task);
+  if(lessons[index][0]===18)resumeConnectedPractice(snapshot,task);
   training.restoring=false;
 }
 function beginLesson(index,snapshot,challenge) {
@@ -1176,7 +1194,7 @@ function beginLesson(index,snapshot,challenge) {
   data=snapshot?.data||freshData();
   preparePlans();startSpaces();
   data.prefs={...defaultPrefs,...data.prefs};
-  if(!snapshot){data.widgets=[];prepareWindowPractice(index);prepareWriting(index);prepareBrowserLesson(index);prepareDocumentLesson(index);preparePowerLesson(index);}
+  if(!snapshot){data.widgets=[];prepareWindowPractice(index);prepareWriting(index);prepareBrowserLesson(index);prepareDocumentLesson(index);preparePowerLesson(index);prepareConnectedLesson(index);}
   if(challengeActive())delete challengeSaves[challenge];
   else {
     delete lessonsOnHold[index];
@@ -1284,6 +1302,7 @@ function hint(){
   if(modalType==="spot"&&selector==="spot")target=$("[data-input=spot]",shade);
   if(event==="marked:sea"&&!target)target=$("canvas",front?.el||document);
   if(event==="sentDevice:phone")note=modalType==="nearby"?"点一下「我的 iPhone」的头像。":"先按住右边的照片，再拖到头像上。";
+  if(lessons[index][0]===18)target=connectedHint(event,target);
   if(lessons[index][0]===17)target=powerHint(event,target);
   if(lessons[index][0]===16)target=systemHint(event,target);
   if(lessons[index][0]===15){
@@ -1524,6 +1543,18 @@ function signal(event,value,context){
       if(!training.targets.ticked.includes(value))training.targets.ticked.push(value);
       save();
     }
+    if(event==="mapsRoute"){
+      training.targets.mapsRoute=value||true;
+      save();
+    }
+    if(event==="siriIntent"){
+      training.targets.siriIntent=value||true;
+      save();
+    }
+    if(event==="writingToolsApply"){
+      training.targets.wtApplied=value||true;
+      save();
+    }
     return;
   }
   const {index,step}=training,steps=lessons[index][4];
@@ -1531,6 +1562,7 @@ function signal(event,value,context){
   if(expected==="dir:tag-7"&&training.targets.tagFolder)expected="dir:"+training.targets.tagFolder;
   if(!expected||!(event===expected||event+":"+value===expected))return;
   const {targets}=training;
+  if(lessons[index][0]===18&&!validConnectedStep(event,value,context,steps))return;
   if(lessons[index][0]===17&&!validPowerStep(event,value,context,steps))return;
   if(lessons[index][0]===16&&!validSystemStep(event,value,context))return;
   if(lessons[index][0]===15&&!documentStep(event,value,context,steps))return;

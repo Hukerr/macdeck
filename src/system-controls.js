@@ -82,13 +82,16 @@ function quickControl(id){
 function renderControls(){
   const p=data.prefs;
   const ids=p.controls||Object.keys(controlCatalog).slice(0,8);
-  const [title,cover]=musicLibrary[data.track??0];
-  const playing=player?.state==="running";
+  const [libTitle,cover]=musicLibrary[data.track??0];
+  const radioNp=typeof radioNowPlaying==="function"?radioNowPlaying():{playing:false,title:"",subtitle:""};
+  const playing=player?.state==="running"||radioNp.playing;
+  const title=radioNp.playing&&radioNp.title?radioNp.title:libTitle;
+  const musicSub=radioNp.playing?(radioNp.subtitle||"正在收听电台"):(playing?"正在播放":"练习室原声");
   const wifiLabel=practiceOnline()?p.networkName:p.wifi?"未连接":"关闭";
   menuAt(innerWidth-337,35,`<section class="cc-layout">
     ${controlTile("wifi",p.wifi?"wifi":"wifi-off",wifiLabel)}
     <div class="cc-music"><button data-do="dock:music" aria-label="打开音乐"><img src="assets/${cover}.webp" alt=""></button>
-    <button data-do="tileMusic" aria-label="${playing?"暂停":"播放"}"><strong>${title}</strong><small>${playing?"正在播放":"练习室原声"}</small></button>
+    <button data-do="tileMusic" aria-label="${playing?"暂停":"播放"}"><strong>${esc(title)}</strong><small>${esc(musicSub)}</small></button>
       <div>${button("prevMusic","上一首","skip-back")}${button("music","播放或暂停",playing?"pause":"play")}${button("nextMusic","下一首","skip-forward")}</div></div>
     ${ids.slice(0,2).map(quickControl).join("")}
     ${controlTile("focus",focusModes()[p.focusMode]?.glyph||"moon",focusLabel())}

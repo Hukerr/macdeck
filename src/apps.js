@@ -9,7 +9,7 @@ function wallpaper(name,fit=data.prefs.wallFit||"cover") {
   return solid[name]||`#151924 url("${source}") center/${sizing} no-repeat`;
 }
 const settingsPages={
-  wifi:["无线局域网","wifi","#168bf6"],bluetooth:["蓝牙","bluetooth","#168bf6"],live:["实时联网与硬件","globe","#0c8ce9"],
+  wifi:["无线局域网","wifi","#168bf6"],bluetooth:["蓝牙","bluetooth","#168bf6"],live:["实时联网与硬件","globe","#0c8ce9"],siri:["Apple 智能与 Siri","audio-lines","#9b59ff"],
   general:["通用","settings-2","#838690"],appearance:["外观","contrast","#545963"],
   access:["辅助功能","accessibility","#3679ef"],control:["菜单栏","sliders-horizontal","#84878c"],
   dock:["桌面与程序坞","dock","#5678ae"],display:["显示器","monitor","#2589ec"],wall:["墙纸","image","#31a5cf"],
@@ -89,6 +89,7 @@ function settingsView(w) {
     case "wifi":body=wifiSettings();break;
     case "bluetooth":body=bluetoothPanel();break;
     case "live":body=liveSettingsView();break;
+    case "siri":body=typeof siriSettingsView==="function"?siriSettingsView():"";break;
     case "keyboard":body=button("keyboardShortcuts","键盘快捷键…","keyboard","键盘快捷键…","soft")+inputPreferences()+keyGuide()+button("learn:keys","快捷键速查","command","打开快捷键速查","soft");break;
     case "pad":
       body=switcher("tap","轻点来点按","在下方的触控板中试试单击。")+switcher("natural","自然滚动","切换方向后，试着在下方区域向上拖动。")+
@@ -498,6 +499,14 @@ document.addEventListener("input",e=>{
       if(typeof weatherInput==="function")weatherInput(field,value,w);break;
     case "waSearch":case "waCustomName":case "waCustomUrl":
       if(typeof webAppsInput==="function")webAppsInput(field,value,w);break;
+    case "siriPrompt":case "siriBaseUrl":case "siriModel":case "siriApiKey":case "wtSource":
+      if(typeof siriInput==="function")siriInput(field,value,w);break;
+    case "mapsSearch":case "mapsFrom":case "mapsTo":
+      if(typeof mapsInput==="function")mapsInput(field,value,w);break;
+    case "radioSearch":
+      if(typeof radioInput==="function")radioInput(field,value,w);break;
+    case "newsFilter":case "newsSubName":case "newsSubUrl":case "newsSubCat":
+      if(typeof newsInput==="function")newsInput(field,value,w);break;
   }
 });
 function enterField(input,w) {

@@ -217,6 +217,30 @@ const windowsGuide=[
     story:"打开计算器后，想快速切到能写中文变量和联动公式的「数学笔记」模式，该按哪组快捷键？",
     choices:["⌘ 1","⌘ 4","⌘ Q"],correct:1,
     why:"⌘1 基本、⌘2 科学、⌘3 编程器、⌘4 数学笔记；在基本或科学模式下按 ⌥⌘C 还能直接展开单位换算。"
+  },
+  {
+    task:"查看城市天气与预报",keywords:"天气 预报 气温 摄氏度 华氏度 小组件 气象",windows:"任务栏天气卡片 / MSN 天气",mac:"天气 App 与桌面小组件",here:"按 F4 搜索「天气」",app:"weather",lesson:169,
+    story:"想对比北京与杭州未来一周的气温变化，并随时在摄氏度与华氏度之间切换，在 Mac 上去哪里看？",
+    choices:["在天气 App 中添加城市并切换单位","在终端里输入 pwd","打开预览旋转图片"],correct:0,
+    why:"天气 App 左侧可搜索并管理多座城市，右侧展示 24 小时、7 日预报与多项气象指标，顶部按钮可一键切换 °C 与 °F。"
+  },
+  {
+    task:"把网站装成桌面应用",keywords:"PWA Edge 应用 网页应用 固定网站 程序坞",windows:"Edge → 将此站点作为应用安装",mac:"添加到程序坞 / 网页应用",here:"App Store 网页应用市场",app:"store",lesson:170,
+    story:"每天都要打开 GitHub 或 Notion，想让网站像独立 App 一样常驻程序坞、无地址栏运行，该怎么做？",
+    choices:["把网址存进废纸篓","在 App Store 网页应用市场安装到程序坞","把窗口最小化到桌面"],correct:1,
+    why:"macOS 支持将常用 HTTPS 网站封装为独立网页应用放入程序坞，既能在 App Store 市场一键安装，也可从 Safari 共享菜单添加。"
+  },
+  {
+    task:"自然语言控桌面与写作润色",keywords:"Copilot Cortana AI 助手 语音 Siri 写作工具 润色 改写",windows:"Copilot 侧边栏",mac:"Siri 与 Apple 智能写作工具",here:"点菜单栏彩色球 / Alt + 空格",app:"shortcuts",lesson:171,
+    story:"写备忘录时，想先把文字整理成结构化要点，顺便一句话切到深色模式，可以用哪一组功能？",
+    choices:["Siri 面板与备忘录里的写作工具","时间机器立即恢复","访达批量重命名"],correct:0,
+    why:"Siri 既能离线响应外观切换、分屏、算式与快捷键问答，也能接入 AI 模型；备忘录等编辑器内置的写作工具可一键校对、改写与提取要点。"
+  },
+  {
+    task:"地图路线、广播电台与 RSS 阅读",keywords:"地图 导航 路线 卫星 广播 电台 RSS 资讯 订阅 阅读器",windows:"Windows 地图 / 新闻小组件",mac:"地图、音乐广播与资讯 RSS",here:"按 F4 搜索地图、音乐或资讯",app:"maps",lesson:173,
+    story:"周末出行前想在地图收藏地标并规划路线，同时把几篇实用攻略存进备忘录，该怎么配合使用？",
+    choices:["在地图收藏并规划路线，在资讯里一键存为备忘录","把所有文件压缩成 ZIP","关闭无线局域网"],correct:0,
+    why:"地图支持收藏地标、驾车或步行路线与深色卫星视图；资讯与 RSS 支持星标、稍后阅读与一键存为备忘录，音乐广播电台还能伴读专注声景。"
   }
 ];
 function switchingGuide(){

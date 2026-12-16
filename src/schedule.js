@@ -382,10 +382,22 @@ function checkPlanNotices(){
     }
   }
 }
-setInterval(()=>{
-  if(!storageReady)return;
+let scheduleCheckTimer=0;
+function tickScheduleChecks(){
+  if(!storageReady||document.hidden)return;
   for(const w of wins.values())if(w.app==="calendar"&&visible(w))updateTimeMarker(w);
   checkPlanNotices();
-},10000);
-document.addEventListener("visibilitychange",checkPlanNotices);
+}
+function syncScheduleTimer(){
+  if(document.hidden){
+    if(scheduleCheckTimer){clearInterval(scheduleCheckTimer);scheduleCheckTimer=0;}
+    return;
+  }
+  if(!scheduleCheckTimer)scheduleCheckTimer=setInterval(tickScheduleChecks,15000);
+}
+syncScheduleTimer();
+document.addEventListener("visibilitychange",()=>{
+  syncScheduleTimer();
+  if(!document.hidden)tickScheduleChecks();
+});
 

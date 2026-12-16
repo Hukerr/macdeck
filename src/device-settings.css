@@ -124,7 +124,7 @@ body:has(#coach:not([hidden],.compact)) .connection-sheet{width:96%;grid-templat
 .cc-tile.lit [data-do="toggle:focus"]{color:#875cef}
 .cc-layout .cc-bluetooth{position:relative}
 .cc-bluetooth .cc-round{width:100%;height:100%;border-radius:50%}
-.cc-bluetooth .cc-corner{position:absolute;right:-2px;bottom:-1px;width:23px;height:23px;background:#213852a6;border:1px solid #fffa;border-radius:50%;color:#fff;backdrop-filter:blur(8px)}
+.cc-bluetooth .cc-corner{position:absolute;right:-2px;bottom:-1px;width:23px;height:23px;background:#213852dc;border:1px solid #fffa;border-radius:50%;color:#fff}
 .cc-corner .ic{width:14px;height:14px}
 .cc-tile button:hover,.cc-corner:hover,.cc-range button:hover,.cc-music button:hover{filter:brightness(1.17)}
 .cc-layout .cc-music{padding:10px 12px 7px;justify-content:center;align-items:stretch}

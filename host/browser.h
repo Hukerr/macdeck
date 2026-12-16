@@ -10,9 +10,18 @@ struct Tab {
     ComPtr<ICoreWebView2Controller> controller;
     ComPtr<ICoreWebView2> page;
     ComPtr<ICoreWebView2Find> find;
-    wstring address, geometry;
+    wstring id, address, geometry, appliedGeometry;
     double zoom = 1.0;
     bool snapshotPending = false;
+    bool hasAppliedState = false;
+    bool lastVisible = false;
+    bool hasMemoryLevel = false;
+    COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL lastMemoryLevel = COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_NORMAL;
+    bool suspended = false;
+    bool suspendPending = false;
+    bool hasCompletedNavigation = false;
+    int lastWidth = -1;
+    int lastHeight = -1;
     UINT64 navigation = 0;
     ~Tab() {
         if (controller) controller->Close();
@@ -21,6 +30,7 @@ struct Tab {
 };
 std::map<wstring, std::unique_ptr<Tab>> tabs;
 std::deque<std::pair<wstring,wstring>> pendingKeys;
+bool hostMinimized = false;
 
 Tab* lookup(const wstring& id) {
     const auto it = tabs.find(id);
@@ -64,27 +74,83 @@ void preview(const wstring& id) {
         }).Get());
     if (FAILED(hr)) tab->snapshotPending = false;
 }
+void setMemoryLevel(Tab& tab, COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL target) {
+    if (!tab.page) return;
+    if (tab.hasMemoryLevel && tab.lastMemoryLevel == target) return;
+    ComPtr<ICoreWebView2_19> memory;
+    if (SUCCEEDED(tab.page.As(&memory)) && SUCCEEDED(memory->put_MemoryUsageTargetLevel(target))) {
+        tab.lastMemoryLevel = target;
+        tab.hasMemoryLevel = true;
+    }
+}
+void suspendTab(Tab& tab) {
+    if (!tab.page || tab.suspended || tab.suspendPending) return;
+    ComPtr<ICoreWebView2_3> suspendable;
+    if (FAILED(tab.page.As(&suspendable))) return;
+    tab.suspendPending = true;
+    const wstring id = tab.id;
+    const auto hr = suspendable->TrySuspend(Callback<ICoreWebView2TrySuspendCompletedHandler>(
+        [id](HRESULT result, BOOL isSuccessful) -> HRESULT {
+            if (auto current = lookup(id)) {
+                current->suspendPending = false;
+                if (SUCCEEDED(result) && isSuccessful && !current->lastVisible) {
+                    current->suspended = true;
+                } else if (current->lastVisible) {
+                    ComPtr<ICoreWebView2_3> s;
+                    if (current->page && SUCCEEDED(current->page.As(&s))) s->Resume();
+                    current->suspended = false;
+                }
+            }
+            return S_OK;
+        }).Get());
+    if (FAILED(hr)) tab.suspendPending = false;
+}
+void resumeTab(Tab& tab) {
+    if (!tab.page) return;
+    if (!tab.suspended && !tab.suspendPending) return;
+    ComPtr<ICoreWebView2_3> suspendable;
+    if (SUCCEEDED(tab.page.As(&suspendable))) {
+        suspendable->Resume();
+    }
+    tab.suspended = false;
+    tab.suspendPending = false;
+}
 // Physical pixels are supplied by the desktop. Cut out any menus or windows sitting above this page.
 void position(Tab& tab) {
     if (!tab.controller || !tab.pane) return;
-    ComPtr<ICoreWebView2_19> memory;
-    if (SUCCEEDED(tab.page.As(&memory))) {
-        const auto target = tab.geometry.empty() || IsIconic(window) ?
-            COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_LOW : COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_NORMAL;
-        memory->put_MemoryUsageTargetLevel(target);
-    }
+    const bool minimized = hostMinimized || IsIconic(window);
     std::wistringstream input(tab.geometry);
-    int x, y, width, height, radius;
-    if (!(input >> x >> y >> width >> height >> radius) || width < 1 || height < 1 ||
-        width > 32768 || height > 32768 || IsIconic(window)) {
-        tab.controller->put_IsVisible(FALSE);
-        ShowWindow(tab.pane, SW_HIDE);
+    int x = 0, y = 0, width = 0, height = 0, radius = 0;
+    const bool shouldShow = !minimized &&
+        static_cast<bool>(input >> x >> y >> width >> height >> radius) &&
+        width >= 1 && height >= 1 && width <= 32768 && height <= 32768;
+
+    if (!shouldShow) {
+        setMemoryLevel(tab, COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_LOW);
+        if (!tab.hasAppliedState || tab.lastVisible) {
+            tab.controller->put_IsVisible(FALSE);
+            ShowWindow(tab.pane, SW_HIDE);
+            tab.lastVisible = false;
+            tab.hasAppliedState = true;
+        }
+        tab.appliedGeometry.clear();
+        if (minimized || tab.hasCompletedNavigation) {
+            suspendTab(tab);
+        }
         return;
     }
+
+    resumeTab(tab);
+    setMemoryLevel(tab, COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_NORMAL);
+
+    if (tab.hasAppliedState && tab.lastVisible && tab.appliedGeometry == tab.geometry) {
+        return;
+    }
+
     radius = std::clamp(radius, 0, 100);
     HRGN visible = CreateRoundRectRgn(0, -radius, width + 1, height + 1, 2 * radius, 2 * radius);
     if (!visible) return;
-    int l, t, r, b;
+    int l = 0, t = 0, r = 0, b = 0;
     while (input >> l >> t >> r >> b) {
         HRGN mask = CreateRectRgn(l,t,r,b);
         if (mask) {
@@ -94,9 +160,24 @@ void position(Tab& tab) {
     }
     if (!SetWindowRgn(tab.pane, visible, FALSE)) DeleteObject(visible);
     SetWindowPos(tab.pane, HWND_TOP, x, y, width, height, SWP_NOACTIVATE | SWP_SHOWWINDOW);
-    tab.controller->put_Bounds({0, 0, width, height});
+    if (!tab.hasAppliedState || tab.lastWidth != width || tab.lastHeight != height) {
+        tab.controller->put_Bounds({0, 0, width, height});
+        tab.lastWidth = width;
+        tab.lastHeight = height;
+    }
     tab.controller->NotifyParentWindowPositionChanged();
-    tab.controller->put_IsVisible(TRUE);
+    if (!tab.hasAppliedState || !tab.lastVisible) {
+        tab.controller->put_IsVisible(TRUE);
+        tab.lastVisible = true;
+    }
+    tab.hasAppliedState = true;
+    tab.appliedGeometry = tab.geometry;
+}
+void suspendAll(bool minimized) {
+    hostMinimized = minimized;
+    for (auto& entry : tabs) {
+        position(*entry.second);
+    }
 }
 void findStatus(const wstring& id, ICoreWebView2Find* find) {
     INT32 index = -1, total = 0;
@@ -272,6 +353,10 @@ HRESULT configure(const wstring& id, Tab& tab) {
                        status == COREWEBVIEW2_WEB_ERROR_STATUS_CONNECTION_ABORTED) {
                 send(id,L"stopped");
             } else send(id,L"error",std::to_wstring(status));
+            current->hasCompletedNavigation = true;
+            if (current->hasAppliedState && !current->lastVisible) {
+                suspendTab(*current);
+            }
             return S_OK;
         }).Get(), &token);
     page->add_ProcessFailed(Callback<ICoreWebView2ProcessFailedEventHandler>(
@@ -323,6 +408,7 @@ void open(const wstring& id, const wstring& url, bool inPrivate) {
         0,0,1,1,window,nullptr,GetModuleHandleW(nullptr),nullptr);
     if (!tab->pane) {send(id,L"unavailable");return;}
     const auto pane = tab->pane;
+    tab->id = id;
     tab->address = url;
     tabs[id] = std::move(tab);
     auto hr = env->CreateCoreWebView2ControllerWithOptions(pane,options.Get(),
@@ -397,23 +483,34 @@ void receive(const wstring& message) {
     auto tab = lookup(id);
     if (!tab) return;
     if (action == L"frame") {
+        const bool minimized = hostMinimized || IsIconic(window);
+        const bool wantVisible = !minimized && !value.empty();
+        if (tab->hasAppliedState && tab->geometry == value &&
+            tab->lastVisible == wantVisible &&
+            (!wantVisible || tab->appliedGeometry == value)) {
+            return;
+        }
         tab->geometry = value;
         position(*tab);
     } else if (action == L"zoom") {
-        tab->zoom = std::clamp(_wtoi(value.c_str()),60,220) * .01;
-        if (tab->controller) tab->controller->put_ZoomFactor(tab->zoom);
+        const double nextZoom = std::clamp(_wtoi(value.c_str()),60,220) * .01;
+        if (nextZoom != tab->zoom) {
+            tab->zoom = nextZoom;
+            if (tab->controller) tab->controller->put_ZoomFactor(tab->zoom);
+        }
     } else if (action == L"navigate" && webAddress(value)) {
         tab->address = value;
+        resumeTab(*tab);
         if (tab->page && FAILED(tab->page->Navigate(value.c_str()))) send(id,L"error");
     } else if (tab->page) {
-        if (action == L"back") tab->page->GoBack();
-        else if (action == L"forward") tab->page->GoForward();
+        if (action == L"back") { resumeTab(*tab); tab->page->GoBack(); }
+        else if (action == L"forward") { resumeTab(*tab); tab->page->GoForward(); }
         else if (action == L"stop") tab->page->Stop();
-        else if (action == L"reload") tab->page->Reload();
-        else if (action == L"print") printPage(id,*tab);
-        else if (action == L"article") readArticle(id,*tab);
+        else if (action == L"reload") { resumeTab(*tab); tab->page->Reload(); }
+        else if (action == L"print") { resumeTab(*tab); printPage(id,*tab); }
+        else if (action == L"article") { resumeTab(*tab); readArticle(id,*tab); }
         else if (action == L"preview") preview(id);
-        else if (action == L"find") findText(id,*tab,value);
+        else if (action == L"find") { resumeTab(*tab); findText(id,*tab,value); }
         else if (action == L"next" && tab->find) tab->find->FindNext();
         else if (action == L"previous" && tab->find) tab->find->FindPrevious();
         else if (action == L"accept" || action == L"reject") {

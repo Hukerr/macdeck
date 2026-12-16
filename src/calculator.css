@@ -1,8 +1,8 @@
 /* Calculator Pro — macOS Tahoe 26 Multi-Mode, Converter & Math Notes */
 
 .calculator {
-  background: rgba(34, 34, 38, .92);
-  backdrop-filter: blur(34px) saturate(165%);
+  background: #242428;
+  backdrop-filter: none;
   color: #f7f7fa;
   --calc-surface: rgba(255, 255, 255, .06);
   --calc-surface-hi: rgba(255, 255, 255, .12);
@@ -16,16 +16,31 @@
   --calc-amber: #ffb84d;
 }
 
+.win.calculator.front {
+  background: rgba(34, 34, 38, .92);
+  backdrop-filter: blur(16px) saturate(145%);
+}
+
 body.dark .calculator {
-  background: rgba(24, 24, 28, .94);
+  background: #1a1a1e;
   --calc-num: #434349;
   --calc-fn: #63636a;
   --calc-sci: #2e2e34;
 }
 
-body.opaque .calculator {
+body.dark .win.calculator.front {
+  background: rgba(24, 24, 28, .94);
+}
+
+body.opaque .calculator,
+body.opaque .win.calculator.front,
+body.dragging-win .win.calculator.front {
   background: #242428;
   backdrop-filter: none;
+}
+
+body.dark.dragging-win .win.calculator.front {
+  background: #1a1a1e;
 }
 
 body.contrast .calculator .calc-btn {
@@ -119,6 +134,7 @@ body.contrast .calculator .calc-btn {
   min-height: 0;
   background: rgba(18, 18, 22, .46);
   border-right: 1px solid var(--calc-border);
+  contain: layout style paint;
 }
 
 .calc-hist-head {
@@ -384,6 +400,7 @@ body.contrast .calculator .calc-btn {
   min-height: 0;
   min-width: 0;
   padding: 6px 12px 12px;
+  contain: layout style paint;
 }
 
 .calc-basic-grid {
@@ -772,6 +789,7 @@ body.contrast .calculator .calc-btn {
   min-width: 0;
   background: rgba(18, 18, 22, .38);
   overflow: hidden;
+  contain: layout style paint;
 }
 
 .calc-notes-editor {

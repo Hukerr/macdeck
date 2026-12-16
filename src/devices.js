@@ -126,11 +126,23 @@ function updateSoundLevel(){
   const p=data.prefs;
   if(musicGain)musicGain.gain.value=soundLevel()/1350;
   if(musicPan)musicPan.pan.value=(p.balance||0)/100;
-  for(const video of $$("video"))video.volume=soundLevel()/100;
-  for(const item of $$("[data-audio-percent]"))item.textContent=p.volume+"%";
-  for(const box of $$("[data-audio-mute]"))box.checked=!!p.muted;
-  for(const node of $$("[data-input=volume],[data-input=brightness]"))node.value=p[node.dataset.input];
-  for(const label of $$("[data-volume-icon]"))label.innerHTML=icon(volumeGlyph(),18);
+  const volFrac=soundLevel()/100;
+  for(const video of $$("video"))if(video.volume!==volFrac)video.volume=volFrac;
+  const volText=p.volume+"%";
+  for(const item of $$("[data-audio-percent]"))if(item.textContent!==volText)item.textContent=volText;
+  const muted=!!p.muted;
+  for(const box of $$("[data-audio-mute]"))if(box.checked!==muted)box.checked=muted;
+  for(const node of $$("[data-input=volume],[data-input=brightness]")){
+    const next=String(p[node.dataset.input]);
+    if(node.value!==next)node.value=next;
+  }
+  const glyph=volumeGlyph();
+  for(const label of $$("[data-volume-icon]")){
+    if(label.dataset.glyph!==glyph){
+      label.dataset.glyph=glyph;
+      label.innerHTML=icon(glyph,18);
+    }
+  }
 }
 function volumeGlyph(){
   return soundLevel()===0?"volume":soundLevel()<50?"volume-1":"volume-2";
@@ -160,13 +172,55 @@ function soundSettings(w){
     ${switcher("volumeFeedback","更改音量时播放反馈")}
     <div class="system-footer">${button("chime","试听提示音","music","试听提示音","soft")}${button("page:bluetooth","蓝牙设置","","蓝牙设置…","soft")}</div>`;
 }
-function updateMicMeter(){
-  const percent=data.prefs.micLevel/100;
-  for(const meter of $$(".mic-sample")){
-    const level=Math.round(16*percent*(.66+.22*Math.sin(Date.now()/170)+.12*Math.sin(Date.now()/90)));
-    meter.setAttribute("aria-valuenow",Math.round(level/16*100));
-    [...meter.children].forEach((tick,i)=>tick.classList.toggle("lit",i<level));
+let micMeterTimer=0;
+const micWinObservers=new WeakMap();
+function activeMicMeters(){
+  if(document.hidden)return [];
+  const out=[];
+  for(const el of $$(".mic-sample")){
+    const winEl=el.closest(".win");
+    if(!winEl||!winEl.hidden)out.push(el);
   }
+  return out;
+}
+function stopMicMeterTimer(){
+  if(micMeterTimer){clearInterval(micMeterTimer);micMeterTimer=0;}
+}
+function watchMicWindow(meter){
+  const winEl=meter.closest(".win");
+  if(!winEl||micWinObservers.has(winEl)||typeof MutationObserver!=="function")return;
+  const obs=new MutationObserver(()=>{
+    if(!winEl.isConnected||!winEl.querySelector(".mic-sample")){
+      obs.disconnect();micWinObservers.delete(winEl);
+      if(!activeMicMeters().length)stopMicMeterTimer();
+      return;
+    }
+    if(winEl.hidden){
+      if(!activeMicMeters().length)stopMicMeterTimer();
+    }else if(!document.hidden){
+      updateMicMeter();
+    }
+  });
+  obs.observe(winEl,{attributes:true,attributeFilter:["hidden"]});
+  micWinObservers.set(winEl,obs);
+}
+function updateMicMeter(){
+  const meters=activeMicMeters();
+  if(!meters.length){stopMicMeterTimer();return;}
+  const percent=data.prefs.micLevel/100;
+  const now=Date.now();
+  const level=Math.round(16*percent*(.66+.22*Math.sin(now/170)+.12*Math.sin(now/90)));
+  const pctStr=String(Math.round(level/16*100));
+  for(const meter of meters){
+    watchMicWindow(meter);
+    if(meter.getAttribute("aria-valuenow")!==pctStr)meter.setAttribute("aria-valuenow",pctStr);
+    const ticks=meter.children;
+    for(let i=0;i<ticks.length;i++){
+      const lit=i<level;
+      if(ticks[i].classList.contains("lit")!==lit)ticks[i].classList.toggle("lit",lit);
+    }
+  }
+  if(!micMeterTimer)micMeterTimer=setInterval(updateMicMeter,115);
 }
 function deviceCommand(action,arg,w,el){
   const quick=el?.closest("[data-control-detail]")?.dataset.controlDetail;
@@ -203,4 +257,7 @@ document.addEventListener("change",event=>{
 document.addEventListener("play",event=>{
   if(event.target.matches?.("video"))event.target.volume=soundLevel()/100;
 },true);
-setInterval(()=>{if(!document.hidden&&$(".mic-sample"))updateMicMeter();},115);
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden)stopMicMeterTimer();
+  else if($(".mic-sample"))updateMicMeter();
+});

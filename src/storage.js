@@ -6,6 +6,7 @@ let writePending=Promise.resolve(true);
 let database;
 let nextWrite=0;
 let revision=0;
+let lastSavedJson=null;
 
 function readSmallSnapshot(){
   try{return JSON.parse(localStorage.getItem(storageKey));}
@@ -41,17 +42,26 @@ function saveLarge(snapshot,sequence){
   }));
 }
 function persistSnapshot(state){
-  const sequence=++nextWrite;
   const snapshot=JSON.stringify(state);
+  if(snapshot===lastSavedJson){
+    writePending=Promise.resolve(true);
+    return writePending;
+  }
+  const sequence=++nextWrite;
+  lastSavedJson=null;
   if(snapshot.length<1800000){
     try{
       localStorage.setItem(storageKey,snapshot);
+      lastSavedJson=snapshot;
       writePending=Promise.resolve(true);
       return writePending;
     }catch{}
   }
   // Update the pointer only after the inactive slot commits. A failed update leaves the previous revision readable.
-  writePending=saveLarge(snapshot,sequence).catch(()=>{
+  writePending=saveLarge(snapshot,sequence).then(ok=>{
+    if(ok&&sequence===nextWrite)lastSavedJson=snapshot;
+    return ok;
+  }).catch(()=>{
     if(sequence!==nextWrite)return true;
     toast("本地空间不足，请减少练习文件后再保存。");
     return false;

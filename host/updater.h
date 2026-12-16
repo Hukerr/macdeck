@@ -6,7 +6,7 @@ using std::wstring;
 namespace fs = std::filesystem;
 
 constexpr UINT dispatchMsg = WM_APP + 20;
-constexpr wchar_t currentVersion[] = L"14.1.0";
+constexpr wchar_t currentVersion[] = L"14.2.0";
 constexpr wchar_t releaseApiUrl[] = L"https://api.github.com/repos/Hukerr/macdeck/releases/latest";
 constexpr wchar_t fallbackReleaseUrl[] = L"https://github.com/Hukerr/macdeck/releases/latest";
 constexpr wchar_t allowedRepoPrefix[] = L"https://github.com/Hukerr/macdeck/";

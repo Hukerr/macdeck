@@ -1,4 +1,7 @@
-.win:has(>.split){background:var(--veil);backdrop-filter:blur(36px) saturate(145%)}
+.win:has(>.split){background:transparent;backdrop-filter:none}
+.win.front>.split>aside{background:var(--veil);backdrop-filter:blur(16px) saturate(135%)}
+.win:not(.front)>.split>aside{background:var(--side-solid,color-mix(in srgb,var(--surface) 92%,transparent));backdrop-filter:none}
+body.dragging-win .win>.split>aside,.win.dragging>.split>aside{background:var(--side-solid,color-mix(in srgb,var(--surface) 92%,transparent));backdrop-filter:none!important}
 .split{display:flex;flex:1;min-height:0}
 .split>aside{width:185px;flex:none;border-right:1px solid var(--stroke);padding:0 10px 12px;overflow:auto}
 .split>aside .titlebar{padding:0 5px;background:none;border:0}
@@ -15,7 +18,7 @@
 .settings .side{padding:5px 8px;gap:8px}
 .settings .side i{width:23px;height:23px;border-radius:6px;display:grid;place-items:center;flex:none}
 .settings .side .ic{color:white}
-.settings-page{flex:1;overflow:auto;padding:20px;background:var(--surface)}
+.settings-page{flex:1;overflow:auto;padding:20px;background:var(--surface);contain:layout style paint}
 .settings-page article{border:1px solid var(--stroke);background:var(--paper);border-radius:13px;padding:8px 15px}
 .settings-page p,.keyguide p{font-size:13px;margin:12px 0;color:var(--sub);line-height:1.85}
 .settings-page .soft{margin:12px 0}
@@ -40,7 +43,7 @@ i.switch:before{content:"";display:block;width:17px;height:17px;border-radius:50
 .searchbox{width:120px;flex:none;margin-left:5px}
 .searchbox input{width:100%;outline:none;font-size:13px}
 .searchbox:focus-within{outline:3px solid #1295ff69}
-.filearea{overflow:auto;flex:1}
+.filearea{overflow:auto;flex:1;contain:layout style paint}
 .filearea.icons{padding:17px;display:grid;grid-template-columns:repeat(auto-fill,minmax(102px,1fr));align-content:start;align-items:start;gap:14px 4px}
 .filearea.icons:has(>.blank){display:flex}
 .item{display:flex;flex-direction:column;align-items:center;gap:4px;white-space:normal;min-width:0}
@@ -54,6 +57,7 @@ i.switch:before{content:"";display:block;width:17px;height:17px;border-radius:50
 .rename{padding:2px 3px;text-align:center;border-radius:4px;background:var(--paper);color:var(--ink);width:98px;max-width:100%;box-shadow:0 0 0 2px #3395ff}
 .filearea.list{padding:0 10px}
 .list .item,.filehead{display:grid;grid-template-columns:30px 1fr 100px 88px;align-items:center;gap:4px;width:100%;height:32px;padding:0 6px;white-space:nowrap;text-align:left;font-size:13px}
+.list .item{content-visibility:auto;contain-intrinsic-size:auto 32px}
 .filehead{position:sticky;top:0;z-index:1;background:var(--paper);border-bottom:1px solid var(--stroke);color:var(--sub);font-size:12px;border-radius:0}
 .filehead span:first-child{grid-column:span 2}
 .list .item:nth-child(odd):not(.selected){background:var(--soft)}
@@ -78,7 +82,7 @@ i.switch:before{content:"";display:block;width:17px;height:17px;border-radius:50
 .website{max-width:660px;margin:auto;padding:18px 26px 40px}
 .website img{width:100%;height:172px;border-radius:13px;object-fit:cover;margin-bottom:18px}
 .website p,.mail p{line-height:1.85;white-space:pre-wrap;margin:14px 0;user-select:text;overflow-wrap:anywhere}
-.note{align-items:start;flex-direction:column;gap:4px;padding:12px;border-radius:9px}
+.note{align-items:start;flex-direction:column;gap:4px;padding:12px;border-radius:9px;content-visibility:auto;contain-intrinsic-block-size:auto 64px}
 .note b,.note small{max-width:100%;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
 .notes .note.current{background:#ffda5d;color:#242017}
 .notes .note.current small{color:#625931}
@@ -104,7 +108,7 @@ i.switch:before{content:"";display:block;width:17px;height:17px;border-radius:50
 .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));align-content:start;padding:18px;gap:16px;overflow:auto}
 .gallery img{width:100%;aspect-ratio:1.4;border-radius:8px;object-fit:cover}
 .gallery small{max-width:100%;overflow:hidden;text-overflow:ellipsis}
-.calculator{background:#2c2c2eea;backdrop-filter:blur(24px);color:#fff}
+.calculator{background:#2c2c2ef2;color:#fff}
 .calculator .titlebar{background:none;border:0;height:43px}
 .calculator output{display:block;text-align:right;padding:0 18px;font-size:clamp(22px,13cqw,54px);font-weight:300;line-height:1.8;overflow:auto;flex:none}
 .numkeys{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(5,minmax(0,1fr));gap:8px;flex:1;padding:8px 15px 16px}

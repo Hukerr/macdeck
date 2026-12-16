@@ -1,11 +1,11 @@
 .flight-slice{position:absolute;backface-visibility:hidden;inset:0;overflow:hidden;transform-origin:top left;will-change:transform;pointer-events:none}
 .flight-slice>div{position:absolute;inset:0 auto auto 0}
 .flight-slice .mirror{box-shadow:none!important}
-body:not(.reduce) .win:not(.mirror){transition:translate .22s cubic-bezier(.21,.76,.25,1),opacity .17s}
+body:not(.reduce,.dragging-win) .win:not(.mirror,.dragging){transition:translate .22s cubic-bezier(.21,.76,.25,1),opacity .17s}
 .peek #windows .win{translate:var(--away,110vw) 0;opacity:.54}
 .peek #stage,.peek #divider{visibility:hidden}
 #board.switch{backdrop-filter:none;background:none;pointer-events:auto}
-#board.switch section{position:relative;gap:3px;flex-wrap:nowrap;padding:14px;max-width:96%;border-radius:28px;background:#e8edf9ac;box-shadow:0 17px 45px #0e102e3d,inset 0 0 0 1px #ffffff94;backdrop-filter:blur(36px) saturate(165%)}
+#board.switch section{position:relative;gap:3px;flex-wrap:nowrap;padding:14px;max-width:96%;border-radius:28px;background:#e8edf9ac;box-shadow:0 17px 45px #0e102e3d,inset 0 0 0 1px #ffffff94;backdrop-filter:blur(16px) saturate(145%);contain:layout style paint}
 .dark #board.switch section{background:#232332b8;box-shadow:0 16px 54px #0004,inset 0 0 0 1px #ffffff44}
 #board.switch section button{padding:10px;border-radius:19px}
 #board.switch section button.current{background:#19254038}
@@ -28,7 +28,7 @@ body:not(.reduce) .win:not(.mirror){transition:translate .22s cubic-bezier(.21,.
   .corner-grid i{width:144px}
 }
 
-.quickbox.look{container-type:inline-size;position:relative;min-width:0;background:var(--frost);box-shadow:0 18px 60px #0003,0 1px 2px #0002;backdrop-filter:blur(44px) saturate(160%)}
+.quickbox.look{container-type:inline-size;position:relative;min-width:0;background:var(--frost);box-shadow:0 16px 48px #0003,0 0 0 1px #0002;backdrop-filter:blur(16px) saturate(145%);contain:layout style paint}
 .quickbox.look:not(.expanded):after{position:absolute;content:"";bottom:0;right:0;width:18px;height:18px;cursor:nwse-resize}
 .quickbox.look header{padding:0 13px;gap:5px;min-height:48px}
 .quickbox.look header .soft{height:29px;font-size:13px;border-radius:16px}
@@ -153,7 +153,7 @@ body:not(.reduce) .win:not(.mirror){transition:translate .22s cubic-bezier(.21,.
 .home-bar:before{content:"";display:block;width:37%;height:4px;background:currentColor;border-radius:4px}
 .phone-shell.show-home{background:url(assets/tahoe.webp) 50% 50%/cover;color:white}
 .iphone-home{padding:24px 15px}
-.phone-date{padding:15px;border-radius:22px;background:#ffffffdf;color:#e8413e;font-weight:600;font-size:15px;box-shadow:0 3px 15px #0002;backdrop-filter:blur(16px)}
+.phone-date{padding:15px;border-radius:22px;background:#fffffff0;color:#e8413e;font-weight:600;font-size:15px;box-shadow:0 3px 15px #0002}
 .phone-date strong{display:block;font-size:43px;color:#20232c;font-weight:400}
 .phone-date small{color:#666d7b}
 .iphone-home>div:last-child{display:grid;grid-template-columns:repeat(4,1fr);margin-top:22px}
@@ -182,7 +182,7 @@ body:not(.reduce) .win:not(.mirror){transition:translate .22s cubic-bezier(.21,.
 .finder-prefs header{justify-content:center;padding:0 0 15px;gap:6px;font-size:16px}
 .finder-prefs header .tool{position:absolute;left:16px}
 .finder-prefs select{font:inherit;border:1px solid var(--stroke);border-radius:8px;padding:5px;background:var(--surface)}
-#shade.archive{backdrop-filter:blur(22px) brightness(.74);background:linear-gradient(160deg,#152c733b,#03164180)}
+#shade.archive{backdrop-filter:blur(14px);background:linear-gradient(160deg,#10215866,#020f2ea8)}
 .archive>section{width:min(790px,91vw);height:min(550px,76vh);display:flex;flex-direction:column;border-radius:20px;box-shadow:0 -18px 0 -8px #ffffff78,0 -36px 1px -17px #ffffff56,0 -54px 1px -28px #ffffff32,0 24px 66px #1610244d}
 .archive header,.archive footer,.backup-actions,.backup-setting{display:flex;align-items:center;padding:12px 17px;gap:12px;font-size:15px}
 .archive .searchbox{width:176px}
@@ -284,7 +284,7 @@ body:has(#coach:not([hidden],.compact)) #shade.version>article{max-width:95%}
 
 
 #dock.pin-target{outline:2px solid #fff8;outline-offset:3px}
-#dock [data-do^="dockFile:"] .folder-art{filter:drop-shadow(0 2px 1px #141c3c29)}
+#dock [data-do^="dockFile:"] .folder-art{border-radius:10px}
 .tabs button.insert{box-shadow:inset 3px 0 var(--blue)}
 #pop.characters{width:310px;max-height:363px;border-radius:18px;padding:13px}
 .characters .searchbox{width:100%;margin:0 0 6px}
@@ -343,9 +343,9 @@ body:has(#shade:not([hidden])) #virtual-keyboard{visibility:hidden}
 .glyph-list button:hover,.control-order:hover{background:var(--soft)}
 .glyph-list .selected{color:white;background:var(--blue)}
 .folder-design>.sheet>.tool{font-size:12px;color:var(--sub);margin-top:9px}
-.glass-tint .win:has(>.split),.glass-tint .glass{background:color-mix(in srgb,var(--paper) 87%,#a8caff65)}
+.glass-tint .win>.split>aside,.glass-tint .glass{background:color-mix(in srgb,var(--paper) 87%,#a8caff65)}
 #pop.control>footer{display:flex;justify-content:center;margin-block:5px}
-#pop.control>footer button{background:var(--veil);border-radius:24px;padding:0 19px;backdrop-filter:blur(16px);font-size:13px}
+#pop.control>footer button{background:var(--veil);color:var(--ink);border:1px solid var(--thin);border-radius:24px;padding:0 19px;font-size:13px}
 .edit-controls .sheet{width:min(610px,93vw);padding:10px 17px 16px}
 .edit-controls .sheet header{padding:5px;gap:10px}
 .edit-controls .sheet>div{display:grid;grid-template-columns:1fr 1fr;gap:12px}

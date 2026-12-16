@@ -1,18 +1,59 @@
 "use strict";
+const barTimeFormatters=new Map();
+function barTimeFormatter(){
+  const key=(data.prefs.clock12?2:0)|(data.prefs.seconds?1:0);
+  let fmt=barTimeFormatters.get(key);
+  if(!fmt){
+    const opts={hour:"2-digit",minute:"2-digit",hour12:!!data.prefs.clock12};
+    if(data.prefs.seconds)opts.second="2-digit";
+    fmt=new Intl.DateTimeFormat("zh-CN",opts);
+    barTimeFormatters.set(key,fmt);
+  }
+  return fmt;
+}
+let cachedClockSec=-1,cachedClockKey=-1,cachedClockStr="";
 function clockText() {
-  const d=new Date();
-  const format={hour:"2-digit",minute:"2-digit",hour12:data.prefs.clock12};
-  if(data.prefs.seconds)format.second="2-digit";
-  return `${d.getMonth()+1}月${d.getDate()}日 周${dayNames[d.getDay()]}　${d.toLocaleTimeString("zh-CN",format)}`;
+  const now=Date.now();
+  const sec=Math.floor(now/1000);
+  const key=(data.prefs.clock12?2:0)|(data.prefs.seconds?1:0);
+  if(sec===cachedClockSec&&key===cachedClockKey)return cachedClockStr;
+  const d=new Date(now);
+  cachedClockSec=sec;
+  cachedClockKey=key;
+  cachedClockStr=`${d.getMonth()+1}月${d.getDate()}日 周${dayNames[d.getDay()]}　${barTimeFormatter().format(d)}`;
+  return cachedClockStr;
 }
 const apple=`<svg width="17" height="19" viewBox="0 0 24 27" fill="currentColor" aria-hidden="true"><path d="M12 6C12 2.6 14.8.4 17.6 0c.2 3-2.6 6.1-5.6 6M12 7.8C9 7.8 8.3 5.3 4.4 7.4-1 10.4 1.6 19.3 5.2 24c2.8 3.5 4.2.5 7.1.5 3.2 0 4.6 2.7 7.1-.6a18 18 0 0 0 3.1-5.6c-5.3-2.3-5.2-8-.9-10.2-2.9-3.5-6.6-1.8-9.6-.3"/></svg>`;
+let lastBarDate="",lastBarMenus="",lastBarStatus="",lastBarClock="";
+let barAppleEl=null,barGrowEl=null,barClockEl=null;
 function drawBar() {
-  bar.dataset.date=today();
+  const date=today();
+  if(date!==lastBarDate){lastBarDate=date;bar.dataset.date=date;}
   const names=menuTitles();
   const p=data.prefs;
-  bar.innerHTML=button("bar:apple","苹果菜单","",apple,"apple")+
-    Object.entries(names).map(([k,n])=>button("bar:"+k,n,"",n,k)).join("")+
-    `<span class="grow"></span>${statusItems(p)}${button("notifications","通知中心","",clockText(),"clock")}`;
+  const menusHtml=Object.entries(names).map(([k,n])=>button("bar:"+k,n,"",n,k)).join("");
+  const statusHtml=statusItems(p);
+  const clock=clockText();
+  if(statusHtml===lastBarStatus&&barAppleEl?.isConnected&&barGrowEl?.isConnected&&barClockEl?.isConnected){
+    if(menusHtml!==lastBarMenus){
+      lastBarMenus=menusHtml;
+      while(barAppleEl.nextSibling&&barAppleEl.nextSibling!==barGrowEl)barAppleEl.nextSibling.remove();
+      barAppleEl.insertAdjacentHTML("afterend",menusHtml);
+    }
+    if(clock!==lastBarClock){
+      lastBarClock=clock;
+      barClockEl.textContent=clock;
+    }
+    return;
+  }
+  lastBarMenus=menusHtml;
+  lastBarStatus=statusHtml;
+  lastBarClock=clock;
+  bar.innerHTML=button("bar:apple","苹果菜单","",apple,"apple")+menusHtml+
+    `<span class="grow"></span>${statusHtml}${button("notifications","通知中心","",clock,"clock")}`;
+  barAppleEl=bar.firstElementChild;
+  barGrowEl=$(".grow",bar);
+  barClockEl=$(".clock",bar);
 }
 function menus(type) {
   const finder=active==="finder",app=nameOf(active);
@@ -962,11 +1003,21 @@ window.addEventListener("keyup",e=>{
     if(app)switchTo(app,e.altKey);
   }
 });
-setInterval(()=>{
-  const el=$(".clock",bar);
-  if(el&&el.textContent!==clockText())el.textContent=clockText();
-  if(today()!==bar.dataset.date){drawBar();refreshPlans();}
-},1000);
+function tickBarClock(){
+  if(document.hidden)return;
+  const el=barClockEl&&barClockEl.isConnected?barClockEl:(barClockEl=$(".clock",bar));
+  if(el){
+    const text=clockText();
+    if(text!==lastBarClock){
+      lastBarClock=text;
+      el.textContent=text;
+    }
+  }
+  const d=today();
+  if(d!==lastBarDate&&d!==bar.dataset.date){drawBar();refreshPlans();}
+}
+setInterval(tickBarClock,1000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)tickBarClock();});
 function startDesktop(){
   // At this point Finder's naming helpers are available for both storage formats.
   if(!data.hasGuide){

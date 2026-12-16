@@ -144,6 +144,9 @@ const _radioPro = (() => {
   const activeNodes = new Set();
   const synthTimers = new Set();
   let rafId = 0;
+  let lastVizTs = 0;
+  const vizEntries = new Map();
+  const winVisObservers = new WeakMap();
   const barLevels = new Float32Array(BAR_COUNT);
   const barPeaks = new Float32Array(BAR_COUNT);
 
@@ -1214,22 +1217,107 @@ const _radioPro = (() => {
 
   // ---------- 24-Bar Live Canvas Frequency Visualizer ----------
 
+  const VIZ_FRAME_INTERVAL_MS = 32; // ~30fps crisp visualizer pacing
+
+  function isMusicWindowVisible(w) {
+    if (!w || !w.el || !w.el.isConnected || w.el.hidden) return false;
+    if (w.min || w.hidden) return false;
+    if (typeof visible === "function" && !visible(w)) return false;
+    return true;
+  }
+
+  function dropVizEntry(canvas) {
+    const entry = vizEntries.get(canvas);
+    if (!entry) return;
+    try { entry.observer?.disconnect?.(); } catch {}
+    vizEntries.delete(canvas);
+  }
+
+  function clearAllVizEntries() {
+    for (const canvas of [...vizEntries.keys()]) dropVizEntry(canvas);
+  }
+
+  function hasVisibleRadioCanvas() {
+    if (typeof document !== "undefined" && document.hidden) return false;
+    for (const entry of vizEntries.values()) {
+      if (entry.canvas.isConnected && isMusicWindowVisible(entry.win)) return true;
+    }
+    return false;
+  }
+
+  function watchMusicWindow(w) {
+    if (!w?.el || winVisObservers.has(w.el) || typeof MutationObserver !== "function") return;
+    const winEl = w.el;
+    const obs = new MutationObserver(() => {
+      if (!winEl.isConnected) {
+        obs.disconnect();
+        winVisObservers.delete(winEl);
+        syncVizCanvases();
+        if (!hasVisibleRadioCanvas()) stopVisualizerLoop();
+        return;
+      }
+      if (!winEl.hidden && radioState.playing) {
+        syncVizCanvases();
+        if (hasVisibleRadioCanvas() && !rafId) startVisualizerLoop();
+      } else if (winEl.hidden && !hasVisibleRadioCanvas()) {
+        stopVisualizerLoop();
+      }
+    });
+    obs.observe(winEl, { attributes: true, attributeFilter: ["hidden"] });
+    winVisObservers.set(winEl, obs);
+  }
+
+  function syncVizCanvases() {
+    for (const [canvas, entry] of vizEntries) {
+      if (!canvas.isConnected || !entry.win?.el?.isConnected) {
+        dropVizEntry(canvas);
+      }
+    }
+    if (typeof document === "undefined") return;
+    for (const w of getMusicWindows()) {
+      if (!w?.el || !w.el.isConnected) continue;
+      watchMusicWindow(w);
+      const canvas = w.el.querySelector("canvas.radio-viz");
+      if (!canvas || !canvas.isConnected) continue;
+      let entry = vizEntries.get(canvas);
+      if (!entry) {
+        const ctx = typeof canvas.getContext === "function" ? canvas.getContext("2d") : null;
+        const rect = typeof canvas.getBoundingClientRect === "function" ? canvas.getBoundingClientRect() : null;
+        const cssW = Math.max(120, Math.round(rect?.width || canvas.clientWidth || 320));
+        const cssH = Math.max(44, Math.round(rect?.height || canvas.clientHeight || 68));
+        entry = { win: w, canvas, ctx, cssW, cssH, grad: null, gradKey: "", observer: null };
+        if (typeof ResizeObserver === "function") {
+          const ro = new ResizeObserver(entries => {
+            const last = entries[entries.length - 1];
+            if (!last?.contentRect) return;
+            const nw = Math.max(120, Math.round(last.contentRect.width || 320));
+            const nh = Math.max(44, Math.round(last.contentRect.height || 68));
+            if (nw !== entry.cssW || nh !== entry.cssH) {
+              entry.cssW = nw;
+              entry.cssH = nh;
+              entry.grad = null;
+              entry.gradKey = "";
+              if (!radioState.playing && isMusicWindowVisible(entry.win)) {
+                drawIdleVisualizers();
+              }
+            }
+          });
+          ro.observe(canvas);
+          entry.observer = ro;
+        }
+        vizEntries.set(canvas, entry);
+      } else {
+        entry.win = w;
+      }
+    }
+  }
+
   function stopVisualizerLoop() {
     if (rafId && typeof cancelAnimationFrame === "function") {
       cancelAnimationFrame(rafId);
     }
     rafId = 0;
-  }
-
-  function findRadioCanvases() {
-    if (typeof document === "undefined") return [];
-    const list = [];
-    for (const w of getMusicWindows()) {
-      if (!w?.el || !w.el.isConnected) continue;
-      const canvas = w.el.querySelector("canvas.radio-viz");
-      if (canvas && canvas.isConnected) list.push(canvas);
-    }
-    return list;
+    lastVizTs = 0;
   }
 
   function drawRoundedBar(ctx, x, y, w, h, r) {
@@ -1248,21 +1336,23 @@ const _radioPro = (() => {
     ctx.fill();
   }
 
-  function paintCanvas(canvas, levels, peaks, isLive) {
-    if (!canvas || typeof canvas.getContext !== "function") return;
+  function paintEntry(entry, levels, peaks, isLive) {
+    const { canvas } = entry;
+    const ctx = entry.ctx || (typeof canvas.getContext === "function" ? (entry.ctx = canvas.getContext("2d")) : null);
+    if (!ctx) return;
+
     const dpr = Math.min(typeof window !== "undefined" ? (window.devicePixelRatio || 1) : 1, 2);
-    const rect = typeof canvas.getBoundingClientRect === "function" ? canvas.getBoundingClientRect() : null;
-    const cssW = Math.max(120, Math.round(rect?.width || canvas.clientWidth || 320));
-    const cssH = Math.max(44, Math.round(rect?.height || canvas.clientHeight || 68));
+    const cssW = entry.cssW || 320;
+    const cssH = entry.cssH || 68;
     const targetW = Math.round(cssW * dpr);
     const targetH = Math.round(cssH * dpr);
     if (canvas.width !== targetW || canvas.height !== targetH) {
       canvas.width = targetW;
       canvas.height = targetH;
+      entry.grad = null;
+      entry.gradKey = "";
     }
 
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
     ctx.save();
     ctx.scale(dpr, dpr);
     ctx.clearRect(0, 0, cssW, cssH);
@@ -1275,30 +1365,40 @@ const _radioPro = (() => {
     const barW = Math.max(2.5, (innerW - gap * (BAR_COUNT - 1)) / BAR_COUNT);
     const radius = Math.min(4, barW / 2);
 
-    const grad = ctx.createLinearGradient(0, cssH - padY, 0, padY);
-    if (isLive) {
-      grad.addColorStop(0, radioState.accent2 || "#fa355c");
-      grad.addColorStop(0.55, radioState.accent || "#ff7b54");
-      grad.addColorStop(1, "#ffffff");
-    } else {
-      grad.addColorStop(0, "rgba(255,255,255,0.22)");
-      grad.addColorStop(1, "rgba(255,255,255,0.42)");
+    const gKey = isLive
+      ? `1|${cssH}|${radioState.accent2 || "#fa355c"}|${radioState.accent || "#ff7b54"}`
+      : `0|${cssH}`;
+    if (entry.gradKey !== gKey || !entry.grad) {
+      const grad = ctx.createLinearGradient(0, cssH - padY, 0, padY);
+      if (isLive) {
+        grad.addColorStop(0, radioState.accent2 || "#fa355c");
+        grad.addColorStop(0.55, radioState.accent || "#ff7b54");
+        grad.addColorStop(1, "#ffffff");
+      } else {
+        grad.addColorStop(0, "rgba(255,255,255,0.22)");
+        grad.addColorStop(1, "rgba(255,255,255,0.42)");
+      }
+      entry.grad = grad;
+      entry.gradKey = gKey;
     }
 
+    ctx.fillStyle = entry.grad;
     for (let i = 0; i < BAR_COUNT; i++) {
       const lv = Math.max(0.06, Math.min(1, levels[i]));
       const h = Math.max(4, lv * innerH);
       const x = padX + i * (barW + gap);
       const y = cssH - padY - h;
-
-      ctx.fillStyle = grad;
       drawRoundedBar(ctx, x, y, barW, h, radius);
+    }
 
-      if (isLive) {
+    if (isLive) {
+      ctx.fillStyle = "rgba(255,255,255,0.85)";
+      for (let i = 0; i < BAR_COUNT; i++) {
+        const lv = Math.max(0.06, Math.min(1, levels[i]));
         const pk = Math.max(lv, Math.min(1, peaks[i]));
         const py = cssH - padY - pk * innerH - 2.5;
         if (py >= padY - 1 && pk > 0.14) {
-          ctx.fillStyle = "rgba(255,255,255,0.85)";
+          const x = padX + i * (barW + gap);
           drawRoundedBar(ctx, x, py, barW, 2, 1);
         }
       }
@@ -1307,6 +1407,7 @@ const _radioPro = (() => {
   }
 
   function drawIdleVisualizers() {
+    syncVizCanvases();
     const idle = new Float32Array(BAR_COUNT);
     for (let i = 0; i < BAR_COUNT; i++) {
       const arch = Math.sin(((i + 0.5) / BAR_COUNT) * Math.PI);
@@ -1314,25 +1415,47 @@ const _radioPro = (() => {
       barLevels[i] = idle[i];
       barPeaks[i] = idle[i];
     }
-    for (const c of findRadioCanvases()) {
-      paintCanvas(c, idle, idle, false);
+    for (const entry of vizEntries.values()) {
+      if (isMusicWindowVisible(entry.win)) {
+        paintEntry(entry, idle, idle, false);
+      }
     }
   }
 
   function renderVizFrame(ts) {
     rafId = 0;
+    if (typeof document !== "undefined" && document.hidden) return;
     if (!radioState.playing) {
       drawIdleVisualizers();
       return;
     }
 
-    const canvases = findRadioCanvases();
-    if (!canvases.length) return;
+    // Collect currently visible cached canvas entries (zero DOM queries / layout reads!)
+    const activeEntries = [];
+    for (const [canvas, entry] of vizEntries) {
+      if (!canvas.isConnected || !entry.win?.el?.isConnected) {
+        dropVizEntry(canvas);
+        continue;
+      }
+      if (isMusicWindowVisible(entry.win)) {
+        activeEntries.push(entry);
+      }
+    }
+    if (!activeEntries.length) return;
+
+    const reduced = isReducedMotion();
+    const nowTs = typeof ts === "number" ? ts : (typeof performance !== "undefined" ? performance.now() : Date.now());
+    if (!reduced && lastVizTs && (nowTs - lastVizTs) < VIZ_FRAME_INTERVAL_MS) {
+      if (typeof requestAnimationFrame === "function") {
+        rafId = requestAnimationFrame(renderVizFrame);
+      }
+      return;
+    }
+    lastVizTs = nowTs;
 
     syncAudioGain(false);
-    const reduced = isReducedMotion();
     const volScale = getSoundLevel() > 0 ? Math.max(0.35, getSoundLevel() / 100) : 0.08;
-    const t = (ts || Date.now()) * 0.001;
+    const t = nowTs * 0.001;
 
     let hasFftSignal = false;
     if (analyser && freqData && typeof analyser.getByteFrequencyData === "function") {
@@ -1371,11 +1494,11 @@ const _radioPro = (() => {
       const next = target > prev ? prev + (target - prev) * 0.42 : prev + (target - prev) * 0.14;
       barLevels[i] = next;
       if (next >= barPeaks[i]) barPeaks[i] = next;
-      else barPeaks[i] = Math.max(next, barPeaks[i] - 0.012);
+      else barPeaks[i] = Math.max(next, barPeaks[i] - 0.018);
     }
 
-    for (const c of canvases) {
-      paintCanvas(c, barLevels, barPeaks, true);
+    for (const entry of activeEntries) {
+      paintEntry(entry, barLevels, barPeaks, true);
     }
 
     if (!reduced && typeof requestAnimationFrame === "function") {
@@ -1385,10 +1508,12 @@ const _radioPro = (() => {
 
   function startVisualizerLoop() {
     stopVisualizerLoop();
+    syncVizCanvases();
     if (!radioState.playing) {
       drawIdleVisualizers();
       return;
     }
+    if (!hasVisibleRadioCanvas()) return;
     if (typeof requestAnimationFrame === "function") {
       rafId = requestAnimationFrame(renderVizFrame);
     } else {
@@ -2141,7 +2266,8 @@ const _radioPro = (() => {
     const root = win.el.querySelector(".radio-view");
     if (!root) {
       // Not on the radio tab right now: pause visualizer rAF to avoid idle CPU usage
-      stopVisualizerLoop();
+      syncVizCanvases();
+      if (!hasVisibleRadioCanvas()) stopVisualizerLoop();
       return;
     }
 
@@ -2161,6 +2287,7 @@ const _radioPro = (() => {
     searchTimer = null;
     fetchSeq++;
     stopAudio(false);
+    clearAllVizEntries();
     if (dirState.status === "loading") {
       dirState.status = "idle";
     }
@@ -2180,13 +2307,22 @@ const _radioPro = (() => {
   // ---------- Reactive Host Sync (Volume / Balance / Mute / Audio Route / Enter) ----------
 
   if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        stopVisualizerLoop();
+      } else if (radioState.playing) {
+        syncVizCanvases();
+        if (hasVisibleRadioCanvas()) startVisualizerLoop();
+      }
+    });
+
     document.addEventListener("input", e => {
       const el = e.target;
       const key = el?.dataset?.input;
       if (key === "volume" || key === "balance" || el?.matches?.("[data-audio-mute]")) {
         syncAudioGain(false);
-        // Sync footer percent/icon if radio is open and event originated outside radio footer
-        if (!el.closest?.(".radio-footer")) {
+        // Volume/balance inputs already patch shared percent/icon/slider controls via updateSoundLevel()
+        if (key !== "volume" && key !== "balance" && !el.closest?.(".radio-footer")) {
           patchFooterOnly();
         }
       }

@@ -37,13 +37,14 @@ function statusItems(p){
   return focus+visible.map(key=>buttons[key]).join("")+siriBtn;
 }
 document.addEventListener("pointermove",e=>{
-  if(!document.body.classList.contains("hide-menu")||e.clientY>36){
-    bar.classList.remove("edge-open");
+  if(!document.body.classList.contains("hide-menu"))return;
+  if(e.clientY>36){
+    if(bar.classList.contains("edge-open"))bar.classList.remove("edge-open");
   }else if(e.clientY<=2&&!e.buttons&&!modalType&&board.hidden){
-    bar.classList.add("edge-open");
+    if(!bar.classList.contains("edge-open"))bar.classList.add("edge-open");
   }
 });
-window.addEventListener("blur",()=>bar.classList.remove("edge-open"));
+window.addEventListener("blur",()=>{if(bar.classList.contains("edge-open"))bar.classList.remove("edge-open");});
 function barHidden(full){
   const mode=data.prefs.menuVisibility;
   return mode==="always"||mode==="desktop"&&!full||mode==="fullscreen"&&full;
@@ -192,6 +193,7 @@ function powerKeys(e,key){
 function cancelMenuTracking(){
   menuPressed=null;ignoreMenuClick=false;statusDrag=null;
   bar.classList.remove("arranging");
+  for(const el of $$(".insert",bar))el.classList.remove("insert");
 }
 function handleMenuNavigation(e,key,cmd){
   if(cmd&&(key==="?"||e.code==="Slash"&&e.shiftKey||key==="/"&&active!=="finder")){e.preventDefault();barMenu("help");return true;}

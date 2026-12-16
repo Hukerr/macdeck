@@ -1,8 +1,8 @@
 "use strict";
 
 const siriDefaultPrefs = {
-  aiProvider: "dmxapi",
-  aiBaseUrl: "https://www.dmxapi.cn/v1/chat/completions",
+  aiProvider: "openai",
+  aiBaseUrl: "https://api.openai.com/v1/chat/completions",
   aiModel: "gpt-4o-mini",
   aiEnabled: false,
   aiAllowActions: true
@@ -14,14 +14,6 @@ const _siriPro = (() => {
   const AI_CONTEXT_MSGS = 8;
 
   const AI_PROVIDERS = [
-    {
-      id: "dmxapi",
-      label: "DMXAPI",
-      url: "https://www.dmxapi.cn/v1/chat/completions",
-      model: "gpt-4o-mini",
-      needsKey: true,
-      note: "一站式多模型中转，支持 GPT / Claude / Gemini / DeepSeek"
-    },
     {
       id: "openai",
       label: "OpenAI",
@@ -55,6 +47,7 @@ const _siriPro = (() => {
       note: "任意支持 /v1/chat/completions 的 HTTPS 接口"
     }
   ];
+  const VALID_PROVIDER_IDS = new Set(AI_PROVIDERS.map(item => item.id));
 
   const QUICK_CHIPS = [
     "切换深色模式",
@@ -238,6 +231,20 @@ const _siriPro = (() => {
     data.prefs ??= {};
     for (const [k, v] of Object.entries(siriDefaultPrefs)) {
       if (data.prefs[k] === undefined) data.prefs[k] = v;
+    }
+    // Gracefully migrate removed/unknown legacy provider IDs (e.g. from v14.1.0) without losing saved endpoints
+    if (!VALID_PROVIDER_IDS.has(data.prefs.aiProvider)) {
+      const savedUrl = String(data.prefs.aiBaseUrl || "").trim();
+      const matched = savedUrl && AI_PROVIDERS.find(item => item.url && item.url === savedUrl);
+      if (matched) {
+        data.prefs.aiProvider = matched.id;
+      } else if (savedUrl) {
+        data.prefs.aiProvider = "custom";
+      } else {
+        data.prefs.aiProvider = siriDefaultPrefs.aiProvider;
+        data.prefs.aiBaseUrl = siriDefaultPrefs.aiBaseUrl;
+        if (!String(data.prefs.aiModel || "").trim()) data.prefs.aiModel = siriDefaultPrefs.aiModel;
+      }
     }
     // Defensive scrub: never allow secret keys inside data.prefs
     if (Object.hasOwn(data.prefs, "aiApiKey")) delete data.prefs.aiApiKey;
@@ -2518,7 +2525,7 @@ const _siriPro = (() => {
       <div class="siri-group siri-form-group">
         <label class="siri-field">
           <span><b>API 接口地址 (Base URL)</b><small>外部接口须为 https://；本地 Ollama 使用 http://127.0.0.1:11434/v1/chat/completions</small></span>
-          <input type="url" data-input="siriBaseUrl" value="${safeEsc(p.aiBaseUrl)}" placeholder="https://www.dmxapi.cn/v1/chat/completions" spellcheck="false" autocomplete="off">
+          <input type="url" data-input="siriBaseUrl" value="${safeEsc(p.aiBaseUrl)}" placeholder="https://api.openai.com/v1/chat/completions" spellcheck="false" autocomplete="off">
         </label>
         <label class="siri-field">
           <span><b>模型名称 (Model)</b><small>例如 gpt-4o-mini、deepseek-chat、qwen2.5:7b</small></span>
@@ -2878,7 +2885,7 @@ const _siriPro = (() => {
     // Deliberately avoids legacy rank-sensitive keywords (e.g. 任务管理器, 备份, 声音, 网络, 外观).
     settingTopics.push(
       ["siri", "Apple 智能与 Siri", "siri apple intelligence 语音助手 智能助手", "siriOpen"],
-      ["siri", "AI 模型与 API 密钥", "dmxapi openai deepseek ollama llm 大模型 apikey", "siriBaseUrl"],
+      ["siri", "AI 模型与 API 密钥", "openai deepseek ollama custom llm 大模型 apikey", "siriBaseUrl"],
       ["siri", "写作工具", "writing tools 润色 校对 改写 摘要 要点", "siriDemoWriting"],
       ["siri", "允许 AI 执行桌面指令", "ai 桌面指令 自动化 macdeck action", "siriToggle:aiAllowActions"]
     );

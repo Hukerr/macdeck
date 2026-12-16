@@ -78,11 +78,12 @@ function refreshTimedSettings(now=new Date()){
   const detail=$("[data-control-detail]",pop);
   if(detail&&["focus","display"].includes(detail.dataset.controlDetail))controlDetail(detail.dataset.controlDetail,!!$("[data-do=controlBack]",pop));
 }
+const focusTimeFmt=new Intl.DateTimeFormat("zh-CN",{hour:"2-digit",minute:"2-digit"});
 function quickFocusPane(){
   const p=data.prefs;
   const modes=Object.entries(focusModes()).map(([id,mode])=>{
     const selected=p.focus&&p.focusMode===id;
-    const time=selected&&p.focusUntil?new Date(p.focusUntil).toLocaleTimeString("zh-CN",{hour:"2-digit",minute:"2-digit"}):"";
+    const time=selected&&p.focusUntil?focusTimeFmt.format(new Date(p.focusUntil)):"";
     return `<div class="focus-row">
       <button data-do="chooseFocus:${id}" aria-pressed="${selected}">
         <i>${icon(mode.glyph)}</i><span>${esc(mode.name)}${time?`<small>直到 ${time}</small>`:""}</span>${selected?icon("check",14):""}</button>
@@ -222,5 +223,16 @@ document.addEventListener("change",e=>{
     noticeOptions(s.noticeEdit).banner=e.target.value;releaseHiddenBanner();save();signal("bannerStyle",e.target.value);
   }
 });
-setInterval(()=>refreshTimedSettings(),5000);
-document.addEventListener("visibilitychange",()=>refreshTimedSettings());
+let focusCheckTimer=0;
+function syncFocusTimer(){
+  if(document.hidden){
+    if(focusCheckTimer){clearInterval(focusCheckTimer);focusCheckTimer=0;}
+    return;
+  }
+  if(!focusCheckTimer)focusCheckTimer=setInterval(()=>{if(!document.hidden)refreshTimedSettings();},15000);
+}
+syncFocusTimer();
+document.addEventListener("visibilitychange",()=>{
+  syncFocusTimer();
+  if(!document.hidden)refreshTimedSettings();
+});

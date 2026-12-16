@@ -88,11 +88,11 @@ body:has(#coach:not([hidden])) .folder-display .sheet{margin-left:0;margin-right
 .tag-colors [aria-pressed=true]{outline:2px solid var(--tag);outline-offset:3px}
 .inspector [role=alert],.tag-editor [role=alert]{color:#d94736}
 .inspector article{padding-bottom:6px}
-.inspector article>header{position:sticky;top:-12px;z-index:2;backdrop-filter:blur(18px);background:var(--frost);margin:-12px -16px 0;padding:9px 15px;border-bottom:1px solid var(--stroke)}
+.inspector article>header{position:sticky;top:-12px;z-index:2;backdrop-filter:blur(12px);background:var(--frost);margin:-12px -16px 0;padding:9px 15px;border-bottom:1px solid var(--stroke)}
 .inspector summary{cursor:default}
 .inspector p strong{font-weight:400;min-width:0}
 .inspector .soft{margin:6px 0 0 88px;height:25px;border-radius:15px;font-size:12px}
-.inspector article>footer{display:flex;gap:8px;align-items:center;justify-content:flex-end;position:sticky;bottom:-6px;background:var(--frost);backdrop-filter:blur(15px);padding:8px 10px;margin-inline:-16px;border-top:1px solid var(--stroke)}
+.inspector article>footer{display:flex;gap:8px;align-items:center;justify-content:flex-end;position:sticky;bottom:-6px;background:var(--frost);backdrop-filter:blur(12px);padding:8px 10px;margin-inline:-16px;border-top:1px solid var(--stroke)}
 .inspector article>footer button{height:28px;font-size:13px}
 .inspector label{display:flex;margin:7px 2px 0;gap:6px;font-size:13px;align-items:center}
 .inspector input[name=fileName],.inspector textarea{width:100%;font-size:13px}

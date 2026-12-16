@@ -38,9 +38,23 @@ function noteTagButtons(s){
     `<button data-do="noteTag:${esc(tag)}" aria-pressed="${active.includes(tag)}">#${esc(tag)}</button>`).join("");
   return `<h4>标签</h4><div class="tag-cloud"><button data-do="allNoteTags" aria-pressed="${!!s.tagged&&!active.length}">所有标签</button>${chips}</div>`;
 }
-function updateNoteTags(w){
+const noteTagTimers=new WeakMap();
+function flushNoteTags(w){
+  if(!w?.el?.isConnected)return;
+  const pending=noteTagTimers.get(w);
+  if(pending){clearTimeout(pending);noteTagTimers.delete(w);}
   const html=noteTagButtons(w.state);
   for(const pane of $$(".note-tags",w.el))if(pane.innerHTML!==html)pane.innerHTML=html;
+}
+function updateNoteTags(w,immediate=false){
+  if(!w?.el)return;
+  if(immediate){flushNoteTags(w);return;}
+  const prev=noteTagTimers.get(w);
+  if(prev)clearTimeout(prev);
+  noteTagTimers.set(w,setTimeout(()=>{
+    noteTagTimers.delete(w);
+    flushNoteTags(w);
+  },180));
 }
 function noteInView(n,s){
   if(s.recentlyDeleted)return !!n.deleted;
@@ -55,6 +69,8 @@ function clearNoteFilters(s){
   Object.assign(s,{noteQuery:"",noteTags:[],tagged:false,recentlyDeleted:false,folder:"all",noteMatch:0});
 }
 function chooseNoteTag(w,tag){
+  const pending=noteTagTimers.get(w);
+  if(pending){clearTimeout(pending);noteTagTimers.delete(w);}
   const s=w.state;
   const selected=new Set(s.noteTags);
   clearNoteFilters(s);
@@ -84,6 +100,8 @@ function filterNotes(w,query){
   $(".note-no-results",w.el).hidden=!!count||!needle;
 }
 function showNote(w,id){
+  const pending=noteTagTimers.get(w);
+  if(pending){clearTimeout(pending);noteTagTimers.delete(w);}
   w.state.note=id;
   w.state.noteMatch=0;
   draw(w);restoreTyping(w);
@@ -173,8 +191,10 @@ function visitNote(w,id,direction="open"){
   signal("linkedNote",direction,id);
 }
 function quickLinkText(field){
-  const prefix=field.isContentEditable?getSelection().anchorNode?.data?.slice(0,getSelection().anchorOffset):
-    field.value.slice(0,field.selectionStart);
+  const raw=field.isContentEditable?getSelection().anchorNode?.data:field.value;
+  if(!raw||(!raw.includes(">>")&&!raw.includes("》》")))return null;
+  const prefix=field.isContentEditable?raw.slice(0,getSelection().anchorOffset):
+    raw.slice(0,field.selectionStart);
   return prefix?.match(/(?:>>|》》)([^>\n》]{0,60})$/u);
 }
 function otherNotes(w,query=""){
@@ -358,6 +378,12 @@ function noteKeys(w,e,key,cmd){
 }
 document.addEventListener("input",e=>{
   if(e.target.matches(".notes .editor")&&!e.isComposing)suggestNoteLink(getWin(e.target),e.target);
+});
+document.addEventListener("focusout",e=>{
+  if(e.target?.matches?.(".notes .editor")){
+    const w=getWin(e.target);
+    if(w&&noteTagTimers.has(w))flushNoteTags(w);
+  }
 });
 document.addEventListener("click",e=>{
   const target=e.target.closest(".notes .tick-control,.notes [data-note-id]");

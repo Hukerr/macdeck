@@ -69,7 +69,7 @@ const connectedLessons=[
     ["livePref:tempUnit","把「温度单位」切换为「°F」，留意它会与天气应用和小组件同步；离开课堂后也可点下方「重新运行设置助理」调整模式。","liveTempUnit:F"],
     ["page:siri","在左侧栏点击「Apple 智能与 Siri」，了解本地引擎与 AI 模型预设。","page:siri"],
     ["siriPref:aiProvider","在「服务商预设」点「本地 Ollama」，观察下方接口地址与模型名自动填入本机免密钥配置。","siriPreset:ollama"],
-    ["siriPref:aiProvider","再点「DMXAPI」切回多模型预设，记住 API 密钥仅存于本机浏览器，绝不写入练习快照。","siriPreset:dmxapi"],
+    ["siriPref:aiProvider","再点「OpenAI」切回默认预设，记住 API 密钥仅存于本机浏览器，绝不写入练习快照。","siriPreset:openai"],
     ["siriTestAi:classroom","向下滚动点击「测试 AI 连接」，确认课堂沙盒会自动拦截外部 AI 请求以保障离线稳定。","siriTestAi"]
   ],"所有实时联网、硬件遥测与外部 AI 开关都在进入课堂时自动隔离；回到自由桌面后，你可随时在系统设置中按需开启。"]
 ];
@@ -114,9 +114,9 @@ function validConnectedStep(event,value,context,steps){
   if(event==="livePref"&&value==="searchEngine")return !!context&&context!=="bing";
   if(event==="livePref"&&value==="tempUnit")return context==="F";
   if(event==="siriPref"&&value==="aiProvider"){
-    const want=step===5?"ollama":"dmxapi";
+    const want=step===5?"ollama":"openai";
     if(context!==want){
-      toast(want==="ollama"?"请先点击「本地 Ollama」预设。":"请再点击「DMXAPI」预设切换回来。");
+      toast(want==="ollama"?"请先点击「本地 Ollama」预设。":"请再点击「OpenAI」预设切换回来。");
       return false;
     }
   }

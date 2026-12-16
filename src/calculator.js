@@ -704,11 +704,75 @@ const _calcPro = (() => {
     s.lastRepeat = null;
   }
 
+  function patchCalcDisplay(w, historyChanged = false) {
+    const s = ensureState(w);
+    if (!w?.el || (s.calcMode !== "basic" && s.calcMode !== "scientific")) {
+      draw(w);
+      return;
+    }
+    const outEl = $(".calc-output", w.el);
+    const exprEl = $(".calc-expr", w.el);
+    if (!outEl || !exprEl) {
+      draw(w);
+      return;
+    }
+    const valStr = String(s.value);
+    if (outEl.textContent !== valStr) outEl.textContent = valStr;
+    const expr = liveExprText(s);
+    if (exprEl.textContent !== expr) exprEl.textContent = expr;
+
+    const clr = clearKeyInfo(s);
+    const clrBtn = $("[data-calc-clear]", w.el);
+    if (clrBtn) {
+      const wantDo = "calc:" + clr.key;
+      if (clrBtn.dataset.do !== wantDo) {
+        clrBtn.dataset.do = wantDo;
+        if (s.calcMode === "basic") clrBtn.title = clr.key === "AC" ? "全部清除" : "清除当前输入";
+        const lbl = $(".calc-lbl", clrBtn) || clrBtn;
+        lbl.textContent = clr.label;
+      }
+    }
+
+    const activeOp = activeBinaryOp(s);
+    const wantOpDo = activeOp ? "calc:" + activeOp : "";
+    for (const b of $$(".calc-btn.op-active", w.el)) {
+      if (b.dataset.do !== wantOpDo) b.classList.remove("op-active");
+    }
+    if (wantOpDo) {
+      const opBtn = $(`.calc-btn[data-do="${wantOpDo}"]`, w.el);
+      if (opBtn && !opBtn.classList.contains("op-active")) opBtn.classList.add("op-active");
+    }
+
+    if (s.calcConvert) {
+      const convEl = $(".calc-conv-val", w.el);
+      if (convEl) {
+        const converted = computeConversion(s);
+        if (convEl.textContent !== converted) convEl.textContent = converted;
+      }
+    }
+
+    if (historyChanged && s.calcHistoryOpen) {
+      const listEl = $(".calc-hist-list", w.el);
+      if (listEl) {
+        const items = data.calcHistory || [];
+        listEl.innerHTML = items.length
+          ? items.map((item, i) => `
+              <button type="button" class="calc-hist-item" data-do="calcHistPick:${i}" title="点按回填 ${esc(item.result)}">
+                <span class="calc-hist-expr">${esc(item.expr)}</span>
+                <strong class="calc-hist-res">${esc(item.result)}</strong>
+              </button>`).join("")
+          : `<div class="calc-hist-empty">${icon("history", 26)}<b>暂无历史记录</b><small>按等号后的计算会保存在这里</small></div>`;
+        const clrHist = $(".calc-hist-clear", w.el);
+        if (clrHist) clrHist.disabled = !items.length;
+      }
+    }
+  }
+
   function handleBasicSciKey(w, k) {
     const s = ensureState(w);
     if (k === "AC") {
       resetCalcState(s);
-      draw(w);
+      patchCalcDisplay(w);
       return;
     }
     if (k === "C") {
@@ -719,7 +783,7 @@ const _calcPro = (() => {
         s.value = "0";
         s.unaryExpr = "";
       }
-      draw(w);
+      patchCalcDisplay(w);
       return;
     }
     if (s.value === "错误") {
@@ -770,7 +834,7 @@ const _calcPro = (() => {
     if (k === "Backspace") {
       if (s.justEvaluated) {
         resetCalcState(s);
-        draw(w);
+        patchCalcDisplay(w);
         return;
       }
       if (s.entry !== null && s.entry !== "") {
@@ -786,7 +850,7 @@ const _calcPro = (() => {
           s.value = s.entry;
         }
       }
-      draw(w);
+      patchCalcDisplay(w);
       return;
     }
 
@@ -818,7 +882,7 @@ const _calcPro = (() => {
       }
       s.entry = cur;
       s.value = cur;
-      draw(w);
+      patchCalcDisplay(w);
       return;
     }
 
@@ -834,7 +898,7 @@ const _calcPro = (() => {
         s.entry = cur + "e";
         s.value = s.entry;
       }
-      draw(w);
+      patchCalcDisplay(w);
       return;
     }
 
@@ -843,7 +907,7 @@ const _calcPro = (() => {
       if (s.entry !== null && /e([+-]?)\d*$/.test(s.entry)) {
         s.entry = s.entry.replace(/e([+-]?)(\d*)$/, (_, sign, digits) => "e" + (sign === "-" ? "+" : "-") + digits);
         s.value = s.entry;
-        draw(w);
+        patchCalcDisplay(w);
         return;
       }
       const v = currentNumeric(s);
@@ -858,7 +922,7 @@ const _calcPro = (() => {
         s.value = flipped;
         s.unaryExpr = "";
       }
-      draw(w);
+      patchCalcDisplay(w);
       return;
     }
 
@@ -882,7 +946,7 @@ const _calcPro = (() => {
       s.entry = formatted;
       s.value = formatted;
       s.unaryExpr = "";
-      draw(w);
+      patchCalcDisplay(w);
       return;
     }
 
@@ -900,7 +964,7 @@ const _calcPro = (() => {
       s.value = formatted;
       s.unaryExpr = k === "pi" ? "π" : k === "e" ? "e" : "";
       s.replaceEntry = true;
-      draw(w);
+      patchCalcDisplay(w);
       return;
     }
 
@@ -920,7 +984,7 @@ const _calcPro = (() => {
       s.tokens.push("(");
       s.entry = null;
       s.unaryExpr = "";
-      draw(w);
+      patchCalcDisplay(w);
       return;
     }
 
@@ -941,7 +1005,7 @@ const _calcPro = (() => {
       // Preview evaluated inner or full expression if balanced
       const preview = evalCalcTokens(s.tokens, s.deg);
       if (preview.ok) s.value = formatNumber(preview.value);
-      draw(w);
+      patchCalcDisplay(w);
       return;
     }
 
@@ -992,7 +1056,7 @@ const _calcPro = (() => {
       s.value = formatted;
       s.unaryExpr = formatted === "错误" ? "" : labelFn(rawLabel);
       s.replaceEntry = formatted !== "错误";
-      draw(w);
+      patchCalcDisplay(w);
       return;
     }
 
@@ -1006,7 +1070,7 @@ const _calcPro = (() => {
         s.unaryExpr = "";
         s.justEvaluated = false;
         s.lastRepeat = null;
-        draw(w);
+        patchCalcDisplay(w);
         return;
       }
       if (s.entry !== null && s.entry !== "") {
@@ -1026,7 +1090,7 @@ const _calcPro = (() => {
       } else {
         s.tokens.push(s.value || "0", k);
       }
-      draw(w);
+      patchCalcDisplay(w);
       return;
     }
 
@@ -1065,10 +1129,12 @@ const _calcPro = (() => {
       s.unaryExpr = "";
       s.justEvaluated = true;
 
+      let historyPushed = false;
       if (result !== "错误" && (evalTokens.length > 1 || exprLabel !== result)) {
         pushHistory(exprLabel, result, s.calcMode);
+        historyPushed = true;
       }
-      draw(w);
+      patchCalcDisplay(w, historyPushed);
       signal("calculate", String(s.value));
     }
   }
@@ -1580,6 +1646,8 @@ const _calcPro = (() => {
       </aside>`;
   }
 
+  const FX_TIME_FMT = new Intl.DateTimeFormat("zh-CN", { hour: "2-digit", minute: "2-digit" });
+
   function convertPanelMarkup(s) {
     if (!s.calcConvert || (s.calcMode !== "basic" && s.calcMode !== "scientific")) return "";
     const cat = CONV_CATS[s.calcConvCat] || CONV_CATS.currency;
@@ -1592,7 +1660,7 @@ const _calcPro = (() => {
     const converted = computeConversion(s);
     const fx = s.calcConvCat === "currency" && typeof weatherLiveRates === "function" ? weatherLiveRates() : null;
     const fxTag = fx?.live
-      ? ` · 实时汇率${fx.updatedAt ? " " + new Date(fx.updatedAt).toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" }) : ""}`
+      ? ` · 实时汇率${fx.updatedAt ? " " + FX_TIME_FMT.format(new Date(fx.updatedAt)) : ""}`
       : "";
     return `
       <div class="calc-conv-bar" aria-label="单位换算">
@@ -1636,7 +1704,7 @@ const _calcPro = (() => {
     const clr = clearKeyInfo(s);
     const keys = [
       { k: "Backspace", label: "⌫", cls: "fn", title: "退格" },
-      { k: clr.key, label: clr.label, cls: "fn", title: clr.key === "AC" ? "全部清除" : "清除当前输入" },
+      { k: clr.key, label: clr.label, cls: "fn", title: clr.key === "AC" ? "全部清除" : "清除当前输入", clear: true },
       { k: "%", label: "%", cls: "fn" },
       { k: "/", label: "÷", cls: "op" + (activeOp === "/" ? " op-active" : "") },
       { k: "7", label: "7", cls: "num" },
@@ -1657,7 +1725,7 @@ const _calcPro = (() => {
       { k: "=", label: "=", cls: "op eq" }
     ];
     return `<div class="calc-grid calc-basic-grid">${keys.map(b =>
-      `<button type="button" class="calc-btn ${b.cls}" data-do="calc:${b.k}"${b.title ? ` title="${esc(b.title)}"` : ""}>${b.label}</button>`
+      `<button type="button" class="calc-btn ${b.cls}" data-do="calc:${b.k}"${b.clear ? ' data-calc-clear="1"' : ""}${b.title ? ` title="${esc(b.title)}"` : ""}>${b.label}</button>`
     ).join("")}</div>`;
   }
 
@@ -1675,7 +1743,7 @@ const _calcPro = (() => {
       { k: "m-", label: "m−", cls: "sci" },
       { k: "mr", label: "mr", cls: "sci" + (memOn ? " sci-lit" : "") },
       { k: "Backspace", label: "⌫", cls: "fn", title: "退格" },
-      { k: clr.key, label: clr.label, cls: "fn" },
+      { k: clr.key, label: clr.label, cls: "fn", clear: true },
       { k: "%", label: "%", cls: "fn" },
       { k: "/", label: "÷", cls: "op" + (activeOp === "/" ? " op-active" : "") },
       // Row 2
@@ -1724,7 +1792,7 @@ const _calcPro = (() => {
       { k: "=", label: "=", cls: "op eq" }
     ];
     return `<div class="calc-grid calc-sci-grid">${rows.map(b =>
-      `<button type="button" class="calc-btn ${b.cls}" data-do="calc:${b.k}"${b.title ? ` title="${esc(b.title)}"` : ""}><span class="calc-lbl">${b.label}</span></button>`
+      `<button type="button" class="calc-btn ${b.cls}" data-do="calc:${b.k}"${b.clear ? ' data-calc-clear="1"' : ""}${b.title ? ` title="${esc(b.title)}"` : ""}><span class="calc-lbl">${b.label}</span></button>`
     ).join("")}</div>`;
   }
 

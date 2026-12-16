@@ -4,7 +4,7 @@
 
 #shade.setup-assistant{
   background:rgba(12,18,34,.38);
-  backdrop-filter:blur(18px) saturate(145%);
+  backdrop-filter:blur(14px) saturate(135%);
   padding:16px;
 }
 
@@ -14,6 +14,7 @@
   display:flex;
   flex-direction:column;
   overflow:hidden;
+  contain:layout style paint;
   border-radius:26px;
   padding:0;
   background:var(--frost);

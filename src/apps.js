@@ -260,8 +260,10 @@ function appView(w) {
       <input data-input="chat" class="messagebox" placeholder="输入练习信息，回车发送" aria-label="信息"></section></div>`;
   }
 }
+let sizeDragRaf=0;
 function updatePrefs(key,value){
   const p=data.prefs;
+  const prevVolGlyph=key==="volume"?volumeGlyph():"";
   if(key==="focus")resetFocusTimer(value);
   p[key]=value;
   if(key==="volume")p.muted=false;
@@ -283,9 +285,31 @@ function updatePrefs(key,value){
   if(["volume","balance","muted"].includes(key))updateSoundLevel();
   if(key==="micLevel")updateMicMeter();
   const sliding=["size","brightness","volume","balance","micLevel","alertLevel","warmth"].includes(key);
-  if(sliding&&key!=="size"){
-    if(key==="brightness"||key==="warmth")applyDisplay();
-    if(key==="volume")drawBar();
+  if(sliding){
+    if(key==="brightness"){
+      const dim=p.lowPower==="always"||p.lowPower==="battery"&&p.unplugged;
+      byId("dim").style.opacity=Math.min(.76,(100-p.brightness)/130+(dim?.1:0));
+      const bVal=String(p.brightness);
+      for(const item of $$("[data-input=brightness]"))if(item.value!==bVal)item.value=bVal;
+    }else if(key==="warmth"){
+      paintWarmth(p.night,p.warmth);
+    }else if(key==="volume"){
+      const nextVolGlyph=volumeGlyph();
+      if(p.showSound&&nextVolGlyph!==prevVolGlyph){
+        const barSound=$('[data-do="statusPane:sound"]',bar);
+        if(barSound)barSound.innerHTML=icon(nextVolGlyph);
+        else drawBar();
+      }
+    }else if(key==="size"){
+      dock.style.setProperty("--dock-size",p.size+"px");
+      if(!sizeDragRaf){
+        sizeDragRaf=requestAnimationFrame(()=>{
+          sizeDragRaf=0;
+          arrange();
+          drawDock();
+        });
+      }
+    }
   }else applySettings();
   save();
   for(const w of wins.values()) {
@@ -464,7 +488,8 @@ document.addEventListener("input",e=>{
       n.body=value;n.time=Date.now();
       refreshNoteLabel(w,n);
       save();
-      if(data.widgets.includes("notes"))drawWidgets();
+      if(typeof updateNotesWidgetPreview==="function")updateNotesWidgetPreview();
+      else if(data.widgets.includes("notes"))drawWidgets();
       if(value.trim())signal("write","notes",n.id);break;
     }
     case "text":
@@ -527,20 +552,79 @@ function enterField(input,w) {
 }
 
 
+let clockTimer=0,clockTimerMs=0;
+const clockObservers=new WeakMap();
+function visibleClockWins(){
+  const list=[];
+  for(const w of wins.values())if(w.app==="clock"&&visible(w)&&w.el?.isConnected)list.push(w);
+  return list;
+}
+function tickClockWindows(){
+  if(document.hidden){syncClockTimer();return;}
+  const list=visibleClockWins();
+  if(!list.length){syncClockTimer();return;}
+  const now=Date.now(),timeStr=new Date(now).toTimeString().slice(0,8);
+  let anyRunning=false;
+  for(const w of list){
+    const s=w.state;
+    const h1=$("h1",w.el);
+    if(h1&&h1.textContent!==timeStr)h1.textContent=timeStr;
+    if(s.started){
+      anyRunning=true;
+      const out=$("output",w.el);
+      const txt=((s.elapsed+now-s.started)/1000).toFixed(1)+" 秒";
+      if(out&&out.textContent!==txt)out.textContent=txt;
+    }
+  }
+  const wantMs=anyRunning?100:1000;
+  if(clockTimerMs!==wantMs)syncClockTimer();
+}
+function syncClockTimer(){
+  if(document.hidden){
+    if(clockTimer){clearInterval(clockTimer);clockTimer=0;clockTimerMs=0;}
+    return;
+  }
+  const list=visibleClockWins();
+  if(!list.length){
+    if(clockTimer){clearInterval(clockTimer);clockTimer=0;clockTimerMs=0;}
+    return;
+  }
+  const wantMs=list.some(w=>w.state.started)?100:1000;
+  if(clockTimer&&clockTimerMs===wantMs)return;
+  if(clockTimer)clearInterval(clockTimer);
+  clockTimerMs=wantMs;
+  clockTimer=setInterval(tickClockWindows,wantMs);
+}
+function watchClockWindow(w){
+  if(!w?.el||clockObservers.has(w)||typeof MutationObserver!=="function")return;
+  const obs=new MutationObserver(()=>{
+    if(!w.el.isConnected){obs.disconnect();clockObservers.delete(w);}
+    syncClockTimer();
+    if(visible(w)&&!document.hidden)tickClockWindows();
+  });
+  obs.observe(w.el,{attributes:true,attributeFilter:["hidden"]});
+  clockObservers.set(w,obs);
+}
+document.addEventListener("visibilitychange",()=>{
+  syncClockTimer();
+  if(!document.hidden&&visibleClockWins().length)tickClockWindows();
+});
+document.addEventListener("change",e=>{
+  if(e.target?.dataset?.input==="size"){
+    if(sizeDragRaf){cancelAnimationFrame(sizeDragRaf);sizeDragRaf=0;}
+    arrange();
+    drawDock();
+  }
+});
 function clockView(w) {
   const s=w.state;
   s.elapsed??=0;
+  watchClockWindow(w);
+  syncClockTimer();
   return titlebar("随行时钟")+`<div class="watch"><small>现在</small><h1>${new Date().toTimeString().slice(0,8)}</h1>
     <output>${((s.elapsed+(s.started?Date.now()-s.started:0))/1000).toFixed(1)} 秒</output>
     <div>${button("tickReset","复位","","复位","soft")} ${button("tick","秒表","",s.started?"停止":"开始计时","primary")}</div></div>`;
 }
-setInterval(()=>{
-  const w=recent("clock");
-  if(!w||!visible(w))return;
-  const s=w.state;
-  $("h1",w.el).textContent=new Date().toTimeString().slice(0,8);
-  if(s.started)$("output",w.el).textContent=((s.elapsed+Date.now()-s.started)/1000).toFixed(1)+" 秒";
-},100);
 
 
 function mailView(w){

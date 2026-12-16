@@ -9,13 +9,16 @@ function folderForNote(note){
 function noteFolders(){
   return [{id:"default",name:"备忘录"},...(data.noteFolders||[])];
 }
+const noteTimeFmtShort=new Intl.DateTimeFormat("zh-CN",{hour:"2-digit",minute:"2-digit"});
+const noteDateFmtShort=new Intl.DateTimeFormat("zh-CN",{month:"numeric",day:"numeric"});
+const noteTimeFmtFull=new Intl.DateTimeFormat("zh-CN",{month:"long",day:"numeric",year:"numeric",hour:"2-digit",minute:"2-digit"});
 function noteTime(time,short=false){
   const date=new Date(time);
   if(short){
-    if(today(date)===today())return date.toLocaleTimeString("zh-CN",{hour:"2-digit",minute:"2-digit"});
-    return date.toLocaleDateString("zh-CN",{month:"numeric",day:"numeric"});
+    if(today(date)===today())return noteTimeFmtShort.format(date);
+    return noteDateFmtShort.format(date);
   }
-  return date.toLocaleString("zh-CN",{month:"long",day:"numeric",year:"numeric",hour:"2-digit",minute:"2-digit"});
+  return noteTimeFmtFull.format(date);
 }
 function folderButtons(s){
   const list=[{id:"all",name:"所有备忘录"},...noteFolders(),{id:"trash",name:"最近删除"}];
@@ -69,20 +72,44 @@ function notesView(w){
       <div class="note-rows scroll">${rows}<p class="note-no-results" hidden>没有匹配项</p></div><small>${notes.length} 条备忘录</small></div>
     <section>${titlebar(title,controls)}${paper}${attachmentChips(note,!note?.deleted)}</section></div>`;
 }
+function updateNotesWidgetPreview(){
+  if(!data.widgets.includes("notes")&&!$(".w-notes"))return;
+  const boxes=$$(".w-notes");
+  if(!boxes.length){
+    if(data.widgets.includes("notes"))drawWidgets();
+    return;
+  }
+  const candidates=data.notes.filter(n=>!n.deleted);
+  const selected=candidates.find(n=>n.id===data.widgetNote)||candidates[0];
+  const text=selected?.body||"新建备忘录";
+  for(const box of boxes){
+    const p=$("p",box);
+    if(!p){drawWidgets();return;}
+    if(p.textContent!==text)p.textContent=text;
+  }
+}
 function refreshNoteLabel(w,note){
   updateNoteTags(w);
   const current=$(".note.current",w.el);
   if(!current)return;
-  const [title,...lines]=note.body.split("\n");
+  const nl=note.body.indexOf("\n");
+  const title=nl<0?note.body:note.body.slice(0,nl);
+  const rest=nl<0?"":note.body.slice(nl+1).replace(/\n/g," ");
   const label=$("b span",current);
   const name=title||note.attachments?.[0]?.name||"新建备忘录";
   if(label.textContent!==name){
     label.textContent=name;
     syncLinkedTitles(w,note);
   }
-  $("small",current).textContent=lines.join(" ")||(note.attachments?.length?note.attachments.length+" 个附件":"无附加文本");
-  $("time",current).textContent=noteTime(note.time,true);
-  $(".stamp",w.el).textContent=noteTime(note.time);
+  const sub=$("small",current);
+  const subText=rest||(note.attachments?.length?note.attachments.length+" 个附件":"无附加文本");
+  if(sub&&sub.textContent!==subText)sub.textContent=subText;
+  const timeEl=$("time",current);
+  const shortTime=noteTime(note.time,true);
+  if(timeEl&&timeEl.textContent!==shortTime)timeEl.textContent=shortTime;
+  const stamp=$(".stamp",w.el);
+  const fullTime=noteTime(note.time);
+  if(stamp&&stamp.textContent!==fullTime)stamp.textContent=fullTime;
 }
 function editNoteFolder(w,id){
   const folder=data.noteFolders?.find(f=>f.id===id);

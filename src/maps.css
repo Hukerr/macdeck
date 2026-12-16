@@ -1,7 +1,7 @@
 /* Apple Maps App — macOS Tahoe 26 Vector Map & Live Routing */
 
 .win.maps {
-  background: var(--veil);
+  background: transparent;
   color: var(--ink);
   overflow: hidden;
 }
@@ -33,17 +33,23 @@
   min-height: 0;
   min-width: 0;
   padding: 0 10px 10px;
-  background: rgba(244, 246, 252, .78);
+  background: var(--side-solid, color-mix(in srgb, var(--surface) 92%, transparent));
   border-right: 1px solid var(--stroke);
-  backdrop-filter: blur(32px) saturate(160%);
+  backdrop-filter: none;
   overflow: hidden;
 }
 
-body.dark .win.maps .maps-aside {
-  background: rgba(24, 26, 34, .84);
+.win.maps.front .maps-aside {
+  background: rgba(244, 246, 252, .80);
+  backdrop-filter: blur(16px) saturate(135%);
 }
 
-body.opaque .win.maps .maps-aside {
+body.dark .win.maps.front .maps-aside {
+  background: rgba(24, 26, 34, .85);
+}
+
+body.opaque .win.maps .maps-aside,
+body.opaque .win.maps.front .maps-aside {
   background: var(--surface);
   backdrop-filter: none;
 }
@@ -124,7 +130,7 @@ body.opaque .win.maps .maps-aside {
   border: 1px solid var(--stroke);
   border-radius: 12px;
   box-shadow: 0 12px 30px rgba(10, 18, 38, .24);
-  backdrop-filter: blur(28px) saturate(165%);
+  backdrop-filter: blur(14px) saturate(140%);
   padding: 4px;
   max-height: 236px;
   overflow: auto;
@@ -906,6 +912,7 @@ body.dark .maps-rs-tag.live {
   min-width: 0;
   min-height: 0;
   overflow: hidden;
+  contain: layout style paint;
 }
 
 .maps-canvas {
@@ -914,6 +921,7 @@ body.dark .maps-rs-tag.live {
   height: 100%;
   touch-action: none;
   cursor: grab;
+  contain: layout style paint;
 }
 
 .maps-canvas.dragging {
@@ -956,11 +964,10 @@ body.dark .maps-rs-tag.live {
 .maps-scale-pill,
 .maps-coord-pill {
   pointer-events: auto;
-  background: rgba(252, 253, 255, .86);
+  background: rgba(252, 253, 255, .93);
   color: #1f2430;
   border: 1px solid rgba(15, 23, 42, .12);
-  box-shadow: 0 4px 16px rgba(10, 18, 38, .15), inset 0 1px 0 rgba(255, 255, 255, .72);
-  backdrop-filter: blur(22px) saturate(160%);
+  box-shadow: 0 4px 14px rgba(10, 18, 38, .15), inset 0 1px 0 rgba(255, 255, 255, .75);
 }
 
 body.dark .maps-hud-pill,
@@ -971,10 +978,10 @@ body.dark .maps-coord-pill,
 .maps-main.style-satellite .maps-zoom-group,
 .maps-main.style-satellite .maps-scale-pill,
 .maps-main.style-satellite .maps-coord-pill {
-  background: rgba(18, 25, 40, .82);
+  background: rgba(18, 25, 40, .90);
   color: #f1f5f9;
   border-color: rgba(148, 163, 184, .24);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, .38), inset 0 1px 0 rgba(255, 255, 255, .1);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, .38), inset 0 1px 0 rgba(255, 255, 255, .1);
 }
 
 body.opaque .maps-hud-pill,
@@ -1088,8 +1095,9 @@ body.opaque .maps-coord-pill {
   background: rgba(252, 253, 255, .88);
   color: #1b202b;
   border: 1px solid rgba(255, 255, 255, .72);
-  box-shadow: 0 14px 36px rgba(10, 18, 38, .22), 0 0 0 .5px rgba(15, 23, 42, .1);
-  backdrop-filter: blur(28px) saturate(165%);
+  box-shadow: 0 12px 30px rgba(10, 18, 38, .22), 0 0 0 .5px rgba(15, 23, 42, .1);
+  backdrop-filter: blur(12px) saturate(135%);
+  contain: layout style paint;
   display: flex;
   flex-direction: column;
   gap: 6px;

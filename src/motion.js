@@ -38,13 +38,15 @@ function saveCorners(){
   closeModal();save();signal("corners");
 }
 function resetCorner(){
-  clearTimeout(cornerTimer);pendingCorner=null;
+  if(cornerTimer){clearTimeout(cornerTimer);cornerTimer=null;}
+  pendingCorner=null;
 }
 document.addEventListener("pointermove",e=>{
-  if(!data.prefs.corners||e.buttons||e.pointerType==="touch"||modalType||popupType)return resetCorner();
+  if(!data.prefs.corners)return;
+  if(e.buttons||e.pointerType==="touch"||modalType||popupType){if(pendingCorner!==null)resetCorner();return;}
   const x=e.clientX<5?0:e.clientX>=innerWidth-5?1:-1;
   const y=e.clientY<5?0:e.clientY>=innerHeight-5?1:-1;
-  if(x<0||y<0)return resetCorner();
+  if(x<0||y<0){if(pendingCorner!==null)resetCorner();return;}
   const index=x+2*y;
   if(index===pendingCorner)return;
   resetCorner();pendingCorner=index;
@@ -130,7 +132,6 @@ function flyWindow(w,start,end,reverse){
   holder.className="flying";
   holder.setAttribute("aria-hidden","true");
   Object.assign(holder.style,{left:start.x+"px",top:start.y+"px",width:start.width+"px",height:start.height+"px"});
-  document.body.append(holder);
   const useGenie=data.prefs.dockEffect==="genie"&&w.el.getElementsByTagName("*").length<380;
   const duration=useGenie?345:230;
   const reveal=reverse?w.el.animate([{opacity:0},{opacity:0,offset:.86},{opacity:1}],duration):null;
@@ -145,8 +146,12 @@ function flyWindow(w,start,end,reverse){
     const targetBreadth=horizontal?end.height:end.width;
     const travel=horizontal?end.left-start.left:end.top-start.top;
     const cross=horizontal?end.top-start.top:end.left-start.left;
-    const slices=14;
+    const slices=8;
+    const frameCount=16;
     const sliceSize=length/slices;
+    const template=buildMirrorTemplate(w,260);
+    const frag=document.createDocumentFragment();
+    const strips=[];
     for(let i=0;i<slices;i++){
       const strip=document.createElement("div");
       strip.className="flight-slice";
@@ -157,10 +162,11 @@ function flyWindow(w,start,end,reverse){
       const pane=document.createElement("div");
       pane.style[horizontal?"left":"top"]=-startOffset+"px";
       pane.style.width=start.width+"px";pane.style.height=start.height+"px";
-      strip.append(pane);holder.append(strip);mirror(w,pane);
+      mirror(w,pane,{template,width:start.width,height:start.height,scale:1});
+      strip.append(pane);frag.append(strip);
       const frames=[];
-      for(let frame=0;frame<=28;frame++){
-        const time=frame/28;
+      for(let frame=0;frame<=frameCount;frame++){
+        const time=frame/frameCount;
         const move=clamp((time-.15)/.85,0,1);
         const progress=move*move*(3-2*move);
         const size=1-(1-targetLength/length)*progress;
@@ -174,10 +180,16 @@ function flyWindow(w,start,end,reverse){
         const transform=curveMatrix(edge(lane),edge(lane+1),sliceSize,size,offset,horizontal);
         frames.push({transform,opacity:1-.84*Math.pow(time,10)});
       }
-      animations.push(strip.animate(frames,{duration,direction,fill:"both"}));
+      strips.push({strip,frames});
+    }
+    holder.append(frag);
+    document.body.append(holder);
+    for(let i=0;i<strips.length;i++){
+      animations.push(strips[i].strip.animate(strips[i].frames,{duration,direction,fill:"both"}));
     }
   }else{
-    mirror(w,holder);
+    mirror(w,holder,{width:start.width,height:start.height,scale:1,maxNodes:260});
+    document.body.append(holder);
     const dx=end.x+end.width/2-start.x-start.width/2,dy=end.y+end.height/2-start.y-start.height/2;
     const factor=Math.min(end.width/start.width,end.height/start.height);
     animations.push(holder.animate([{transform:"none",opacity:1},{transform:`translate(${dx}px,${dy}px) scale(${factor})`,opacity:.15}],

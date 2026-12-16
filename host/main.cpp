@@ -25,7 +25,9 @@
 #include <memory>
 #include <mutex>
 #include <sstream>
+#include <string_view>
 #include <thread>
+#include <unordered_map>
 #include <WebView2.h>
 
 using Microsoft::WRL::Callback;
@@ -35,6 +37,8 @@ namespace {
 constexpr wchar_t windowClass[] = L"MacPracticeRoomWin32";
 constexpr wchar_t title[] = L"MacDeck";
 constexpr wchar_t origin[] = L"https://mac-practice.invalid";
+constexpr std::wstring_view originView = origin;
+constexpr wchar_t originFilter[] = L"https://mac-practice.invalid/*";
 HWND window;
 ComPtr<ICoreWebView2Controller> controller;
 ComPtr<ICoreWebView2> view;
@@ -42,6 +46,11 @@ ComPtr<ICoreWebView2Environment> environment;
 WINDOWPLACEMENT previous{sizeof(WINDOWPLACEMENT)};
 bool fullscreen = false;
 bool closing = false;
+bool windowMinimized = false;
+bool hasLastBounds = false;
+RECT lastBounds{};
+int lastScaleRequest = -1;
+UINT lastScaleDpi = 0;
 
 struct Asset {
     const wchar_t* path;
@@ -51,6 +60,18 @@ struct Asset {
 constexpr Asset assets[] = {
 #include "assets.inc"
 };
+
+const std::unordered_map<std::wstring_view, const Asset*>& assetTable() {
+    static const auto table = [] {
+        std::unordered_map<std::wstring_view, const Asset*> map;
+        map.reserve(std::size(assets) * 2);
+        for (const auto& asset : assets) {
+            map.emplace(std::wstring_view(asset.path), &asset);
+        }
+        return map;
+    }();
+    return table;
+}
 
 void reportFailure(HRESULT hr) {
     wchar_t message[260];
@@ -77,11 +98,22 @@ void updateDesktopScale(const RECT& bounds) {
 }
 
 void resizeView() {
-    if (!controller) return;
+    if (!controller || windowMinimized || IsIconic(window)) return;
     RECT bounds{};
     GetClientRect(window, &bounds);
-    controller->put_Bounds(bounds);
-    updateDesktopScale(bounds);
+    if (bounds.right <= bounds.left || bounds.bottom <= bounds.top) return;
+    const auto dpi = GetDpiForWindow(window);
+    const bool boundsChanged = !hasLastBounds || !EqualRect(&bounds, &lastBounds);
+    if (boundsChanged) {
+        controller->put_Bounds(bounds);
+        lastBounds = bounds;
+        hasLastBounds = true;
+    }
+    if (boundsChanged || requestedDesktopScale != lastScaleRequest || dpi != lastScaleDpi) {
+        lastScaleRequest = requestedDesktopScale;
+        lastScaleDpi = dpi;
+        updateDesktopScale(bounds);
+    }
 }
 
 void toggleFullscreen() {
@@ -105,23 +137,43 @@ void toggleFullscreen() {
 HRESULT serve(ICoreWebView2*, ICoreWebView2WebResourceRequestedEventArgs* args) {
     ComPtr<ICoreWebView2WebResourceRequest> request;
     LPWSTR raw = nullptr;
-    if (FAILED(args->get_Request(&request)) || FAILED(request->get_Uri(&raw))) return E_FAIL;
-    std::wstring uri(raw);
-    CoTaskMemFree(raw);
+    if (FAILED(args->get_Request(&request)) || FAILED(request->get_Uri(&raw)) || !raw) return E_FAIL;
+    struct CoTaskMemGuard {
+        LPWSTR ptr;
+        ~CoTaskMemGuard() { CoTaskMemFree(ptr); }
+    } rawGuard{raw};
+
+    std::wstring_view uri(raw);
     const auto separator = uri.find_first_of(L"?#");
-    if (separator != std::wstring::npos) uri.resize(separator);
+    if (separator != std::wstring_view::npos) uri = uri.substr(0, separator);
     if (uri.rfind(L"blob:", 0) == 0 || uri.rfind(L"data:", 0) == 0) return S_OK;
+
     ComPtr<IStream> stream;
-    std::wstring headers = L"Cache-Control: no-store\r\nContent-Type: ";
-    for (const auto& asset : assets) {
-        if (uri != std::wstring(origin) + asset.path) continue;
-        const auto res = FindResourceW(nullptr, MAKEINTRESOURCEW(asset.id), RT_RCDATA);
-        if (!res) break;
-        auto ptr = static_cast<const BYTE*>(LockResource(LoadResource(nullptr, res)));
-        if (!ptr) break;
-        stream.Attach(SHCreateMemStream(ptr, SizeofResource(nullptr, res)));
-        headers += asset.mime;
-        break;
+    const Asset* matched = nullptr;
+    if (uri.size() > originView.size() && uri.compare(0, originView.size(), originView) == 0) {
+        const auto path = uri.substr(originView.size());
+        const auto& table = assetTable();
+        if (const auto it = table.find(path); it != table.end()) {
+            matched = it->second;
+        }
+    }
+
+    if (matched) {
+        if (const auto res = FindResourceW(nullptr, MAKEINTRESOURCEW(matched->id), RT_RCDATA)) {
+            if (const auto loaded = LoadResource(nullptr, res)) {
+                if (const auto ptr = static_cast<const BYTE*>(LockResource(loaded))) {
+                    stream.Attach(SHCreateMemStream(ptr, SizeofResource(nullptr, res)));
+                }
+            }
+        }
+    }
+
+    std::wstring headers;
+    if (stream && matched) {
+        headers = L"Cache-Control: public, max-age=31536000, immutable\r\nContent-Type: ";
+        headers += matched->mime;
+    } else {
+        headers = L"Cache-Control: no-store\r\nContent-Type: text/plain";
     }
     ComPtr<ICoreWebView2WebResourceResponse> response;
     const auto hr = environment->CreateWebResourceResponse(stream.Get(), stream ? 200 : 404,
@@ -213,9 +265,17 @@ HRESULT viewReady(HRESULT hr, ICoreWebView2Controller* created) {
         settings->put_IsZoomControlEnabled(FALSE);
         ComPtr<ICoreWebView2Settings3> keys;
         if (SUCCEEDED(settings.As(&keys))) keys->put_AreBrowserAcceleratorKeysEnabled(FALSE);
+        ComPtr<ICoreWebView2Settings4> forms;
+        if (SUCCEEDED(settings.As(&forms))) {
+            forms->put_IsPasswordAutosaveEnabled(FALSE);
+            forms->put_IsGeneralAutofillEnabled(FALSE);
+        }
+        ComPtr<ICoreWebView2Settings6> swipe;
+        if (SUCCEEDED(settings.As(&swipe))) swipe->put_IsSwipeNavigationEnabled(FALSE);
     }
+    (void)assetTable();
     EventRegistrationToken token{};
-    hr = view->AddWebResourceRequestedFilter(L"*", COREWEBVIEW2_WEB_RESOURCE_CONTEXT_ALL);
+    hr = view->AddWebResourceRequestedFilter(originFilter, COREWEBVIEW2_WEB_RESOURCE_CONTEXT_ALL);
     if (SUCCEEDED(hr)) hr = view->add_WebResourceRequested(
         Callback<ICoreWebView2WebResourceRequestedEventHandler>(serve).Get(), &token);
     if (SUCCEEDED(hr)) hr = view->add_WebMessageReceived(
@@ -228,9 +288,18 @@ HRESULT viewReady(HRESULT hr, ICoreWebView2Controller* created) {
                 if (browser::takeString(uri) != std::wstring(origin)+L"/index.html") event->put_Cancel(TRUE);
                 return S_OK;
             }).Get(), &token);
-    resizeView();
-    controller->put_IsVisible(TRUE);
-    controller->MoveFocus(COREWEBVIEW2_MOVE_FOCUS_REASON_PROGRAMMATIC);
+    if (windowMinimized || IsIconic(window)) {
+        windowMinimized = true;
+        controller->put_IsVisible(FALSE);
+        ComPtr<ICoreWebView2_19> memory;
+        if (SUCCEEDED(view.As(&memory))) {
+            memory->put_MemoryUsageTargetLevel(COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_LOW);
+        }
+    } else {
+        resizeView();
+        controller->put_IsVisible(TRUE);
+        controller->MoveFocus(COREWEBVIEW2_MOVE_FOCUS_REASON_PROGRAMMATIC);
+    }
     if (SUCCEEDED(hr)) hr = view->Navigate((std::wstring(origin) + L"/index.html").c_str());
     if (FAILED(hr)) reportFailure(hr);
     return S_OK;
@@ -259,9 +328,56 @@ LRESULT CALLBACK onWindow(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
         case telemetry::dispatchMsg:
             telemetry::flushMessages();
             return 0;
+        case WM_CLIPBOARDUPDATE:
+            telemetry::onClipboardUpdate();
+            return 0;
         case WM_SIZE:
-            for (auto& entry:browser::tabs) browser::position(*entry.second);
-            if (controller) controller->put_IsVisible(wParam != SIZE_MINIMIZED);
+            if (wParam == SIZE_MINIMIZED) {
+                if (!windowMinimized) {
+                    windowMinimized = true;
+                    telemetry::setWindowMinimized(true);
+                    browser::suspendAll(true);
+                    if (controller) controller->put_IsVisible(FALSE);
+                    if (view) {
+                        ComPtr<ICoreWebView2_19> memory;
+                        if (SUCCEEDED(view.As(&memory))) {
+                            memory->put_MemoryUsageTargetLevel(COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_LOW);
+                        }
+                        if (!closing) {
+                            ComPtr<ICoreWebView2_3> suspendable;
+                            if (SUCCEEDED(view.As(&suspendable))) {
+                                suspendable->TrySuspend(
+                                    Callback<ICoreWebView2TrySuspendCompletedHandler>(
+                                        [](HRESULT, BOOL isSuccessful) -> HRESULT {
+                                            if (isSuccessful && !windowMinimized && view) {
+                                                ComPtr<ICoreWebView2_3> s;
+                                                if (SUCCEEDED(view.As(&s))) s->Resume();
+                                            }
+                                            return S_OK;
+                                        }).Get());
+                            }
+                        }
+                    }
+                }
+                return 0;
+            }
+            if (windowMinimized && (wParam == SIZE_RESTORED || wParam == SIZE_MAXIMIZED)) {
+                windowMinimized = false;
+                if (view) {
+                    ComPtr<ICoreWebView2_3> suspendable;
+                    if (SUCCEEDED(view.As(&suspendable))) suspendable->Resume();
+                    ComPtr<ICoreWebView2_19> memory;
+                    if (SUCCEEDED(view.As(&memory))) {
+                        memory->put_MemoryUsageTargetLevel(COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_NORMAL);
+                    }
+                }
+                if (controller) controller->put_IsVisible(TRUE);
+                telemetry::setWindowMinimized(false);
+                browser::suspendAll(false);
+                resizeView();
+                return 0;
+            }
+            for (auto& entry : browser::tabs) browser::position(*entry.second);
             resizeView();
             return 0;
         case WM_MOVE:
@@ -286,6 +402,14 @@ LRESULT CALLBACK onWindow(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
         case WM_CLOSE:
             if (closing) return 0;
             if (view) {
+                if (windowMinimized) {
+                    ComPtr<ICoreWebView2_3> suspendable;
+                    if (SUCCEEDED(view.As(&suspendable))) suspendable->Resume();
+                    ComPtr<ICoreWebView2_19> memory;
+                    if (SUCCEEDED(view.As(&memory))) {
+                        memory->put_MemoryUsageTargetLevel(COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_NORMAL);
+                    }
+                }
                 closing = true;
                 SetTimer(hwnd, 1, 6000, nullptr);
                 if (SUCCEEDED(view->ExecuteScript(L"prepareClose()", nullptr))) return 0;

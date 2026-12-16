@@ -1388,15 +1388,51 @@ const _mapsPro = (() => {
     return { cx: x, cy, hitR: r * 1.65 };
   }
 
+  function scheduleRender(w) {
+    if (!w?.el?.isConnected) return;
+    const rt = runtimeMap.get(w) || {};
+    if (rt.renderRaf) return;
+    if (typeof requestAnimationFrame !== "function") {
+      renderCanvas(w);
+      return;
+    }
+    rt.renderRaf = requestAnimationFrame(() => {
+      rt.renderRaf = 0;
+      if (w.el?.isConnected && (typeof document === "undefined" || !document.hidden)) {
+        renderCanvas(w);
+      }
+    });
+    runtimeMap.set(w, rt);
+  }
+
   function renderCanvas(w) {
     if (!w?.el) return;
-    const canvas = $(".maps-canvas", w.el);
+    const rt = runtimeMap.get(w) || {};
+    if (rt.renderRaf && typeof cancelAnimationFrame === "function") {
+      cancelAnimationFrame(rt.renderRaf);
+      rt.renderRaf = 0;
+    }
+    const canvas = rt.canvas?.isConnected ? rt.canvas : $(".maps-canvas", w.el);
     if (!canvas || typeof canvas.getContext !== "function") return;
+    if (rt.canvas !== canvas) {
+      rt.canvas = canvas;
+      rt.ctx = null;
+      rt.oceanGrad = null;
+      rt.oceanGradKey = "";
+      rt.cssWidth = 0;
+      rt.cssHeight = 0;
+    }
     const s = initState(w);
     const theme = STYLE_META[s.style] || STYLE_META.explore;
-    const rect = canvas.getBoundingClientRect();
-    const width = Math.max(160, Math.round(rect.width || canvas.clientWidth || 540));
-    const height = Math.max(160, Math.round(rect.height || canvas.clientHeight || 380));
+    let width = rt.cssWidth;
+    let height = rt.cssHeight;
+    if (!width || !height) {
+      const rect = canvas.getBoundingClientRect();
+      width = Math.max(160, Math.round(rect.width || canvas.clientWidth || 540));
+      height = Math.max(160, Math.round(rect.height || canvas.clientHeight || 380));
+      rt.cssWidth = width;
+      rt.cssHeight = height;
+    }
     const dpr = Math.min(2.5, (typeof window !== "undefined" && window.devicePixelRatio) || 1);
 
     const targetW = Math.round(width * dpr);
@@ -1404,9 +1440,11 @@ const _mapsPro = (() => {
     if (canvas.width !== targetW || canvas.height !== targetH) {
       canvas.width = targetW;
       canvas.height = targetH;
+      rt.oceanGrad = null;
+      rt.oceanGradKey = "";
     }
 
-    const ctx = canvas.getContext("2d");
+    const ctx = rt.ctx || (rt.ctx = canvas.getContext("2d"));
     if (!ctx) return;
 
     ctx.save();
@@ -1414,11 +1452,16 @@ const _mapsPro = (() => {
 
     const project = (lat, lon) => latLonToScreen(lat, lon, s.centerLat, s.centerLon, s.zoom, width, height);
 
-    // 1. Ocean Base
-    const oceanGrad = ctx.createLinearGradient(0, 0, 0, height);
-    oceanGrad.addColorStop(0, theme.ocean);
-    oceanGrad.addColorStop(1, theme.oceanDeep);
-    ctx.fillStyle = oceanGrad;
+    // 1. Ocean Base (cached gradient per style + height)
+    const oceanKey = `${s.style}|${height}`;
+    if (rt.oceanGradKey !== oceanKey || !rt.oceanGrad) {
+      const oceanGrad = ctx.createLinearGradient(0, 0, 0, height);
+      oceanGrad.addColorStop(0, theme.ocean);
+      oceanGrad.addColorStop(1, theme.oceanDeep);
+      rt.oceanGrad = oceanGrad;
+      rt.oceanGradKey = oceanKey;
+    }
+    ctx.fillStyle = rt.oceanGrad;
     ctx.fillRect(0, 0, width, height);
 
     // Subtle latitude/longitude graticule at macro zooms
@@ -1765,7 +1808,6 @@ const _mapsPro = (() => {
     }
 
     // 9. Clickable Glowing Apple Maps Teardrop Pins
-    const rt = runtimeMap.get(w) || {};
     const hoveredId = rt.hoveredId || "";
     const screenPins = [];
     const places = allKnownPlaces(w);
@@ -1818,20 +1860,45 @@ const _mapsPro = (() => {
     runtimeMap.set(w, rt);
 
     ctx.restore();
-    updateHudElements(w, s);
+    updateHudElements(w, s, rt);
   }
 
-  function updateHudElements(w, s) {
+  function updateHudElements(w, s, rt) {
     if (!w?.el) return;
+    const state = rt || runtimeMap.get(w) || {};
     const scale = computeScaleBar(s.centerLat, s.zoom);
-    const scaleTxt = $("[data-maps-scale-text]", w.el);
-    if (scaleTxt) scaleTxt.textContent = scale.label;
-    const scaleBar = $("[data-maps-scale-bar]", w.el);
-    if (scaleBar) scaleBar.style.width = scale.px + "px";
-    const zoomEl = $("[data-maps-zoom]", w.el);
-    if (zoomEl) zoomEl.textContent = `${Math.round(s.zoom)}×`;
-    const coordEl = $("[data-maps-coords]", w.el);
-    if (coordEl) coordEl.textContent = fmtCoordShort(s.centerLat, s.centerLon);
+    if (state.lastScaleLabel !== scale.label) {
+      const scaleTxt = state.hudScaleTxt?.isConnected
+        ? state.hudScaleTxt
+        : (state.hudScaleTxt = $("[data-maps-scale-text]", w.el));
+      if (scaleTxt && scaleTxt.textContent !== scale.label) scaleTxt.textContent = scale.label;
+      state.lastScaleLabel = scale.label;
+    }
+    if (state.lastScalePx !== scale.px) {
+      const scaleBar = state.hudScaleBar?.isConnected
+        ? state.hudScaleBar
+        : (state.hudScaleBar = $("[data-maps-scale-bar]", w.el));
+      const wPx = scale.px + "px";
+      if (scaleBar && scaleBar.style.width !== wPx) scaleBar.style.width = wPx;
+      state.lastScalePx = scale.px;
+    }
+    const zoomStr = `${Math.round(s.zoom)}×`;
+    if (state.lastZoomText !== zoomStr) {
+      const zoomEl = state.hudZoomEl?.isConnected
+        ? state.hudZoomEl
+        : (state.hudZoomEl = $("[data-maps-zoom]", w.el));
+      if (zoomEl && zoomEl.textContent !== zoomStr) zoomEl.textContent = zoomStr;
+      state.lastZoomText = zoomStr;
+    }
+    const coordStr = fmtCoordShort(s.centerLat, s.centerLon);
+    if (state.lastCoordText !== coordStr) {
+      const coordEl = state.hudCoordEl?.isConnected
+        ? state.hudCoordEl
+        : (state.hudCoordEl = $("[data-maps-coords]", w.el));
+      if (coordEl && coordEl.textContent !== coordStr) coordEl.textContent = coordStr;
+      state.lastCoordText = coordStr;
+    }
+    runtimeMap.set(w, state);
   }
 
   function stopCameraAnim(w) {
@@ -2319,11 +2386,30 @@ const _mapsPro = (() => {
     const stage = $(".maps-stage", w.el);
     if (!canvas || !stage) return;
 
-    const prevRt = runtimeMap.get(w);
-    if (prevRt?.observer) {
+    const prevRt = runtimeMap.get(w) || {};
+    if (prevRt.observer) {
       prevRt.observer.disconnect();
       prevRt.observer = null;
     }
+    if (prevRt.renderRaf && typeof cancelAnimationFrame === "function") {
+      cancelAnimationFrame(prevRt.renderRaf);
+      prevRt.renderRaf = 0;
+    }
+    prevRt.canvas = canvas;
+    prevRt.ctx = null;
+    prevRt.oceanGrad = null;
+    prevRt.oceanGradKey = "";
+    prevRt.cssWidth = 0;
+    prevRt.cssHeight = 0;
+    prevRt.hudScaleTxt = null;
+    prevRt.hudScaleBar = null;
+    prevRt.hudZoomEl = null;
+    prevRt.hudCoordEl = null;
+    prevRt.lastScaleLabel = null;
+    prevRt.lastScalePx = null;
+    prevRt.lastZoomText = null;
+    prevRt.lastCoordText = null;
+    runtimeMap.set(w, prevRt);
 
     if (!canvas.dataset.mapsBound) {
       canvas.dataset.mapsBound = "1";
@@ -2332,7 +2418,6 @@ const _mapsPro = (() => {
         if (e.button !== 0) return;
         const s = initState(w);
         stopCameraAnim(w);
-        const rect = canvas.getBoundingClientRect();
         const startX = e.clientX;
         const startY = e.clientY;
         const startCenter = latLonToWorld(s.centerLat, s.centerLon, s.zoom);
@@ -2350,7 +2435,7 @@ const _mapsPro = (() => {
           const next = worldToLatLon(startCenter.x - dx, startCenter.y - dy, s.zoom);
           s.centerLat = next.lat;
           s.centerLon = next.lon;
-          renderCanvas(w);
+          scheduleRender(w);
         };
 
         const onUp = ev => {
@@ -2362,6 +2447,7 @@ const _mapsPro = (() => {
           try { canvas.releasePointerCapture(e.pointerId); } catch {}
 
           if (!dragged && ev.type === "pointerup") {
+            const rect = canvas.getBoundingClientRect();
             const sx = ev.clientX - rect.left;
             const sy = ev.clientY - rect.top;
             const hit = hitTestPin(w, sx, sy);
@@ -2378,17 +2464,17 @@ const _mapsPro = (() => {
 
       canvas.addEventListener("pointermove", e => {
         if (canvas.classList.contains("dragging")) return;
-        const rect = canvas.getBoundingClientRect();
-        const sx = e.clientX - rect.left;
-        const sy = e.clientY - rect.top;
+        const sx = e.offsetX;
+        const sy = e.offsetY;
         const hit = hitTestPin(w, sx, sy);
         const rt = runtimeMap.get(w) || {};
         const nextHover = hit ? hit.id : "";
-        canvas.style.cursor = hit ? "pointer" : "grab";
+        const wantCursor = hit ? "pointer" : "grab";
+        if (canvas.style.cursor !== wantCursor) canvas.style.cursor = wantCursor;
         if (nextHover !== (rt.hoveredId || "")) {
           rt.hoveredId = nextHover;
           runtimeMap.set(w, rt);
-          renderCanvas(w);
+          scheduleRender(w);
         }
       });
 
@@ -2396,7 +2482,7 @@ const _mapsPro = (() => {
         const rt = runtimeMap.get(w);
         if (rt?.hoveredId) {
           rt.hoveredId = "";
-          renderCanvas(w);
+          scheduleRender(w);
         }
       });
 
@@ -2404,20 +2490,31 @@ const _mapsPro = (() => {
         e.preventDefault();
         const s = initState(w);
         stopCameraAnim(w);
-        const rect = canvas.getBoundingClientRect();
-        const sx = e.clientX - rect.left;
-        const sy = e.clientY - rect.top;
-        const anchor = screenToLatLon(sx, sy, s.centerLat, s.centerLon, s.zoom, rect.width, rect.height);
+        const rt = runtimeMap.get(w) || {};
+        let cw = rt.cssWidth;
+        let ch = rt.cssHeight;
+        let sx = e.offsetX;
+        let sy = e.offsetY;
+        if (!cw || !ch || e.target !== canvas) {
+          const rect = canvas.getBoundingClientRect();
+          cw = Math.max(160, Math.round(rect.width || canvas.clientWidth || 540));
+          ch = Math.max(160, Math.round(rect.height || canvas.clientHeight || 380));
+          rt.cssWidth = cw;
+          rt.cssHeight = ch;
+          sx = e.clientX - rect.left;
+          sy = e.clientY - rect.top;
+        }
+        const anchor = screenToLatLon(sx, sy, s.centerLat, s.centerLon, s.zoom, cw, ch);
         const delta = e.deltaY < 0 ? 0.55 : -0.55;
         const nextZoom = clampNum(s.zoom + delta, MIN_ZOOM, MAX_ZOOM);
         if (Math.abs(nextZoom - s.zoom) < 0.001) return;
         s.zoom = nextZoom;
         // Keep the geographic point under cursor stationary
         const anchorW = latLonToWorld(anchor.lat, anchor.lon, s.zoom);
-        const newCenter = worldToLatLon(anchorW.x - (sx - rect.width / 2), anchorW.y - (sy - rect.height / 2), s.zoom);
+        const newCenter = worldToLatLon(anchorW.x - (sx - cw / 2), anchorW.y - (sy - ch / 2), s.zoom);
         s.centerLat = newCenter.lat;
         s.centerLon = newCenter.lon;
-        renderCanvas(w);
+        scheduleRender(w);
 
         clearTimeout(wheelZoomSignalTimer);
         wheelZoomSignalTimer = setTimeout(() => {
@@ -2427,11 +2524,20 @@ const _mapsPro = (() => {
 
       canvas.addEventListener("dblclick", e => {
         const s = initState(w);
-        const rect = canvas.getBoundingClientRect();
-        const sx = e.clientX - rect.left;
-        const sy = e.clientY - rect.top;
+        const rt = runtimeMap.get(w) || {};
+        let cw = rt.cssWidth;
+        let ch = rt.cssHeight;
+        let sx = e.offsetX;
+        let sy = e.offsetY;
+        if (!cw || !ch || e.target !== canvas) {
+          const rect = canvas.getBoundingClientRect();
+          cw = Math.max(160, Math.round(rect.width || canvas.clientWidth || 540));
+          ch = Math.max(160, Math.round(rect.height || canvas.clientHeight || 380));
+          sx = e.clientX - rect.left;
+          sy = e.clientY - rect.top;
+        }
         if (hitTestPin(w, sx, sy)) return;
-        const target = screenToLatLon(sx, sy, s.centerLat, s.centerLon, s.zoom, rect.width, rect.height);
+        const target = screenToLatLon(sx, sy, s.centerLat, s.centerLon, s.zoom, cw, ch);
         const nextZoom = clampNum(s.zoom + 1.5, MIN_ZOOM, MAX_ZOOM);
         flyTo(w, target.lat, target.lon, nextZoom);
         safeSignal("mapsZoom", Math.round(nextZoom));
@@ -2440,10 +2546,23 @@ const _mapsPro = (() => {
 
     if (typeof ResizeObserver === "function") {
       const rt = runtimeMap.get(w) || {};
-      rt.observer = new ResizeObserver(() => {
-        if (canvas.isConnected) renderCanvas(w);
+      rt.observer = new ResizeObserver(entries => {
+        const entry = entries[entries.length - 1];
+        if (entry?.contentRect) {
+          const nw = Math.max(160, Math.round(entry.contentRect.width));
+          const nh = Math.max(160, Math.round(entry.contentRect.height));
+          if (nw === rt.cssWidth && nh === rt.cssHeight) return;
+          rt.cssWidth = nw;
+          rt.cssHeight = nh;
+          rt.oceanGrad = null;
+          rt.oceanGradKey = "";
+        } else {
+          rt.cssWidth = 0;
+          rt.cssHeight = 0;
+        }
+        if (canvas.isConnected) scheduleRender(w);
       });
-      rt.observer.observe(stage);
+      rt.observer.observe(canvas);
       runtimeMap.set(w, rt);
     }
 

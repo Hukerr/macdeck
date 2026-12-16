@@ -72,7 +72,7 @@ const defaultPrefs = {
   terminalProfile:"basic",terminalFontSize:13,
   autoEmptyTrash:false,gatekeeper:"identified",fileVault:false,firewall:true,
   liveNetwork:false,realTelemetry:false,realClipboard:false,liveSpotSearch:true,safariLiveDefault:true,searchEngine:"bing",tempUnit:"C",
-  aiProvider:"dmxapi",aiBaseUrl:"https://www.dmxapi.cn/v1/chat/completions",aiModel:"gpt-4o-mini",aiEnabled:false,aiAllowActions:true
+  aiProvider:"openai",aiBaseUrl:"https://api.openai.com/v1/chat/completions",aiModel:"gpt-4o-mini",aiEnabled:false,aiAllowActions:true
 };
 const photoData = {mount:"碧湖泛舟",sea:"海边日落",peaks:"雪山峡谷",lake:"湖畔木屋",trees:"森林小径",desert:"荒漠公路"};
 function freshData() {
@@ -126,7 +126,7 @@ let training = null;
 let saveTimer;
 function save() {
   clearTimeout(saveTimer);
-  saveTimer=setTimeout(flush,150);
+  saveTimer=setTimeout(flush,450);
 }
 function saveDraft(w) {
   const name=w.state.rich?.includes("data-doc-image")?"未命名.docx":"未命名.txt";
@@ -263,32 +263,60 @@ function fit(w) {
     x=clamp(x,box.x,box.x+box.width-width);
     y=clamp(y,box.y,box.y+box.height-height);
   }
-  Object.assign(w.el.style,{left:x+"px",top:y+"px",width:width+"px",height:height+"px"});
-  w.el.dataset.mode=w.mode;
-  w.el.hidden=!visible(w)||!!(data.prefs.stage&&front&&!immersed(front)&&!onSameStage(front,w));
+  const hidden=!visible(w)||!!(data.prefs.stage&&front&&!immersed(front)&&!onSameStage(front,w));
+  const last=w._fit,st=w.el.style;
+  if(!last||last.x!==x)st.left=x+"px";
+  if(!last||last.y!==y)st.top=y+"px";
+  if(!last||last.width!==width)st.width=width+"px";
+  if(!last||last.height!==height)st.height=height+"px";
+  if(!last||last.mode!==w.mode)w.el.dataset.mode=w.mode;
+  if(!last||last.hidden!==hidden)w.el.hidden=hidden;
+  w._fit={x,y,width,height,mode:w.mode,hidden};
+}
+let lastFrontEl=null,lastImmersive=null,lastHideMenu=null,lastDesktopInactive=null;
+function syncFrontClass(){
+  const nextEl=front?.el||null;
+  if(lastFrontEl&&lastFrontEl!==nextEl){
+    if(lastFrontEl.isConnected)lastFrontEl.classList.remove("front");
+  }
+  if(nextEl&&!nextEl.classList.contains("front"))nextEl.classList.add("front");
+  lastFrontEl=nextEl;
+}
+function notifyActivityPro(){
+  for(const win of wins.values()){
+    if(win.app==="activity"){prepareActivityPro();return;}
+  }
 }
 function arrange() {
   for (const w of wins.values()) fit(w);
-  document.body.classList.toggle("immersive",immersed(front));
-  document.body.classList.toggle("hide-menu",barHidden(immersed(front)));
-  if(!barHidden(immersed(front)))bar.classList.remove("edge-open");
+  const full=immersed(front),hideMenu=barHidden(full);
+  if(full!==lastImmersive){lastImmersive=full;document.body.classList.toggle("immersive",full);}
+  if(hideMenu!==lastHideMenu){lastHideMenu=hideMenu;document.body.classList.toggle("hide-menu",hideMenu);}
+  if(!hideMenu&&bar.classList.contains("edge-open"))bar.classList.remove("edge-open");
   syncDivider();updateTileLines();
   drawStage();
 }
-function syncChrome() {
+function syncChrome(opts) {
   arrange();
-  desktop.classList.toggle("inactive",!!front||active!=="finder");
-  for(const w of wins.values()) w.el.classList.toggle("front",front===w);
+  const inactive=!!front||active!=="finder";
+  if(inactive!==lastDesktopInactive){lastDesktopInactive=inactive;desktop.classList.toggle("inactive",inactive);}
+  syncFrontClass();
   drawBar();
   drawDock();
-  drawWidgets();
-  if([...wins.values()].some(w=>w.app==="activity"))prepareActivityPro();
+  if(opts?.focusOnly){
+    if(typeof syncWidgetClasses==="function")syncWidgetClasses();
+    else drawWidgets();
+  }else{
+    drawWidgets();
+    notifyActivityPro();
+  }
 }
 function focusWin(w=null) {
   if(w&&w===front&&visible(w)&&!w.el.hidden)return;
+  const wasHiddenOrMin=!!(w&&(w.hidden||w.min));
   if(w) {
-    document.body.classList.remove("peek");
-    activateDesktop(w.space);
+    if(document.body.classList.contains("peek"))document.body.classList.remove("peek");
+    if(w.space!==space)activateDesktop(w.space);
     w.hidden=w.min=false;
     w.el.style.zIndex=++z;
   }
@@ -296,7 +324,8 @@ function focusWin(w=null) {
   front=w;
   active=w?.app??"finder";
   restoreSelection(w);
-  syncChrome();
+  syncChrome({focusOnly:true});
+  if(wasHiddenOrMin&&w?.app==="activity")prepareActivityPro(w);
   if(w?.app==="text"||w?.app==="notes")restoreTyping(w);
 }
 function topWin() {
@@ -325,7 +354,7 @@ function closeWin(w=front,quit=false) {
   if(front===w) {
     front=null;
     const next=topWin();
-    if(next?.app===app||quit||data.prefs.stage&&next) focusWin(next);
+    if(next?.app===app||quit||data.prefs.stage&&next){focusWin(next);if(!quit)notifyActivityPro();}
     else {active=app;syncChrome();}
   }else syncChrome();
   if(!quit) signal("close",app);
@@ -339,7 +368,7 @@ function quitApp(app=active,forced=false) {
   }
   for (const w of [...wins.values()]) if(w.app===app)closeWin(w,true);
   running.delete(app);
-  if(active===app) focusWin(topWin());
+  if(active===app){focusWin(topWin());notifyActivityPro();}
   else syncChrome();
   save();signal("quit",app);
 }
@@ -448,6 +477,7 @@ function launch(app,params={}) {
   focusWin(w);
   if(reuse&&app==="finder"&&params.folder)restorePosition(w);
   else if(!reuse || Object.keys(params).length)draw(w);
+  if(!reuse&&app!=="activity")notifyActivityPro();
   if(app==="text"||app==="notes")restoreTyping(w);
   if(app==="terminal")prepareTerminalPro(w);
   if(from)flyWindow(w,w.el.getBoundingClientRect(),from,true);
@@ -542,28 +572,28 @@ function dragWindow(e,w,edge) {
   const start={rect:{...w.rect},mode:w.mode,positioned:w.positioned};
   const box=maxRect(w),initialSpace=w.space;
   let x=el.offsetLeft,y=el.offsetTop,width=el.offsetWidth,height=el.offsetHeight;
-  let detaching=false;
-  let moved=false,overview=false,topTimer;
+  let baseX=x,baseY=y,dragX=x,dragY=y;
+  let detaching=false,lastDetaching=false;
+  let moved=false,overview=false,topTimer=null;
+  let rafId=0,pendingDx=0,pendingDy=0,pendingEv=null,hasPending=false;
   const pointAtSpace=event=>{
-    for(const el of $$(".insert",board))el.classList.remove("insert");
+    for(const node of $$(".insert",board))node.classList.remove("insert");
     const target=document.elementFromPoint(event.clientX,event.clientY)?.closest("#board [data-space],#board [data-do=addspace]");
     if(target)target.classList.add("insert");
     return target;
   };
-  drag(e,(dx,dy,ev)=>{
-    if(overview){pointAtSpace(ev);return;}
-    if(!moved && Math.abs(dx)+Math.abs(dy)<4) return;
-    if(!moved){
-      tileLines.replaceChildren();
-      if(!edge&&w.mode){
-        const fraction=(e.clientX-x)/width;
-        width=Math.min(w.rect.width,box.width-12);
-        height=Math.min(w.rect.height,box.height-12);
-        x=e.clientX-fraction*width;
-      }
-    }
-    moved=true;w.positioned=true;
-    w.mode="";
+  const endDragVisual=()=>{
+    if(rafId){cancelAnimationFrame(rafId);rafId=0;}
+    hasPending=false;pendingEv=null;
+    el.classList.remove("dragging");
+    document.body.classList.remove("dragging-win");
+    if(el.style.transform)el.style.transform="";
+  };
+  const applyMove=()=>{
+    rafId=0;
+    if(!hasPending||overview||!wins.has(w.id))return;
+    const dx=pendingDx,dy=pendingDy,ev=pendingEv;
+    hasPending=false;
     if(edge){
       const left=edge.includes("l"), top=edge.includes("t");
       const deltaX=left?-dx:edge.includes("r")?dx:0;
@@ -577,32 +607,74 @@ function dragWindow(e,w,edge) {
       const newX=x+(width-newW)*(ev.altKey ? .5 : left?1:0);
       const newY=y+(height-newH)*(ev.altKey ? .5 : top?1:0);
       w.rect={x:newX,y:newY,width:newW,height:newH};
-    }else w.rect={x:clamp(x+dx,box.x,box.x+box.width-width),y:clamp(y+dy,box.y,box.y+box.height-height),width,height};
-    fit(w);
-    if(!edge){
+      fit(w);
+    }else{
+      dragX=clamp(x+dx,box.x,box.x+box.width-width);
+      dragY=clamp(y+dy,box.y,box.y+box.height-height);
+      el.style.transform=`translate3d(${dragX-baseX}px,${dragY-baseY}px,0)`;
       detaching=canDetachFromStage(w,ev);
-      stage.classList.toggle("receiving",detaching);
+      if(detaching!==lastDetaching){
+        lastDetaching=detaching;
+        stage.classList.toggle("receiving",detaching);
+      }
       if(detaching){hideTilePreview();stopEdgeDrag();}
       else{showSnap(ev);hoverSpaceEdge(w,ev);}
-      if(ev.clientY>3||ev.altKey||detaching){
-        clearTimeout(topTimer);topTimer=null;
+    }
+  };
+  drag(e,(dx,dy,ev)=>{
+    if(overview){pointAtSpace(ev);return;}
+    if(!moved && Math.abs(dx)+Math.abs(dy)<4) return;
+    if(!moved){
+      moved=true;
+      if(tileLines.firstChild)tileLines.replaceChildren();
+      el.classList.add("dragging");
+      document.body.classList.add("dragging-win");
+      if(!edge&&w.mode){
+        const fraction=(e.clientX-x)/width;
+        width=Math.min(w.rect.width,box.width-12);
+        height=Math.min(w.rect.height,box.height-12);
+        x=e.clientX-fraction*width;
+        w.mode="";
+        w.positioned=true;
+        baseX=clamp(x,box.x,box.x+box.width-width);
+        baseY=clamp(y,box.y,box.y+box.height-height);
+        dragX=baseX;dragY=baseY;
+        w.rect={x:baseX,y:baseY,width,height};
+        fit(w);
+      }else{
+        w.mode="";
+        w.positioned=true;
+        if(!edge){
+          baseX=x;baseY=y;dragX=x;dragY=y;
+          w.rect={x:baseX,y:baseY,width,height};
+        }
+      }
+    }
+    pendingDx=dx;pendingDy=dy;pendingEv=ev;hasPending=true;
+    if(!edge){
+      if(ev.clientY>3||ev.altKey||canDetachFromStage(w,ev)){
+        if(topTimer){clearTimeout(topTimer);topTimer=null;}
       }else if(data.prefs.dragMission&&!topTimer){
         topTimer=setTimeout(()=>{
           if(!w.el.isConnected||!board.hidden||modalType)return;
           stopEdgeDrag();hideTilePreview();overview=true;
+          endDragVisual();
           Object.assign(w,start);fit(w);showBoard("mission");
           board.classList.add("moving-window");
           $("[data-win='"+w.id+"']",board)?.classList.add("carried");
         },390);
       }
     }
+    if(!rafId)rafId=requestAnimationFrame(applyMove);
   },ev=>{
-    clearTimeout(topTimer);
+    if(topTimer){clearTimeout(topTimer);topTimer=null;}
     const crossed=w.space!==initialSpace;
     stopEdgeDrag();
-    if(!moved)return;
+    if(!moved){endDragVisual();return;}
+    if(hasPending&&!overview)applyMove();
+    endDragVisual();
     hideTilePreview();
-    stage.classList.remove("receiving");
+    if(lastDetaching){lastDetaching=false;stage.classList.remove("receiving");}
     if(!wins.has(w.id))return;
     if(overview){
       const target=pointAtSpace(ev);
@@ -612,7 +684,11 @@ function dragWindow(e,w,edge) {
       return;
     }
     if(ev.type!=="pointerup"){Object.assign(w,start);arrange();return;}
-    if(detaching){Object.assign(w,start);detachFromStage(w);return;}
+    if(detaching){Object.assign(w,start);fit(w);detachFromStage(w);return;}
+    if(!edge){
+      w.rect={x:dragX,y:dragY,width,height};
+      fit(w);
+    }
     const position=tileAt(ev);
     if(!edge&&!crossed&&position){w.rect=start.rect;w.positioned=start.positioned;layout(position,w);}
     else {updateTileLines();save();signal(edge?"resize":"move",w.app);}

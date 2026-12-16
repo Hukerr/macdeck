@@ -53,6 +53,7 @@
   font-variant-numeric: tabular-nums;
   overflow-x: hidden;
   overflow-y: auto;
+  contain: layout style paint;
 }
 
 body.dark .lt-host-wrap {
@@ -244,6 +245,7 @@ body.dark .lt-optin-card {
   gap: 7px;
   min-width: 0;
   overflow: hidden;
+  contain: layout style paint;
 }
 
 .lt-host-pair .lt-host-card {

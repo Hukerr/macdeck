@@ -1,7 +1,9 @@
-.win:has(>.split){background:linear-gradient(130deg,#f5f8ffbb,#fbfbfff7 84%);backdrop-filter:saturate(150%) blur(50px)}
-.dark .win:has(>.split){background:linear-gradient(135deg,#292d3ec4,#2c2d31ee)}
-.split>aside{border-right:none;padding:0 10px 10px}
-.split>section{border-radius:16px;box-shadow:-1px 0 0 var(--stroke);overflow:hidden}
+.win:has(>.split){background:transparent;backdrop-filter:none}
+.win.front>.split>aside{background:linear-gradient(135deg,#f4f7ffcc,#fafbffe2);backdrop-filter:blur(16px) saturate(135%)}
+.dark .win.front>.split>aside{background:linear-gradient(135deg,#272b3ad6,#2c2d33e4)}
+.win:not(.front)>.split>aside{background:var(--side-solid,color-mix(in srgb,var(--surface) 92%,transparent));backdrop-filter:none}
+.split>aside{border-right:1px solid var(--stroke);padding:0 10px 10px}
+.split>section{border-radius:0;box-shadow:none;overflow:hidden}
 .split>section .titlebar{background:transparent;border:0;height:55px}
 .split .titlebar .traffic{margin-left:4px}
 .split .side{min-height:31px;padding:6px 11px;gap:8px;border-radius:12px;font-size:13px}
@@ -65,6 +67,7 @@
 .icons .item .tile{width:calc(var(--thumb-size) + 8px)!important;height:calc(var(--thumb-size) + 8px)!important}
 .filearea.icons .filename{font-size:12.5px}
 .filearea.list .item,.list .filehead{grid-template-columns:24px minmax(84px,1fr) 40px 105px 85px 98px;gap:1px;height:28px;border-radius:7px;font-size:12.5px}
+.filearea.list .item{content-visibility:auto;contain-intrinsic-size:auto 28px}
 .filearea.list .item .tile{width:21px;height:22px}
 .filearea.list .item .filename{display:block;grid-column:2}
 .filearea.list .item>span:nth-child(4){grid-column:4}

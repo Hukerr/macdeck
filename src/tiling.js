@@ -130,12 +130,18 @@ function tileAt(event){
   if(py>innerHeight-(option?box.height*.27:8))return "bottom";
   return "";
 }
+let lastTilePreviewKey="";
 function hideTilePreview(){
+  if(!lastTilePreviewKey&&tileGuide.hidden)return;
+  lastTilePreviewKey="";
   tileGuide.hidden=true;
   tileGuide.replaceChildren();
 }
 function tilePreview(positions){
   const box=maxRect();
+  const key=positions.join(",")+"@"+box.x+","+box.y+","+box.width+","+box.height+","+(data.prefs.margin?1:0);
+  if(key===lastTilePreviewKey&&!tileGuide.hidden)return;
+  lastTilePreviewKey=key;
   tileGuide.hidden=false;
   tileGuide.innerHTML=positions.map(mode=>{
     const {x,y,width,height}=tileRect(mode,box);
@@ -160,7 +166,7 @@ for(const panel of [pop,subMenu]){
   panel.addEventListener("pointerleave",hideTilePreview);
 }
 function updateTileLines(){
-  tileLines.replaceChildren();
+  if(tileLines.firstChild)tileLines.replaceChildren();
   if(!front||immersed(front)||front.el.hidden||!front.mode)return;
   const list=windowsToArrange(front).filter(win=>win.mode&&win.mode!=="fill");
   const box=maxRect();

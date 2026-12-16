@@ -26,6 +26,7 @@
   overflow:hidden;
   background:var(--term-bg);
   color:var(--term-ink);
+  contain:layout style paint;
 }
 
 /* Basic adapts cleanly to Dark Mode */
@@ -53,10 +54,10 @@ body.dark .win.terminal[data-profile="basic"]{
 
 /* Pro — classic macOS translucent obsidian */
 .win.terminal[data-profile="pro"]{
-  --term-bg:rgba(16,17,22,.91);
-  --term-chrome:rgba(28,29,36,.95);
-  --term-tab-bg:rgba(20,21,27,.94);
-  --term-tab-active:rgba(42,44,54,.96);
+  --term-bg:#101116;
+  --term-chrome:#1c1d24;
+  --term-tab-bg:#14151b;
+  --term-tab-active:#2a2c36;
   --term-border:#ffffff1c;
   --term-ink:#f2f2f7;
   --term-muted:#9aa0ad;
@@ -72,15 +73,21 @@ body.dark .win.terminal[data-profile="basic"]{
   --term-match-bg:#facc1540;
   --term-match-ink:#fef08a;
   --term-select:#58a6ff40;
-  backdrop-filter:blur(24px) saturate(145%);
+}
+.win.terminal.front[data-profile="pro"]{
+  --term-bg:rgba(16,17,22,.91);
+  --term-chrome:rgba(28,29,36,.95);
+  --term-tab-bg:rgba(20,21,27,.94);
+  --term-tab-active:rgba(42,44,54,.96);
+  backdrop-filter:blur(16px) saturate(135%);
 }
 
 /* Homebrew — iconic black with phosphor green */
 .win.terminal[data-profile="homebrew"]{
-  --term-bg:rgba(6,11,7,.95);
-  --term-chrome:rgba(13,20,14,.97);
-  --term-tab-bg:rgba(9,15,10,.96);
-  --term-tab-active:rgba(21,36,23,.98);
+  --term-bg:#060b07;
+  --term-chrome:#0d140e;
+  --term-tab-bg:#090f0a;
+  --term-tab-active:#152417;
   --term-border:#00ff5524;
   --term-ink:#1ce857;
   --term-muted:#4da668;
@@ -96,7 +103,29 @@ body.dark .win.terminal[data-profile="basic"]{
   --term-match-bg:#00e64044;
   --term-match-ink:#eaffef;
   --term-select:#00e64038;
-  backdrop-filter:blur(18px);
+}
+.win.terminal.front[data-profile="homebrew"]{
+  --term-bg:rgba(6,11,7,.95);
+  --term-chrome:rgba(13,20,14,.97);
+  --term-tab-bg:rgba(9,15,10,.96);
+  --term-tab-active:rgba(21,36,23,.98);
+  backdrop-filter:blur(14px);
+}
+body.opaque .win.terminal.front[data-profile="pro"],
+body.dragging-win .win.terminal.front[data-profile="pro"]{
+  --term-bg:#101116;
+  --term-chrome:#1c1d24;
+  --term-tab-bg:#14151b;
+  --term-tab-active:#2a2c36;
+  backdrop-filter:none;
+}
+body.opaque .win.terminal.front[data-profile="homebrew"],
+body.dragging-win .win.terminal.front[data-profile="homebrew"]{
+  --term-bg:#060b07;
+  --term-chrome:#0d140e;
+  --term-tab-bg:#090f0a;
+  --term-tab-active:#152417;
+  backdrop-filter:none;
 }
 
 /* Ocean — deep maritime navy */
@@ -370,6 +399,7 @@ body.dark .win.terminal[data-profile="basic"]{
   user-select:text;
   background:var(--term-bg);
   color:var(--term-ink);
+  contain:layout style paint;
 }
 .win.terminal .terminal-screen ::selection{
   background:var(--term-select);
@@ -388,6 +418,7 @@ body.dark .win.terminal[data-profile="basic"]{
 .win.terminal .terminal-screen pre{
   margin:0;
   max-width:100%;
+  contain:layout style paint;
 }
 .win.terminal .terminal-screen label.term-prompt-row{
   display:flex;

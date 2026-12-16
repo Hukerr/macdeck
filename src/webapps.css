@@ -576,10 +576,9 @@
 }
 
 .safari-start.has-photo .wa-live-pill {
-  background: #10203866;
+  background: #10203899;
   color: #f3f7ff;
   border-color: #ffffff36;
-  backdrop-filter: blur(14px);
   text-shadow: none;
 }
 

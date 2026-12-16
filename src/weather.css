@@ -83,7 +83,7 @@
 /* ---------- Weather Window Shell ---------- */
 
 .win.weather {
-  background: var(--veil);
+  background: transparent;
   color: var(--ink);
   overflow: hidden;
 }
@@ -114,17 +114,23 @@
   min-height: 0;
   min-width: 0;
   padding: 0 10px 10px;
-  background: rgba(242, 245, 252, .76);
+  background: var(--side-solid, color-mix(in srgb, var(--surface) 92%, transparent));
   border-right: 1px solid var(--stroke);
-  backdrop-filter: blur(32px) saturate(155%);
+  backdrop-filter: none;
   overflow: hidden;
 }
 
-body.dark .win.weather .wx-aside {
-  background: rgba(24, 26, 34, .82);
+.win.weather.front .wx-aside {
+  background: rgba(242, 245, 252, .80);
+  backdrop-filter: blur(16px) saturate(135%);
 }
 
-body.opaque .win.weather .wx-aside {
+body.dark .win.weather.front .wx-aside {
+  background: rgba(24, 26, 34, .84);
+}
+
+body.opaque .win.weather .wx-aside,
+body.opaque .win.weather.front .wx-aside {
   background: var(--surface);
   backdrop-filter: none;
 }
@@ -195,7 +201,7 @@ body.opaque .win.weather .wx-aside {
   border: 1px solid var(--stroke);
   border-radius: 12px;
   box-shadow: 0 10px 28px rgba(10, 18, 38, .22);
-  backdrop-filter: blur(28px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(140%);
   padding: 4px;
   max-height: 224px;
   overflow: auto;
@@ -397,6 +403,7 @@ body.opaque .wx-search-results {
   color: #fff;
   position: relative;
   overflow: hidden;
+  contain: layout style paint;
   text-shadow: 0 1px 2px rgba(0, 12, 32, .22);
 }
 
@@ -444,9 +451,8 @@ body.reduce .wx-tb-btn.spinning .ic {
   font-size: 11.5px;
   font-weight: 500;
   color: rgba(255, 255, 255, .94);
-  background: rgba(255, 255, 255, .15);
-  border: 1px solid rgba(255, 255, 255, .22);
-  backdrop-filter: blur(14px);
+  background: rgba(16, 30, 58, .30);
+  border: 1px solid rgba(255, 255, 255, .24);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -569,11 +575,11 @@ body.reduce .wx-tb-btn.spinning .ic {
 /* Frosted Glass Cards */
 .wx-card,
 .wx-tile {
-  background: rgba(255, 255, 255, .14);
-  border: 1px solid rgba(255, 255, 255, .22);
+  background: rgba(255, 255, 255, .17);
+  border: 1px solid rgba(255, 255, 255, .24);
   border-radius: 16px;
-  backdrop-filter: blur(22px) saturate(155%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .24), 0 6px 20px rgba(8, 18, 42, .12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .24), 0 6px 18px rgba(8, 18, 42, .12);
+  contain: layout style paint;
   min-width: 0;
 }
 

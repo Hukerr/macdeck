@@ -162,6 +162,11 @@ const _actPro = (() => {
   let tickCount = 0;
   let nextRespawnPid = 1104;
   let seeded = false;
+  let lastPrepareMs = 0;
+  let lastStructSig = "";
+  const lastFooterHtml = new WeakMap();
+  const winObservers = new WeakMap();
+  const INT_FMT = new Intl.NumberFormat("zh-CN");
 
   // Persistent per-process telemetry accumulators during session
   const procState = new Map();
@@ -390,7 +395,7 @@ const _actPro = (() => {
       );
 
       if (advance) {
-        acc.cpuSec += (cpu / 100) * 1.2;
+        acc.cpuSec += (cpu / 100) * 1.5;
         acc.diskReadMB += (diskRateR * (0.6 + Math.abs(wave(app + "dr", 0.6, 0.6)))) / 1024;
         acc.diskWriteMB += (diskRateW * (0.5 + Math.abs(wave(app + "dw", 0.5, 0.6)))) / 1024;
         if (online && netRate > 0) {
@@ -451,7 +456,7 @@ const _actPro = (() => {
       const mem = Number((26 + (i % 4) * 9 + wave(h.id + "m", 0.3, 1.8)).toFixed(1));
       const acc = ensureProcAcc(h.id, basePid, 4 + i * 2.5, 6 + i * 3, 2 + i * 1.4, online ? 14 : 0, online ? 28 : 0);
       if (advance) {
-        acc.cpuSec += (cpu / 100) * 1.2;
+        acc.cpuSec += (cpu / 100) * 1.5;
         acc.diskReadMB += 0.008;
         acc.diskWriteMB += 0.004;
         if (online) {
@@ -594,7 +599,7 @@ const _actPro = (() => {
       );
 
       if (advance) {
-        acc.cpuSec += (cpu / 100) * 1.2;
+        acc.cpuSec += (cpu / 100) * 1.5;
         acc.diskReadMB += (diskRateR * (0.6 + Math.abs(wave(d.id + "dr", 0.65, 0.5)))) / 1024;
         acc.diskWriteMB += (diskRateW * (0.5 + Math.abs(wave(d.id + "dw", 0.6, 0.6)))) / 1024;
         if (online && netRate > 0) {
@@ -774,7 +779,7 @@ const _actPro = (() => {
   }
 
   function fmtInt(n) {
-    return Math.round(n).toLocaleString("zh-CN");
+    return INT_FMT.format(Math.round(n));
   }
 
   function initWindowState(w) {
@@ -1058,6 +1063,9 @@ const _actPro = (() => {
       ? rows.map(p => rowMarkup(p, s.tab, s.selected)).join("")
       : blank("search", "没有匹配的进程", s.filter ? "请尝试其他关键词或切换显示范围" : "当前范围下没有运行中的进程");
 
+    const footHtml = footerMarkup(s.tab, snap);
+    lastFooterHtml.set(w, footHtml);
+
     return `<header class="titlebar act-titlebar">
         ${traffic()}
         <div class="act-tools">
@@ -1071,7 +1079,7 @@ const _actPro = (() => {
       </header>
       <div class="act-head" data-tab="${s.tab}">${columnHeaderMarkup(w)}</div>
       <section class="act-list scroll" data-tab="${s.tab}" role="listbox" aria-label="进程列表">${rowsHtml}</section>
-      <footer class="act-footer" data-tab="${s.tab}">${footerMarkup(s.tab, snap)}</footer>`;
+      <footer class="act-footer" data-tab="${s.tab}">${footHtml}</footer>`;
   }
 
   // Smooth live updater: preserves search focus, scroll position, and DOM buttons during clicks!
@@ -1154,20 +1162,44 @@ const _actPro = (() => {
       listEl.scrollTop = scrollTop;
     }
 
-    footerEl.innerHTML = footerMarkup(s.tab, snap);
+    const nextFooter = footerMarkup(s.tab, snap);
+    if (lastFooterHtml.get(w) !== nextFooter || !footerEl.childElementCount) {
+      lastFooterHtml.set(w, nextFooter);
+      footerEl.innerHTML = nextFooter;
+    }
   }
 
-  function hasActivityWindow() {
+  function hasVisibleActivityWindow() {
+    if (typeof document !== "undefined" && document.hidden) return false;
     for (const w of wins.values()) {
-      if (w.app === "activity") return true;
+      if (w.app === "activity" && w.el?.isConnected && !w.el.hidden && (typeof visible !== "function" || visible(w))) {
+        return true;
+      }
     }
     return false;
   }
 
+  function watchActivityWindow(w) {
+    if (!w?.el || winObservers.has(w) || typeof MutationObserver !== "function") return;
+    const obs = new MutationObserver(() => {
+      if (!w.el.isConnected) {
+        obs.disconnect();
+        winObservers.delete(w);
+        if (!hasVisibleActivityWindow()) stopTicker();
+        return;
+      }
+      if (hasVisibleActivityWindow()) startTicker();
+      else stopTicker();
+    });
+    obs.observe(w.el, { attributes: true, attributeFilter: ["hidden"] });
+    winObservers.set(w, obs);
+  }
+
   function refreshAll(forceRebuild = false) {
     latestSnapshot = buildTelemetrySnapshot(false);
+    lastPrepareMs = performance.now();
     for (const w of wins.values()) {
-      if (w.app === "activity") updateWindow(w, forceRebuild);
+      if (w.app === "activity" && w.el?.isConnected) updateWindow(w, forceRebuild);
     }
     if (modalType === "act-inspector" && inspectorState.id && !inspectorState.sampling) {
       renderInspectorSheet(inspectorState.id, inspectorState.tab, false);
@@ -1175,13 +1207,16 @@ const _actPro = (() => {
   }
 
   function onTick() {
-    if (!hasActivityWindow()) {
+    if (!hasVisibleActivityWindow()) {
       stopTicker();
       return;
     }
     ensureTelemetry(true);
+    lastPrepareMs = performance.now();
     for (const w of wins.values()) {
-      if (w.app === "activity") updateWindow(w, false);
+      if (w.app === "activity" && w.el?.isConnected && !w.el.hidden && (typeof visible !== "function" || visible(w))) {
+        updateWindow(w, false);
+      }
     }
     if (modalType === "act-inspector" && inspectorState.id && !inspectorState.sampling) {
       updateInspectorLive(inspectorState.id);
@@ -1189,12 +1224,12 @@ const _actPro = (() => {
   }
 
   function startTicker() {
-    if (!hasActivityWindow()) {
+    if (!hasVisibleActivityWindow()) {
       stopTicker();
       return;
     }
     if (ticker) return;
-    ticker = setInterval(onTick, 1200);
+    ticker = setInterval(onTick, 1500);
   }
 
   function stopTicker() {
@@ -1835,27 +1870,44 @@ const _actPro = (() => {
   }
 
   function prepare(w) {
-    ensureTelemetry(false);
     if (w && w.app === "activity") {
+      watchActivityWindow(w);
+      ensureTelemetry(false);
       updateWindow(w, false);
+      lastPrepareMs = performance.now();
+      lastStructSig = `${running.size}|${wins.size}`;
+      if (hasVisibleActivityWindow()) startTicker();
+      else stopTicker();
+      return;
+    }
+    // Called without argument (e.g. from syncChrome) -> skip if no visible activity window or updated recently
+    if (!hasVisibleActivityWindow()) {
+      stopTicker();
+      return;
+    }
+    const now = performance.now();
+    const structSig = `${running.size}|${wins.size}`;
+    if (now - lastPrepareMs < 250 && structSig === lastStructSig) {
       startTicker();
       return;
     }
-    // Called without argument (e.g. from syncChrome) -> refresh all open activity windows
-    let found = false;
+    lastPrepareMs = now;
+    lastStructSig = structSig;
+    ensureTelemetry(false);
     latestSnapshot = buildTelemetrySnapshot(false);
     for (const win of wins.values()) {
-      if (win.app === "activity") {
-        found = true;
+      if (win.app === "activity" && win.el?.isConnected && !win.el.hidden && (typeof visible !== "function" || visible(win))) {
+        watchActivityWindow(win);
         updateWindow(win, false);
       }
     }
-    if (found) startTicker();
-    else stopTicker();
+    startTicker();
   }
 
   function cleanup() {
     stopTicker();
+    lastPrepareMs = 0;
+    lastStructSig = "";
     stoppedDaemons.clear();
     stoppedHelpers.clear();
     inspectorState.id = null;
@@ -1863,6 +1915,14 @@ const _actPro = (() => {
     inspectorState.sampleText = "";
     if (modalType === "act-inspector") closeModal();
   }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      stopTicker();
+    } else if (hasVisibleActivityWindow()) {
+      startTicker();
+    }
+  });
 
   // Event listeners scoped strictly to Activity Monitor Pro
   document.addEventListener("input", e => {

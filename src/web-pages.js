@@ -8,7 +8,38 @@ const webOffers=new Map();
 const webTransfers=new Map();
 const webSnapshots=new WeakMap();
 let webAnimation=0,watchUntil=0;
-const webObserver=new MutationObserver(()=>scheduleWebLayout());
+const webOverlapIds=new Set([
+  "shade","board","pop","submenu","bar","dock","stage","divider","tile-lines","snap-guide",
+  "plan-banner","toast","shot-thumbnail","shot-counter","transfer-progress","record-status",
+  "virtual-keyboard","candidates","windows"
+]);
+function isWebLayoutMutation(m){
+  const t=m.target;
+  if(t===document.body){
+    if(m.type==="childList")return true;
+    return m.attributeName==="inert"||m.attributeName==="class"||m.attributeName==="hidden";
+  }
+  if(t.nodeType!==1)return false;
+  if(t.id&&webOverlapIds.has(t.id))return true;
+  if(t.classList?.contains("win"))return true;
+  const winEl=t.closest?.(".win");
+  if(winEl){
+    const w=wins.get(winEl.id);
+    if(!w||w.app!=="safari")return false;
+    return !!(w.state.browser&&w.state.browser.some(tab=>webTabs.has(tab)));
+  }
+  if(t.closest?.("#widgets,#desktop,#dock button,#bar button"))return false;
+  return !!t.closest?.("#pop,#submenu,#stage,#tile-lines,#snap-guide,#shade,#board");
+}
+const webObserver=new MutationObserver(mutations=>{
+  if(!webPages.size)return;
+  for(let i=0;i<mutations.length;i++){
+    if(isWebLayoutMutation(mutations[i])){
+      scheduleWebLayout();
+      return;
+    }
+  }
+});
 function scheduleWebLayout(){
   if(!webPages.size)return;
   watchUntil=performance.now()+300;
@@ -16,8 +47,8 @@ function scheduleWebLayout(){
 }
 window.addEventListener("resize",scheduleWebLayout);
 document.addEventListener("visibilitychange",scheduleWebLayout);
-document.addEventListener("transitionend",scheduleWebLayout);
-document.addEventListener("animationend",scheduleWebLayout);
+document.addEventListener("transitionend",e=>{if(webPages.size&&!e.target?.closest?.("#widgets,#desktop"))scheduleWebLayout();});
+document.addEventListener("animationend",e=>{if(webPages.size&&!e.target?.closest?.("#widgets,#desktop"))scheduleWebLayout();});
 const externalPrefix="web~";
 function externalSite(input){
   const text=input.trim();

@@ -22,11 +22,11 @@
 //
 // Protocol (WebView2 postMessage):
 //   Incoming:
-//     telemetry|start       -> start 1500ms hardware telemetry polling
+//     telemetry|start       -> start 2000ms hardware telemetry polling (paused while minimized)
 //     telemetry|stop        -> stop hardware telemetry polling immediately
 //     telemetry|poll        -> capture & send one telemetry sample immediately
-//     telemetry|clipOn      -> enable Windows clipboard change watcher
-//     telemetry|clipOff     -> disable Windows clipboard change watcher
+//     telemetry|clipOn      -> enable native Windows clipboard listener (WM_CLIPBOARDUPDATE)
+//     telemetry|clipOff     -> disable native Windows clipboard listener
 //     clip|read             -> read CF_UNICODETEXT -> clip|value|<text> or clip|empty|
 //     clip|write|<text>     -> write CF_UNICODETEXT (records seq to prevent echo)
 //   Outgoing:
@@ -42,8 +42,8 @@ using std::wstring;
 
 constexpr UINT dispatchMsg = WM_APP + 22;
 constexpr size_t maxClipboardChars = 65536;
-constexpr ULONGLONG pollIntervalMs = 1500ULL;
-constexpr DWORD clipPollIntervalMs = 500U;
+constexpr ULONGLONG pollIntervalMs = 2000ULL;
+constexpr ULONGLONG diskRefreshIntervalMs = 15000ULL;
 
 std::mutex queueMutex;
 std::deque<wstring> outbound;
@@ -59,9 +59,16 @@ ULONGLONG prevNetTick = 0;
 uint64_t prevRxTotal = 0;
 uint64_t prevTxTotal = 0;
 
+bool hasCachedDisk = false;
+ULONGLONG lastDiskTick = 0;
+uint64_t cachedDiskTotal = 0;
+uint64_t cachedDiskFree = 0;
+uint64_t cachedDiskUsed = 0;
+
 std::mutex clipMutex;
 std::atomic<DWORD> lastClipSeq{0};
 wstring lastSentClip;
+bool clipListenerRegistered = false;
 
 std::mutex lifecycleMutex;
 HANDLE wakeEvent = nullptr;
@@ -70,6 +77,7 @@ bool workerRunning = false;
 
 std::atomic<bool> pollingActive{false};
 std::atomic<bool> clipWatchActive{false};
+std::atomic<bool> windowMinimized{false};
 std::atomic<bool> shuttingDown{false};
 
 // ---- Helpers ----
@@ -107,6 +115,19 @@ void flushMessages() {
 }
 
 // ---- Hardware Telemetry Sampling (read-only) ----
+
+DWORD getLogicalCoreCount() {
+    static const DWORD cachedCores = []() -> DWORD {
+        DWORD count = GetActiveProcessorCount(ALL_PROCESSOR_GROUPS);
+        if (count == 0) {
+            SYSTEM_INFO si{};
+            GetNativeSystemInfo(&si);
+            count = si.dwNumberOfProcessors;
+        }
+        return count;
+    }();
+    return cachedCores;
+}
 
 void readRawNetTotals(uint64_t& rxOut, uint64_t& txOut) {
     rxOut = 0;
@@ -163,12 +184,7 @@ wstring collectTelemetryJson() {
     double cpuPercent = 0.0;
     double kernelPercent = 0.0;
     double userPercent = 0.0;
-    DWORD activeCores = GetActiveProcessorCount(ALL_PROCESSOR_GROUPS);
-    if (activeCores == 0) {
-        SYSTEM_INFO si{};
-        GetNativeSystemInfo(&si);
-        activeCores = si.dwNumberOfProcessors;
-    }
+    const DWORD activeCores = getLogicalCoreCount();
 
     // 3. Memory
     MEMORYSTATUSEX mem{};
@@ -230,17 +246,41 @@ wstring collectTelemetryJson() {
         hasPrevNet = true;
     }
 
-    // 5. Disk (C:\ read-only free space)
-    ULARGE_INTEGER freeAvail{};
-    ULARGE_INTEGER totalBytes{};
-    ULARGE_INTEGER totalFree{};
+    // 5. Disk (C:\ read-only free space, throttled to once per ~15s)
+    bool needDiskRefresh = false;
     uint64_t diskTotal = 0;
     uint64_t diskFree = 0;
     uint64_t diskUsed = 0;
-    if (GetDiskFreeSpaceExW(L"C:\\", &freeAvail, &totalBytes, &totalFree)) {
-        diskTotal = totalBytes.QuadPart;
-        diskFree = totalFree.QuadPart;
-        diskUsed = (diskTotal >= diskFree) ? (diskTotal - diskFree) : 0;
+    {
+        std::lock_guard<std::mutex> lock(sampleMutex);
+        if (!hasCachedDisk || (nowTick - lastDiskTick) >= diskRefreshIntervalMs) {
+            needDiskRefresh = true;
+        } else {
+            diskTotal = cachedDiskTotal;
+            diskFree = cachedDiskFree;
+            diskUsed = cachedDiskUsed;
+        }
+    }
+    if (needDiskRefresh) {
+        ULARGE_INTEGER freeAvail{};
+        ULARGE_INTEGER totalBytes{};
+        ULARGE_INTEGER totalFree{};
+        if (GetDiskFreeSpaceExW(L"C:\\", &freeAvail, &totalBytes, &totalFree)) {
+            diskTotal = totalBytes.QuadPart;
+            diskFree = totalFree.QuadPart;
+            diskUsed = (diskTotal >= diskFree) ? (diskTotal - diskFree) : 0;
+            std::lock_guard<std::mutex> lock(sampleMutex);
+            cachedDiskTotal = diskTotal;
+            cachedDiskFree = diskFree;
+            cachedDiskUsed = diskUsed;
+            lastDiskTick = nowTick;
+            hasCachedDisk = true;
+        } else {
+            std::lock_guard<std::mutex> lock(sampleMutex);
+            diskTotal = cachedDiskTotal;
+            diskFree = cachedDiskFree;
+            diskUsed = cachedDiskUsed;
+        }
     }
 
     wstring json = L"{";
@@ -376,57 +416,75 @@ void checkClipboardChange() {
     }
 }
 
-// ---- Background Worker (strictly opt-in) ----
+void updateClipboardListener(bool enable) {
+    if (!window) return;
+    if (enable && !clipListenerRegistered) {
+        if (AddClipboardFormatListener(window)) {
+            clipListenerRegistered = true;
+        }
+    } else if (!enable && clipListenerRegistered) {
+        RemoveClipboardFormatListener(window);
+        clipListenerRegistered = false;
+    }
+}
+
+void onClipboardUpdate() {
+    if (shuttingDown.load() || !clipWatchActive.load() || windowMinimized.load()) return;
+    checkClipboardChange();
+}
+
+void setWindowMinimized(bool minimized) {
+    const bool prev = windowMinimized.exchange(minimized);
+    if (prev == minimized) return;
+    {
+        std::lock_guard<std::mutex> lock(lifecycleMutex);
+        if (wakeEvent) SetEvent(wakeEvent);
+    }
+    if (!minimized && !shuttingDown.load() && clipWatchActive.load()) {
+        checkClipboardChange();
+    }
+}
+
+// ---- Background Worker (strictly opt-in, hardware telemetry only) ----
 
 void workerLoop() {
     bool seededTelemetry = false;
     ULONGLONG lastSampleTick = 0;
 
     for (;;) {
-        bool wantPoll = pollingActive.load();
-        bool wantClip = clipWatchActive.load();
-        if (shuttingDown.load() || (!wantPoll && !wantClip)) {
+        if (shuttingDown.load() || !pollingActive.load()) {
             std::lock_guard<std::mutex> lock(lifecycleMutex);
-            wantPoll = pollingActive.load();
-            wantClip = clipWatchActive.load();
-            if (shuttingDown.load() || (!wantPoll && !wantClip)) {
+            if (shuttingDown.load() || !pollingActive.load()) {
                 workerRunning = false;
                 return;
             }
         }
 
-        if (wantClip) {
-            checkClipboardChange();
+        if (windowMinimized.load()) {
+            if (wakeEvent) {
+                WaitForSingleObject(wakeEvent, INFINITE);
+            } else {
+                Sleep(250);
+            }
+            continue;
         }
 
         const ULONGLONG now = GetTickCount64();
-        if (wantPoll) {
-            if (!seededTelemetry) {
-                seedBaselines();
-                seededTelemetry = true;
-                lastSampleTick = now;
-                if (wakeEvent) WaitForSingleObject(wakeEvent, 150);
-                if (shuttingDown.load() || !pollingActive.load()) continue;
-                emitTelemetrySample();
-                lastSampleTick = GetTickCount64();
-            } else if (now - lastSampleTick >= pollIntervalMs) {
-                emitTelemetrySample();
-                lastSampleTick = GetTickCount64();
-            }
-        } else {
-            seededTelemetry = false;
+        if (!seededTelemetry) {
+            seedBaselines();
+            seededTelemetry = true;
+            lastSampleTick = now;
+            if (wakeEvent) WaitForSingleObject(wakeEvent, 150);
+            if (shuttingDown.load() || !pollingActive.load() || windowMinimized.load()) continue;
+            emitTelemetrySample();
+            lastSampleTick = GetTickCount64();
+        } else if (now - lastSampleTick >= pollIntervalMs) {
+            emitTelemetrySample();
+            lastSampleTick = GetTickCount64();
         }
 
-        DWORD waitMs = clipPollIntervalMs;
-        if (wantPoll && !wantClip) {
-            const ULONGLONG elapsed = GetTickCount64() - lastSampleTick;
-            waitMs = (elapsed >= pollIntervalMs) ? 10U : static_cast<DWORD>(pollIntervalMs - elapsed);
-        } else if (wantPoll && wantClip) {
-            const ULONGLONG elapsed = GetTickCount64() - lastSampleTick;
-            const DWORD untilPoll = (elapsed >= pollIntervalMs) ? 10U : static_cast<DWORD>(pollIntervalMs - elapsed);
-            waitMs = std::min<DWORD>(clipPollIntervalMs, untilPoll);
-        }
-
+        const ULONGLONG elapsed = GetTickCount64() - lastSampleTick;
+        const DWORD waitMs = (elapsed >= pollIntervalMs) ? 10U : static_cast<DWORD>(pollIntervalMs - elapsed);
         if (wakeEvent) {
             WaitForSingleObject(wakeEvent, waitMs);
         } else {
@@ -439,7 +497,7 @@ void syncWorker() {
     std::thread toJoin;
     {
         std::lock_guard<std::mutex> lock(lifecycleMutex);
-        const bool wantAny = !shuttingDown.load() && (pollingActive.load() || clipWatchActive.load());
+        const bool wantAny = !shuttingDown.load() && pollingActive.load();
         if (!wantAny) {
             if (wakeEvent) SetEvent(wakeEvent);
             if (worker.joinable()) toJoin = std::move(worker);
@@ -453,7 +511,7 @@ void syncWorker() {
     if (toJoin.joinable()) toJoin.join();
 
     std::lock_guard<std::mutex> lock(lifecycleMutex);
-    const bool wantAny = !shuttingDown.load() && (pollingActive.load() || clipWatchActive.load());
+    const bool wantAny = !shuttingDown.load() && pollingActive.load();
     if (wantAny && !workerRunning && !worker.joinable()) {
         if (!wakeEvent) {
             wakeEvent = CreateEventW(nullptr, FALSE, FALSE, nullptr);
@@ -482,10 +540,10 @@ void receive(const wstring& msg) {
             lastClipSeq.store(GetClipboardSequenceNumber());
         }
         clipWatchActive.store(true);
-        syncWorker();
+        updateClipboardListener(true);
     } else if (msg == L"telemetry|clipOff") {
         clipWatchActive.store(false);
-        syncWorker();
+        updateClipboardListener(false);
     } else if (msg == L"clip|read") {
         wstring text;
         if (readClipboardText(text)) {
@@ -502,6 +560,7 @@ void shutdown() {
     shuttingDown.store(true);
     pollingActive.store(false);
     clipWatchActive.store(false);
+    updateClipboardListener(false);
     syncWorker();
 
     {

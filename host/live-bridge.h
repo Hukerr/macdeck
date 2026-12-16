@@ -68,6 +68,9 @@ std::deque<wstring> outbound;
 std::mutex wsaMutex;
 bool wsaStarted = false;
 
+std::mutex sessionMutex;
+HINTERNET sharedSession = nullptr;
+
 std::mutex handleMutex;
 std::vector<std::shared_ptr<TrackedHttp>> activeRequests;
 std::vector<std::shared_ptr<TrackedSocket>> activeSockets;
@@ -688,10 +691,14 @@ wstring resolveRedirectUrl(const CrackedUrl& base, const wstring& rawLocation) {
     return baseOrigin + basePath + loc;
 }
 
-// ---- WinHTTP helpers ----
+// ---- WinHTTP helpers (persistent shared session pool) ----
 
-HINTERNET openWinHttpSession(int resolveMs, int connectMs, int sendMs, int recvMs) {
-    constexpr wchar_t agent[] = L"MacDeck/14.0";
+HINTERNET getSharedWinHttpSession() {
+    std::lock_guard<std::mutex> lock(sessionMutex);
+    if (shuttingDown.load()) return nullptr;
+    if (sharedSession) return sharedSession;
+
+    constexpr wchar_t agent[] = L"MacDeck/14.2";
     HINTERNET session = WinHttpOpen(
         agent, WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,
         WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
@@ -702,13 +709,24 @@ HINTERNET openWinHttpSession(int resolveMs, int connectMs, int sendMs, int recvM
     }
     if (!session) return nullptr;
 
-    WinHttpSetTimeouts(session, resolveMs, connectMs, sendMs, recvMs);
+    WinHttpSetTimeouts(session, 10000, 10000, 10000, 15000);
     DWORD protocols = WINHTTP_FLAG_SECURE_PROTOCOL_TLS1_2 | WINHTTP_FLAG_SECURE_PROTOCOL_TLS1_3;
     if (!WinHttpSetOption(session, WINHTTP_OPTION_SECURE_PROTOCOLS, &protocols, sizeof(protocols))) {
         protocols = WINHTTP_FLAG_SECURE_PROTOCOL_TLS1_2;
         WinHttpSetOption(session, WINHTTP_OPTION_SECURE_PROTOCOLS, &protocols, sizeof(protocols));
     }
-    return session;
+    sharedSession = session;
+    return sharedSession;
+}
+
+void closeSharedWinHttpSession() {
+    HINTERNET toClose = nullptr;
+    {
+        std::lock_guard<std::mutex> lock(sessionMutex);
+        toClose = sharedSession;
+        sharedSession = nullptr;
+    }
+    if (toClose) WinHttpCloseHandle(toClose);
 }
 
 wstring queryHeaderString(HINTERNET request, DWORD queryFlag) {
@@ -772,7 +790,7 @@ void handleFetch(const wstring& reqId, const wstring& payload) {
         return;
     }
 
-    HINTERNET session = openWinHttpSession(10000, 10000, 10000, 10000);
+    HINTERNET session = getSharedWinHttpSession();
     if (!session) {
         enqueueError(reqId, L"无法初始化系统 WinHTTP 会话。");
         return;
@@ -822,6 +840,7 @@ void handleFetch(const wstring& reqId, const wstring& payload) {
             break;
         }
 
+        WinHttpSetTimeouts(rawReq, 10000, 10000, 10000, 10000);
         DWORD redirectPolicy = WINHTTP_OPTION_REDIRECT_POLICY_NEVER;
         WinHttpSetOption(rawReq, WINHTTP_OPTION_REDIRECT_POLICY, &redirectPolicy, sizeof(redirectPolicy));
         DWORD decomp = WINHTTP_DECOMPRESSION_FLAG_ALL;
@@ -911,8 +930,6 @@ void handleFetch(const wstring& reqId, const wstring& payload) {
         ok = readOk;
         break;
     }
-
-    WinHttpCloseHandle(session);
 
     if (!ok) {
         enqueueError(reqId, error.empty() ? L"HTTP 请求失败。" : error);
@@ -1410,7 +1427,7 @@ void handleWhois(const wstring& reqId, const wstring& payload) {
 bool runSpeedtestUrl(const wstring& startUrl, uint64_t& bytesOut,
                      ULONGLONG& elapsedMsOut, ULONGLONG& latencyMsOut,
                      wstring& finalUrlOut, wstring& errorOut) {
-    HINTERNET session = openWinHttpSession(10000, 10000, 10000, 15000);
+    HINTERNET session = getSharedWinHttpSession();
     if (!session) {
         errorOut = L"无法初始化系统 WinHTTP 会话。";
         return false;
@@ -1449,6 +1466,7 @@ bool runSpeedtestUrl(const wstring& startUrl, uint64_t& bytesOut,
             errorOut = L"测速已中止。";
             break;
         }
+        WinHttpSetTimeouts(rawReq, 10000, 10000, 10000, 15000);
         DWORD redirectPolicy = WINHTTP_OPTION_REDIRECT_POLICY_NEVER;
         WinHttpSetOption(rawReq, WINHTTP_OPTION_REDIRECT_POLICY, &redirectPolicy, sizeof(redirectPolicy));
 
@@ -1535,7 +1553,6 @@ bool runSpeedtestUrl(const wstring& startUrl, uint64_t& bytesOut,
         break;
     }
 
-    WinHttpCloseHandle(session);
     return ok;
 }
 
@@ -1791,7 +1808,7 @@ void handleAi(const wstring& reqId, const wstring& payload) {
         return;
     }
 
-    HINTERNET session = openWinHttpSession(15000, 15000, 15000, 45000);
+    HINTERNET session = getSharedWinHttpSession();
     if (!session) {
         if (!req.apiKey.empty()) SecureZeroMemory(req.apiKey.data(), req.apiKey.size() * sizeof(wchar_t));
         enqueueError(reqId, L"无法初始化系统 WinHTTP 会话。");
@@ -1800,7 +1817,6 @@ void handleAi(const wstring& reqId, const wstring& payload) {
 
     HINTERNET connect = WinHttpConnect(session, parsed.host.c_str(), parsed.port, 0);
     if (!connect) {
-        WinHttpCloseHandle(session);
         if (!req.apiKey.empty()) SecureZeroMemory(req.apiKey.data(), req.apiKey.size() * sizeof(wchar_t));
         enqueueError(reqId, L"无法连接 AI 接口服务器。");
         return;
@@ -1812,7 +1828,6 @@ void handleAi(const wstring& reqId, const wstring& payload) {
         WINHTTP_NO_REFERER, WINHTTP_DEFAULT_ACCEPT_TYPES, reqFlags);
     if (!rawReq) {
         WinHttpCloseHandle(connect);
-        WinHttpCloseHandle(session);
         if (!req.apiKey.empty()) SecureZeroMemory(req.apiKey.data(), req.apiKey.size() * sizeof(wchar_t));
         enqueueError(reqId, L"无法创建 AI 接口请求。");
         return;
@@ -1821,13 +1836,13 @@ void handleAi(const wstring& reqId, const wstring& payload) {
     auto tracked = registerHttpHandle(rawReq);
     if (!tracked) {
         WinHttpCloseHandle(connect);
-        WinHttpCloseHandle(session);
         if (!req.apiKey.empty()) SecureZeroMemory(req.apiKey.data(), req.apiKey.size() * sizeof(wchar_t));
         enqueueError(reqId, L"请求已中止。");
         return;
     }
 
     // Never follow redirects on AI POST requests (prevents Bearer token leakage)
+    WinHttpSetTimeouts(rawReq, 15000, 15000, 15000, 45000);
     DWORD redirectPolicy = WINHTTP_OPTION_REDIRECT_POLICY_NEVER;
     WinHttpSetOption(rawReq, WINHTTP_OPTION_REDIRECT_POLICY, &redirectPolicy, sizeof(redirectPolicy));
     DWORD decomp = WINHTTP_DECOMPRESSION_FLAG_ALL;
@@ -1854,7 +1869,6 @@ void handleAi(const wstring& reqId, const wstring& payload) {
         const DWORD errCode = GetLastError();
         closeHttpHandle(tracked);
         WinHttpCloseHandle(connect);
-        WinHttpCloseHandle(session);
         enqueueError(reqId, shuttingDown.load()
             ? L"请求已中止。"
             : (L"AI 接口无响应（WinHTTP 错误 " + std::to_wstring(errCode) + L"）。"));
@@ -1906,7 +1920,6 @@ void handleAi(const wstring& reqId, const wstring& payload) {
 
     closeHttpHandle(tracked);
     WinHttpCloseHandle(connect);
-    WinHttpCloseHandle(session);
 
     if (!readOk) {
         enqueueError(reqId, error.empty() ? L"读取 AI 响应失败。" : error);
@@ -2027,6 +2040,8 @@ void shutdown() {
     for (auto& entry : toJoin) {
         if (entry.thread.joinable()) entry.thread.join();
     }
+
+    closeSharedWinHttpSession();
 
     {
         std::lock_guard<std::mutex> lock(eventMutex);

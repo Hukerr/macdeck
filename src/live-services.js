@@ -222,20 +222,26 @@ const _liveCore = (() => {
   }
 
   function patchLiveTelemetryUI() {
-    if (typeof document === "undefined" || typeof wins === "undefined") return;
+    if (typeof document === "undefined" || document.hidden || typeof wins === "undefined") return;
     for (const w of wins.values()) {
-      if (w.app !== "settings" || w.state?.page !== "live" || !w.el) continue;
+      if (w.app !== "settings" || w.state?.page !== "live" || !w.el || !w.el.isConnected || w.el.hidden) continue;
+      if (typeof visible === "function" && !visible(w)) continue;
       const box = w.el.querySelector("[data-live-telemetry-box]");
-      if (box) box.innerHTML = renderTelemetryBody();
+      if (!box || box.hidden) continue;
+      const html = renderTelemetryBody();
+      if (box.innerHTML !== html) box.innerHTML = html;
     }
   }
 
   function patchSelfTestUI() {
     if (typeof document === "undefined" || typeof wins === "undefined") return;
     for (const w of wins.values()) {
-      if (w.app !== "settings" || w.state?.page !== "live" || !w.el) continue;
+      if (w.app !== "settings" || w.state?.page !== "live" || !w.el || !w.el.isConnected || w.el.hidden) continue;
       const box = w.el.querySelector("[data-live-selftest-box]");
-      if (box) box.innerHTML = renderSelfTestResult();
+      if (box && !box.hidden) {
+        const html = renderSelfTestResult();
+        if (box.innerHTML !== html) box.innerHTML = html;
+      }
       const btn = w.el.querySelector('[data-do="liveSelfTest"]');
       if (btn) btn.disabled = selfTestState.status === "testing" || isClassroomOrChallenge();
     }
@@ -277,7 +283,7 @@ const _liveCore = (() => {
 
     const bat = liveHostBattery();
     const batSig = bat ? `${bat.percent}|${bat.charging ? 1 : 0}` : "sim";
-    if (batSig !== lastBatterySig) {
+    if ((typeof document === "undefined" || !document.hidden) && batSig !== lastBatterySig) {
       lastBatterySig = batSig;
       if (typeof drawBar === "function") drawBar();
     }
@@ -508,7 +514,7 @@ const _liveCore = (() => {
 
     const bat = liveHostBattery();
     const batSig = bat ? `${bat.percent}|${bat.charging ? 1 : 0}` : "sim";
-    if (batSig !== lastBatterySig) {
+    if ((typeof document === "undefined" || !document.hidden) && batSig !== lastBatterySig) {
       lastBatterySig = batSig;
       if (typeof drawBar === "function") drawBar();
     }
@@ -560,6 +566,7 @@ const _liveCore = (() => {
         greetingTimer = null;
         return;
       }
+      if (document.hidden) return;
       wizardState.greetIndex = (wizardState.greetIndex + 1) % GREETINGS.length;
       const el = shade?.querySelector?.("[data-setup-greeting]");
       if (!el) return;
@@ -1318,6 +1325,19 @@ const _liveCore = (() => {
   }
 
   if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) return;
+      if (latestTelemetry) {
+        patchLiveTelemetryUI();
+        const bat = liveHostBattery();
+        const batSig = bat ? `${bat.percent}|${bat.charging ? 1 : 0}` : "sim";
+        if (batSig !== lastBatterySig) {
+          lastBatterySig = batSig;
+          if (typeof drawBar === "function") drawBar();
+        }
+      }
+    });
+
     document.addEventListener(
       "keydown",
       e => {

@@ -1,7 +1,7 @@
 /* Apple News & RSS Reader — macOS Tahoe 26 */
 
 .win.news {
-  background: var(--veil);
+  background: transparent;
   color: var(--ink);
   overflow: hidden;
   --news-accent: #fa2d48;
@@ -39,17 +39,23 @@ body.dark .win.news {
   min-height: 0;
   min-width: 0;
   padding: 0;
-  background: rgba(243, 245, 252, .78);
+  background: var(--side-solid, color-mix(in srgb, var(--surface) 92%, transparent));
   border-right: 1px solid var(--stroke);
-  backdrop-filter: blur(32px) saturate(155%);
+  backdrop-filter: none;
   overflow: hidden;
 }
 
-body.dark .win.news .news-aside {
-  background: rgba(26, 28, 36, .84);
+.win.news.front .news-aside {
+  background: rgba(243, 245, 252, .80);
+  backdrop-filter: blur(16px) saturate(135%);
 }
 
-body.opaque .win.news .news-aside {
+body.dark .win.news.front .news-aside {
+  background: rgba(26, 28, 36, .85);
+}
+
+body.opaque .win.news .news-aside,
+body.opaque .win.news.front .news-aside {
   background: var(--surface);
   backdrop-filter: none;
 }
@@ -432,6 +438,7 @@ body.dark .win.news .news-sub-err {
   background: var(--surface);
   border-right: 1px solid var(--stroke);
   overflow: hidden;
+  contain: layout style paint;
 }
 
 .win.news .news-list-bar {
@@ -573,6 +580,7 @@ body.dark .win.news .news-sub-err {
   flex-direction: column;
   gap: 6px;
   overflow-x: hidden;
+  contain: layout style paint;
 }
 
 .win.news .news-list-empty {
@@ -596,6 +604,8 @@ body.dark .win.news .news-sub-err {
   text-align: left;
   white-space: normal;
   min-width: 0;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 96px;
   transition: background .12s, border-color .12s, box-shadow .12s;
 }
 
@@ -747,6 +757,7 @@ body.dark .win.news .news-origin-tag.live {
   flex-direction: column;
   background: var(--paper);
   overflow: hidden;
+  contain: layout style paint;
 }
 
 .win.news .news-reader-bar {
@@ -832,6 +843,7 @@ body.dark .win.news .news-origin-tag.live {
   padding: 24px 28px 36px;
   overflow-x: hidden;
   user-select: text;
+  contain: layout style paint;
 }
 
 .win.news .news-article {

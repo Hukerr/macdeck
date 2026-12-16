@@ -25,18 +25,26 @@ function cityClock(size){
 }
 const zoneFormatters=new Map();
 function updateCities(d){
-  for(const city of $$("[data-city]")){
+  const cities=document.getElementsByClassName("city");
+  if(!cities.length)return;
+  const minKey=d.getHours()*60+d.getMinutes();
+  for(let i=0;i<cities.length;i++){
+    const city=cities[i];
+    if(city._cityMin===minKey)continue;
     const zone=city.dataset.city;
-    if(!Object.hasOwn(worldZones,zone))continue;
+    if(!zone||!Object.hasOwn(worldZones,zone))continue;
     if(!zoneFormatters.has(zone))zoneFormatters.set(zone,new Intl.DateTimeFormat("zh-CN",{
       hour:"2-digit",minute:"2-digit",weekday:"short",hourCycle:"h23",timeZone:zone==="local"?undefined:zone
     }));
     const parts=Object.fromEntries(zoneFormatters.get(zone).formatToParts(d).map(p=>[p.type,p.value]));
     const time=parts.hour+":"+parts.minute;
-    if($("time",city).textContent===time)continue;
-    $("time",city).textContent=time;
-    $("small",city).textContent=parts.weekday;
-    city.classList.toggle("night",Number(parts.hour)<6||Number(parts.hour)>=19);
+    city._cityMin=minKey;
+    const timeEl=$("time",city);
+    if(timeEl.textContent!==time){
+      timeEl.textContent=time;
+      $("small",city).textContent=parts.weekday;
+      city.classList.toggle("night",Number(parts.hour)<6||Number(parts.hour)>=19);
+    }
   }
 }
 function widgetAppointments(size){
@@ -259,6 +267,14 @@ document.addEventListener("click",e=>{
   const notice=e.target.closest(".notice-widgets .widget");
   if(notice&&!e.target.closest("button"))openWidget(notice.dataset.widget);
 });
+let lastWidgetGridW=0,lastWidgetGridCol=0;
+function widgetGridUnit(){
+  if(innerWidth!==lastWidgetGridW||!lastWidgetGridCol){
+    lastWidgetGridW=innerWidth;
+    lastWidgetGridCol=parseFloat(getComputedStyle(widgets).gridTemplateColumns.split(" ")[0])||150;
+  }
+  return lastWidgetGridCol;
+}
 function positionWidgets(){
   const all=[...widgets.children];
   if(!all.length)return;
@@ -267,7 +283,7 @@ function positionWidgets(){
   const top=45,left=data.prefs.dockSide==="left"?inset:innerWidth<=950?12:18;
   const right=innerWidth-(data.prefs.dockSide==="right"?inset:0)-10;
   const bottom=innerHeight-(verticalDock()||data.prefs.autoDock?12:data.prefs.size+34);
-  const preferred=parseFloat(getComputedStyle(widgets).gridTemplateColumns.split(" ")[0])+gutter;
+  const preferred=widgetGridUnit()+gutter;
   const room={width:right-left-94,height:bottom-top};
   const priority=el=>el.classList.contains("moving")?2:data.widgetPositions[el.dataset.widget]?1:0;
   const first=[...all].sort((a,b)=>priority(b)-priority(a));

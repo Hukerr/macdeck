@@ -214,6 +214,7 @@ body.dark .win.activity .act-search {
   background: var(--paper);
   scrollbar-gutter: stable;
   overflow-x: hidden;
+  contain: layout style paint;
 }
 
 .win.activity .act-row {
@@ -222,6 +223,8 @@ body.dark .win.activity .act-search {
   font-size: 12.5px;
   text-align: left;
   transition: none;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 29px;
 }
 
 .win.activity .act-row:nth-child(even) {
@@ -344,6 +347,7 @@ body.dark .win.activity .act-search {
   border-top: 1px solid var(--stroke);
   font-size: 12px;
   overflow: hidden;
+  contain: layout style paint;
 }
 
 .act-stat-col {

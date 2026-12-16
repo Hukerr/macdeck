@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob: 'wasm-unsafe-eval'; worker-src 'self' blob:; font-src 'self' data: blob:; connect-src 'self' blob: data:; img-src 'self' data: blob:; media-src blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'">
+  <title>Mac 练习室</title>
+  <link rel="icon" href="assets/class.png">
+  <link rel="stylesheet" href="shell.css">
+  <link rel="stylesheet" href="apps.css">
+  <link rel="stylesheet" href="class.css">
+  <link rel="stylesheet" href="desktop.css">
+  <link rel="stylesheet" href="finder.css">
+  <link rel="stylesheet" href="motion.css">
+  <link rel="stylesheet" href="refinements.css">
+  <link rel="stylesheet" href="schedule.css">
+  <link rel="stylesheet" href="documents.css">
+  <link rel="stylesheet" href="writing.css">
+  <link rel="stylesheet" href="browser.css">
+  <link rel="stylesheet" href="finder-workspace.css">
+  <link rel="stylesheet" href="document-work.css">
+  <link rel="stylesheet" href="device-settings.css">
+</head>
+<body>
+  <div id="wall"></div>
+  <div id="night-screen"></div>
+  <main id="desktop" aria-label="桌面" tabindex="-1"></main>
+  <div id="widgets" aria-label="桌面小组件"></div>
+  <div id="stage"></div>
+  <div id="snap-guide" hidden></div>
+  <div id="windows"></div>
+  <div id="tile-lines"></div>
+  <div id="divider" role="separator" aria-label="调整分屏比例" hidden></div>
+  <nav id="bar" aria-label="菜单栏"></nav>
+  <nav id="dock" aria-label="程序坞"></nav>
+  <div id="board" hidden></div>
+  <aside id="coach" aria-label="互动练习" hidden></aside>
+  <div id="pop" hidden></div>
+  <div id="submenu" class="glass menu" role="menu" hidden></div>
+  <div id="shade" hidden></div>
+  <div id="toast" role="status" hidden></div>
+  <div id="beacon" hidden></div>
+  <button id="record-status" data-do="recordStop" aria-label="停止录制" hidden></button>
+  <button id="shot-counter" title="取消定时截屏" data-do="cancelShot" hidden></button>
+  <button id="shot-thumbnail" hidden></button>
+  <aside id="transfer-progress" class="glass" role="status" hidden></aside>
+  <aside id="plan-banner" class="glass" role="status" hidden></aside>
+  <div id="dim"></div>
+  <script src="storage.js"></script>
+  <script src="pdf-engine.js"></script>
+  <script src="core.js"></script>
+  <script src="files.js"></script>
+  <script src="conflicts.js"></script>
+  <script src="archives.js"></script>
+  <script src="document-media.js"></script>
+  <script src="word-documents.js"></script>
+  <script src="rtf.js"></script>
+  <script src="transfer.js"></script>
+  <script src="pdf-view.js"></script>
+  <script src="quick-actions.js"></script>
+  <script src="printing.js"></script>
+  <script src="organize.js"></script>
+  <script src="locations.js"></script>
+  <script src="finder.js"></script>
+  <script src="finder-detail.js"></script>
+  <script src="finder-search.js"></script>
+  <script src="finder-tags.js"></script>
+  <script src="finder-views.js"></script>
+  <script src="finder-info.js"></script>
+  <script src="finder-toolbar.js"></script>
+  <script src="shared-folders.js"></script>
+  <script src="apps.js"></script>
+  <script src="attachments.js"></script>
+  <script src="notes.js"></script>
+  <script src="mail.js"></script>
+  <script src="schedule.js"></script>
+  <script src="plan-editor.js"></script>
+  <script src="calendar.js"></script>
+  <script src="reminders.js"></script>
+  <script src="safari.js"></script>
+  <script src="web-pages.js"></script>
+  <script src="web-collections.js"></script>
+  <script src="web-library.js"></script>
+  <script src="switching.js"></script>
+  <script src="window-lessons.js"></script>
+  <script src="writing-lessons.js"></script>
+  <script src="browser-lessons.js"></script>
+  <script src="finder-lessons.js"></script>
+  <script src="document-lessons.js"></script>
+  <script src="networks.js"></script>
+  <script src="system-lessons.js"></script>
+  <script src="class.js"></script>
+  <script src="challenges.js"></script>
+  <script src="key-preferences.js"></script>
+  <script src="keyboard.js"></script>
+  <script src="photos.js"></script>
+  <script src="store.js"></script>
+  <script src="spaces.js"></script>
+  <script src="widgets.js"></script>
+  <script src="dock-folders.js"></script>
+  <script src="desktop.js"></script>
+  <script src="tiling.js"></script>
+  <script src="spotlight.js"></script>
+  <script src="quicklook.js"></script>
+  <script src="utilities.js"></script>
+  <script src="motion.js"></script>
+  <script src="gestures.js"></script>
+  <script src="documents.js"></script>
+  <script src="file-panel.js"></script>
+  <script src="document-state.js"></script>
+  <script src="recovery.js"></script>
+  <script src="continuity.js"></script>
+  <script src="personalize.js"></script>
+  <script src="interactions.js"></script>
+  <script src="workflows.js"></script>
+  <script src="capture.js"></script>
+  <script src="input.js"></script>
+  <script src="editing.js"></script>
+  <script src="format.js"></script>
+  <script src="font-tools.js"></script>
+  <script src="ruler.js"></script>
+  <script src="note-editor.js"></script>
+  <script src="note-tools.js"></script>
+  <script src="phrases.js"></script>
+  <script src="devices.js"></script>
+  <script src="display.js"></script>
+  <script src="focus-modes.js"></script>
+  <script src="settings-navigation.js"></script>
+  <script src="system-controls.js"></script>
+  <script src="menubar.js"></script>
+  <script src="sessions.js"></script>
+  <script src="shell.js"></script>
+</body>
+</html>

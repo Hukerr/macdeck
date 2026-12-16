@@ -1,0 +1,16 @@
+# Build outputs & release binaries (distributed via GitHub Releases)
+*.exe
+*.zip
+*.tmp
+*.res
+*.obj
+
+# Local internal notes
+项目交接.md
+
+# Python & OS artifacts
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db
+desktop.ini

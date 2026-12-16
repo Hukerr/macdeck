@@ -1,0 +1,240 @@
+<div align="center">
+
+<img src="src/assets/class.png" width="92" height="92" alt="MacDojo Icon" />
+
+# MacDojo
+
+**Master macOS on Windows before you ever buy a Mac.**  
+在 Windows 上提前练熟 macOS 的 **7.28 MB** 单文件液态玻璃交互桌面与实战道场
+
+[![Release](https://img.shields.io/badge/Release-v12.0.0-087df5?style=flat-square)](https://github.com/Hukerr/macdojo/releases/latest)
+[![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-0078d4?style=flat-square&logo=windows)](https://github.com/Hukerr/macdojo/releases/latest)
+[![Size](https://img.shields.io/badge/Single%20EXE-7.28%20MB-22ae62?style=flat-square)](https://github.com/Hukerr/macdojo/releases/latest)
+[![Curriculum](https://img.shields.io/badge/Curriculum-158%20Lessons%20·%201%2C192%20Steps-7c56d0?style=flat-square)](#17-章完整课程地图)
+[![Challenges](https://img.shields.io/badge/Challenges-14%20Scenarios-f48420?style=flat-square)](#17-章完整课程地图)
+[![Runtime](https://img.shields.io/badge/Engine-C%2B%2B17%20%2B%20WebView2-1f2937?style=flat-square)](#从源码编译)
+
+<p align="center">
+  <a href="https://github.com/Hukerr/macdojo/releases/latest"><strong>立即下载 v12.0.0</strong></a> ·
+  <a href="#视觉一览">视觉一览</a> ·
+  <a href="#核心能力">核心能力</a> ·
+  <a href="#17-章完整课程地图">课程地图</a> ·
+  <a href="#windows-键位映射">键位对照</a> ·
+  <a href="#从源码编译">从源码编译</a>
+</p>
+
+<br />
+
+<img src="docs/screenshots/hero-desktop.png" alt="MacDojo 液态玻璃桌面与控制中心" width="100%" />
+
+</div>
+
+---
+
+## 为什么做 MacDojo？
+
+从 Windows 换到 Mac，最卡手的往往不是性能，而是肌肉记忆：红点关窗应用还在、回车是改名而不是打开、文件搬家不是 `Ctrl+X`、菜单栏会跟着前景窗口变、空格键能直接偷看一切……
+
+**MacDojo**（程序内中文名：**Mac 练习室**）把一整套参考 **macOS Tahoe 26** 设计的液态玻璃桌面、**20+ 仿真系统应用**与 **158 节手把手实操互动课** 塞进了一个 **7.28 MB 的绿色单文件 EXE** 里——无需虚拟机、无需配置环境、双击即练，而且自带真实本地文件、Word（`.docx`）、离线 PDF 引擎与可选 WebView2 在线浏览沙盒。
+
+| 特性 | 说明 |
+|---|---|
+| **极致轻量 · 单文件绿色版** | 纯 C++17 + WebView2 静态链接，188 个前端/课程/素材资源全量内嵌于单一 `7.28 MB` EXE，免安装、无后台常驻、不改系统设置 |
+| **真动作判定的互动课堂** | 17 章 158 课 1,192 步 + 14 场不限顺序独立实战；每一步监听真实桌面事件、自动定位高亮气泡、支持暂停续学与错误纠正 |
+| **Windows 转岗肌肉记忆专训** | 32 道 Windows 对照、141 组快捷键速查、36 道交互式 Mac 键帽跟练、11 项触控板手势练习；支持用“控制面板”“Win+V”等词反查课程 |
+| **不止是玩具 · 支持真实文档** | 自由桌面支持导入/导出电脑真实文件与真 ZIP，读写编辑 `.txt` / `.rtf` / `.docx` / `.html`，内置离线 PDF 引擎与打印另存可检索 PDF |
+
+---
+
+## 视觉一览
+
+<table>
+  <tr>
+    <td width="50%">
+      <img src="docs/screenshots/course-hub.png" alt="Mac 课堂主界面" />
+      <p align="center"><strong>Mac 课堂总览</strong> — 158 节互动课、14 场实战、Windows 对照与触控板手势一站入口</p>
+    </td>
+    <td width="50%">
+      <img src="docs/screenshots/interactive-lesson.png" alt="互动课程实时气泡指引" />
+      <p align="center"><strong>实时气泡定位教学</strong> — 悬浮教练卡同步进度，“指给我看”直指目标按钮，不卡关</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="docs/screenshots/window-tiling.png" alt="窗口平铺分屏" />
+      <p align="center"><strong>窗口平铺与多应用协同</strong> — 悬停绿点或拖拽边缘一键左右/四角平铺，支持拖拽中线调宽</p>
+    </td>
+    <td width="50%">
+      <img src="docs/screenshots/finder-quicklook.png" alt="访达与空格快速查看" />
+      <p align="center"><strong>访达 + 空格键快速查看</strong> — 多视图、彩色自定义标签、嵌套搜索、智能文件夹与幻灯片预览</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="docs/screenshots/spotlight-search.png" alt="聚焦搜索" />
+      <p align="center"><strong>Spotlight 聚焦搜索</strong> — 一键检索文件、PDF 内文页码、备忘录、邮件、系统设置与剪贴板历史</p>
+    </td>
+    <td width="50%">
+      <img src="docs/screenshots/keyboard-drill.png" alt="交互式 Mac 键盘跟练" />
+      <p align="center"><strong>36 题交互式键帽跟练</strong> — 可视化 Mac 键盘实时高亮 <code>⌘ ⌥ ⌃ ⇧</code>，直接用 Windows 键盘作答</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="docs/screenshots/pdf-documents.png" alt="离线 PDF 引擎与文稿工作坊" />
+      <p align="center"><strong>离线 PDF 引擎与文稿工作坊</strong> — PDF 检索/旋转/删插页/合并与 Word 富文本编辑、打印另存 PDF</p>
+    </td>
+    <td width="50%">
+      <img src="docs/screenshots/dark-notifications.png" alt="深色模式与系统设置" />
+      <p align="center"><strong>深色模式 · 5 档真实缩放 · 通知中心</strong> — WebView2 真实界面缩放、夜览色温、专注模式与堆叠通知卡片</p>
+    </td>
+  </tr>
+</table>
+
+---
+
+## 核心能力
+
+### 1. macOS Tahoe 26 桌面与窗口体系
+- **动态顶部菜单栏**：随前景应用切换菜单与快捷键，含苹果菜单（强制退出、睡眠/重启/关机/锁屏/退出登录模拟）、“帮助”菜单全命令检索、状态栏自动隐藏，以及按住 `Ctrl` 拖拽重排/移出右侧图标。
+- **程序坞与桌面**：大小、放大、左/底/右停靠、自动隐藏、神奇/缩放最小化动效、下载堆栈扇形展开、桌面文件叠放（Stacks）、自定义文件夹颜色/图标/表情、桌面与通知中心小组件。
+- **多窗口与多空间**：红黄绿交通灯、绿点悬停与边缘拖拽平铺、台前调度（Stage Manager）、调度中心（`F3`）管理多桌面空间、`⌘Tab` 切应用、`⌘\`` 同应用切窗、`F11` 显示桌面、触发角、沉浸模式（`F10`）。
+- **Spotlight 聚焦搜索（`F4` / `⌘空格`）**：支持应用、文件（含 PDF 文本索引）、备忘录、邮件、日程、通讯录、快捷指令、书签、系统设置直达、四则计算器、快速待办、剪贴板历史（文本/富文本/图片预览）与 `/种类`、`Tab` 范围过滤。
+
+### 2. 控制中心与全套系统设置（v12.0 新增）
+- **控制中心与二级面板**：液态玻璃面板、自定义增删与拖拽排序控制项、音乐磁贴（封面进音乐、曲名/按钮播停、上下曲切换）、亮度/音量滑块；Wi-Fi、蓝牙、声音、显示器、专注模式均支持展开详情并一键固定到菜单栏。
+- **系统设置搜索与导航**：左侧搜索框（`⌘F`）直达具体设置项并蓝框高亮，`⌘[` / `⌘]` 前进后退。
+  - **无线局域网 & 蓝牙**：密码加入、自动加入、低数据模式、TCP/IP & DNS 详情、忘记网络、模拟个人热点；设备配对/断开/改名/忽略。
+  - **声音**：输入与输出独立路由、每个输出设备独立记忆音量/静音/左右平衡、Web Audio 实时试听与提示音、模拟麦克风输入电平条。
+  - **显示器 & 电池**：**80%–125% 五档真实 WebView2 界面缩放**（含窄屏自动防裁切夹紧与课内外独立恢复）、亮度、原彩显示、跨午夜定时夜览与色温、低电量模式与模拟电池供电。
+  - **专注模式 & 通知**：勿扰/工作/个人与自定义专注模式、1 小时/直到晚上/按星期跨午夜定时、按 App 允许通知；按 App 控制预览隐藏、消息分组、单条清除与临时/持续提醒横幅。
+
+### 3. 20+ 内置仿真应用与真实文档能力
+- **访达（Finder）**：多标签页、多视图、侧边栏定制、空格快速查看与幻灯片、文件锁定、彩色自定义标签、批量改名、重名冲突合并、嵌套多条件高级搜索与智能文件夹、模拟 SMB 局域网共享；**自由桌面支持导入/导出本机真实文件、文件夹与真 ZIP 归档**。
+- **文稿、PDF 与打印**：文本编辑（字体、标尺、段落、查找替换、链接、插图、版本复原、标准存储面板）支持读写导出 **TXT / RTF / DOCX / HTML**；预览内置离线 PDF 引擎支持正文搜索、选字高亮、页面旋转/重排/删插/合并；全应用通用打印并另存为**可检索 PDF**。
+- **Safari 浏览器**：本地练习站、阅读器、离线阅读列表、书签文件夹、标签页组、固定标签页、下载记录与程序坞 Web App；**自由桌面可选开启独立 WebView2 访问真实 HTTPS 网站**（含无痕窗口、页内查找、下载拦截与网站数据清除）。
+- **日常效率套件**：备忘录（核对清单、表格、`#标签`、`>>` 笔记双链、附件）、邮件、日历、提醒事项、信息、通讯录、照片（浏览/收藏/裁剪/快速操作）、截屏与录屏、音乐、计算器、快捷指令、终端、活动监视器、时间机器、iPhone 镜像与隔空投送模拟、内置拼音输入法、App Store（随行时钟/画板/换算/节拍器）。
+
+---
+
+## 17 章完整课程地图
+
+<details>
+<summary><strong>点击展开全部 17 章（158 节课 · 1,192 步）与 14 场独立实战清单</strong></summary>
+
+### 互动实操课程（158 课）
+
+| 章节 | 主题 | 课数 |
+|---|---|---:|
+| 01 | 先认路（红黄绿窗口、应用退出、菜单栏、聚焦） | 4 课 |
+| 02 | 把文件放对地方（空格预览、回车改名、访达搬家、废纸篓） | 6 课 |
+| 03 | 像在 Mac 上工作（备忘录、Safari、左右分屏、空间、截屏、日历） | 10 课 |
+| 04 | 独立完成挑战（综合实操上手） | 2 课 |
+| 05 | 进阶实操（商店安装、压缩包、程序坞定制、小组件） | 9 课 |
+| 06 | 设备互联与文件管理（隔空投送、iPhone 镜像、时间机器、快捷键） | 9 课 |
+| 07 | 日常排障与效率（强制退出、终端、活动监视器、快捷指令） | 8 课 |
+| 08 | 中文输入与多窗口实战（拼音输入、台前调度、邮件草稿与附件） | 12 课 |
+| 09 | 时间安排与待办（多日历、重复日程、提醒清单与横幅） | 5 课 |
+| 10 | 定制自己的 Mac（墙纸、强调色、液态玻璃、触发角与菜单栏） | 3 课 |
+| 11 | 照片与 PDF 工作坊（裁剪旋转、PDF 拆合、快速操作、打印） | 12 课 |
+| 12 | 多窗口与文件整理（边缘平铺、叠放、合并文件夹、会话恢复） | 13 课 |
+| 13 | 笔记、输入与剪贴板（核对清单、表格、文本替换、剪贴板历史、双链） | 10 课 |
+| 14 | Safari 浏览与整理（标签页组、固定网页、离线阅读、无痕与下载） | 10 课 |
+| 15 | 访达搜索与批量整理（多条件搜索、智能文件夹、批量改名、SMB 共享） | 15 课 |
+| 16 | 文稿与键盘工作坊（DOCX/RTF、字体标尺、文件锁定、自定义系统快捷键） | 14 课 |
+| 17 | 设置与控制中心（设置搜索、蓝牙耳机、独立音轨、Wi-Fi、缩放/夜览、电池、专注与通知） | 16 课 |
+
+### 独立实战（14 场）
+
+1. 两份车票，一份原件　2. 晚点通知　3. 把木屋带回家　4. 给日落做张封面  
+5. 整理下载文件夹　6. 做一张出发看板　7. 给小满的迷你手册　8. 出发前的双窗口工作台  
+9. 摄影师的出门清单　10. 没有信号的周末　11. 给照片挑两张主角　12. 交一份能改的行程单  
+13. 登上安静车厢　14. 在咖啡店临时办公
+
+</details>
+
+---
+
+## Windows 键位映射
+
+练习室自动将常用 Mac 修饰键映射为 Windows 顺手按键，同时在界面上标注真实 Mac 符号，帮你平滑建立跨平台肌肉记忆：
+
+| Mac 快捷键 | 练习室（Windows 键盘） | 功能 |
+|---|---|---|
+| `⌘ Command` | `Ctrl` | 核心命令修饰键（`⌘C/V/W/Q/N/T/F/S/P/I/O`） |
+| `⌥ Option` | `Alt` | 辅助修饰键（`⌥⌘V` 移动文件、`⌥⌘H` 隐藏其他） |
+| `⌘ 空格` | `Ctrl + 空格` 或 `F4` | 打开聚焦搜索（输入法冲突时推荐 `F4`） |
+| `Control + ↑` | `F3` | 打开调度中心（Mission Control） |
+| `⌘ F3` / 五指张开 | `F11` | 显示桌面 |
+| `⌘ Delete` | `Ctrl + Backspace` | 将所选文件移到废纸篓 |
+| `Return` | `Enter` | 访达中重命名所选文件（`Ctrl + O` 打开） |
+| `Space` | `空格键` | 快速查看（Quick Look）预览或收起 |
+| — | `F10` | 切换 Windows 宿主沉浸全屏模式 |
+
+---
+
+## 下载与快速开始
+
+1. 前往 [**Releases 页面**](https://github.com/Hukerr/macdojo/releases/latest) 下载 `MacDojo-v12.0.0-win-x64.zip`（解压后为单文件 `Mac练习室.exe`，约 `7.28 MB`）。
+2. 系统要求：**Windows 10 / 11（64 位 x64）** + **Microsoft Edge WebView2 运行时**（Win11 及大多数 Win10 已自带）。
+3. 首次运行若 Windows SmartScreen 弹出“未知发布者”提示，点击 **更多信息 → 仍要运行** 即可（本地自编译，无商业签名证书）。
+
+```text
+版本：v12.0.0 (Windows x64)
+EXE 大小：7,635,968 bytes (7.28 MiB)
+SHA-256：BACBD1A5B463388F299FC04A04C24A0ACD3F7D53722E734ADF42854130F1C912
+```
+
+---
+
+## 从源码编译
+
+本项目无前端构建工具链、无 npm 打包依赖，直接由 Python 脚本将 `src/` 全量静态资源编译嵌入原生 C++17 WebView2 宿主：
+
+### 环境要求
+- Windows 10 / 11 x64
+- Python 3.10+
+- Visual Studio Build Tools（含 x64 C++ 工具链与 Windows 10/11 SDK）
+- 首次构建会自动拉取并校验指定 SHA-256 的 `Microsoft.Web.WebView2 1.0.3537.50` SDK
+
+### 一键编译
+
+```powershell
+python -B -X utf8 .\host\build.py
+```
+
+编译完成后会在项目根目录生成单文件 `Mac练习室.exe`。
+
+### 目录结构
+
+```text
+.
+├── host/
+│   ├── main.cpp           # Win32 + WebView2 原生宿主、资源映射、DPI 缩放、截屏
+│   ├── browser.h          # 独立 Profile 在线 WebView2 浏览标签页与键位转发
+│   ├── web-downloads.h    # 在线浏览下载拦截与沙盒管理
+│   ├── build.py           # 单文件静态链接与资源打包构建脚本
+│   └── app.ico            # 应用程序图标
+├── src/
+│   ├── index.html         # 模拟桌面主入口（84 JS / 14 CSS / 素材共 188 文件）
+│   ├── core.js / shell.js # 窗口管理、命令路由、快捷键与存储协同
+│   ├── class.js / *-lessons.js / challenges.js  # 158 节互动课与 14 场实战
+│   ├── system-controls.js / devices.js / networks.js / display.js / focus-modes.js
+│   ├── pdf-engine.js / word-documents.js / rtf.js / printing.js / archives.js
+│   └── assets/            # 图标、壁纸、示例照片、示例 PDF、PDF.js 离线组件
+└── docs/screenshots/      # README 高清展示截图
+```
+
+---
+
+## 隐私说明与模拟边界
+
+- **本地数据存储**：练习进度、自由桌面状态与导入媒体均保存在本机 `%LOCALAPPDATA%\MacPracticeRoom`（`localStorage` + `IndexedDB`），不上传任何个人数据。
+- **沙盒安全边界**：蓝牙、Wi-Fi、个人热点、电源低电量、夜览/原彩、iPhone 镜像、隔空投送、邮件与信息等均作用于练习环境，不会修改你的真实 Windows 系统设置；音频试听使用本机扬声器，麦克风电平为程序模拟。
+- **文档兼容性边界**：DOCX 支持常用文字格式、基础表格、部分内嵌 PNG/JPEG 与 HTTPS 链接；复杂版式、批注、嵌入对象以及 RTF 中的插图与链接在编辑后重新导出时可能丢失。
+
+---
+
+## 第三方素材与开源许可
+
+练习照片、Lucide 图标、拼音词表、PDF.js（`pdfjs-dist`）离线渲染组件及 Microsoft WebView2 SDK 的完整许可声明已随程序内嵌，详见 [src/license.txt](src/license.txt)（或在程序内打开 **系统设置 → 关于本机 → 素材与许可** 查看）。

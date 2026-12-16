@@ -1,0 +1,232 @@
+.calendar .split.no-side .traffic,.reminders .split.no-side .traffic{display:flex}
+.calendar .split.no-side>section,.reminders .split.no-side>section{border-radius:0}
+.calendar .split>section,.reminders .split>section{container:work-area / inline-size}
+.calendar .split>aside,.reminders .split>aside{display:flex;flex-direction:column;width:200px;overflow:hidden;padding-bottom:10px}
+.calendar .calendar-side .titlebar,.reminders .task-sidebar .titlebar{height:55px;padding-left:8px}
+.calendar .titlebar>b,.reminders .titlebar>b{display:none}
+.calendar .cal-tabs{border-radius:22px;flex-wrap:nowrap;padding:2px 3px;background:var(--soft)}
+.cal-tabs button{font-size:13px;width:50px;height:27px;border-radius:18px}
+.cal-tabs button:hover:not(.selected){background:var(--soft)}
+.calendar .segments .selected{box-shadow:0 1px 6px #0002,inset 0 0 0 1px var(--stroke)}
+.cal-caption{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:3px 18px 11px;flex:none}
+.cal-caption strong{font-size:clamp(17px,3.4cqw,30px);letter-spacing:-.045em;line-height:1.2}
+.cal-caption .chrome-group .tool{font-size:13px;font-weight:500}
+.calendar-side h4,.task-sidebar h4{color:var(--sub);font-size:12px;margin:9px 9px 6px}
+.calendar-side .scroll,.task-sidebar .scroll{scrollbar-width:none}
+.calendar-side .side i{display:grid;width:15px;height:15px;place-items:center;border-radius:5px;box-shadow:inset 0 0 0 1.5px var(--color);flex:none}
+.calendar-side .side[aria-checked=true] i{background:var(--color);color:white}
+.calendar-side .side i .ic{stroke-width:3}
+.calendar-side .side span,.task-sidebar .side span{overflow:hidden;text-overflow:ellipsis}
+.calendar-side .new-cal{color:var(--sub);font-size:12px}
+.calendar-side .new-cal .ic{width:15px}
+.tiny-dates{padding:10px 5px 4px;flex:none}
+.tiny-dates>button{font-weight:600;font-size:14px;color:#f14439;margin-bottom:5px}
+.tiny-dates>div{display:grid;grid-template-columns:repeat(7,1fr);justify-items:center}
+.tiny-dates small{font-size:10px}
+.tiny-dates>div button{font-size:11px;width:21px;height:21px;border-radius:50%;font-variant-numeric:tabular-nums}
+.tiny-dates button:hover,.tiny-dates button.focused{background:var(--stroke)}
+.tiny-dates button.now,.cal-cell.current-date header b,.day-head .now b{background:#ff453a;color:white}
+.year-view{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 20px;align-content:start;padding:0 20px 16px}
+.year-view .tiny-dates{padding-inline:0}
+.year-view .tiny-dates>button{font-size:18px}
+.year-view .tiny-dates>div button{font-size:12px;height:clamp(18px,2.5cqw,26px);width:clamp(18px,2.5cqw,26px)}
+.month-days,.month-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.month-days{padding-right:9px;min-height:22px;font-size:12px;font-weight:500}
+.month-days span{text-align:right;padding:0 10px 6px 0}
+.month-days span:nth-child(n+6){color:var(--sub)}
+.month-scroll{scrollbar-gutter:stable}
+.month-grid{height:100%;grid-template-rows:repeat(var(--rows),minmax(54px,1fr))}
+.cal-cell{display:flex;flex-direction:column;border-top:1px solid var(--stroke);border-left:1px solid var(--stroke);padding:2px 3px;gap:1px;min-height:0}
+.cal-cell:nth-child(7n+1){border-left:0}
+.cal-cell.weekend,.hour-track:nth-child(n+7){background-color:color-mix(in srgb,var(--ink) 3%,transparent)}
+.cal-cell.outside header b{color:color-mix(in srgb,var(--sub) 68%,transparent)}
+.cal-cell.weekend:not(.current-date) header b{color:var(--sub)}
+.cal-cell:focus-visible,.cal-cell:hover{background:color-mix(in srgb,var(--blue) 5%,transparent)}
+.cal-cell.chosen-day:not(.current-date) header b{background:var(--soft)}
+.cal-cell header{display:flex;justify-content:space-between;align-items:center;flex:none}
+.cal-cell header button{height:20px;width:20px;color:var(--sub);opacity:0}
+.cal-cell:hover header button,.cal-cell header button:focus-visible{opacity:1}
+.cal-cell header button:hover{background:var(--soft)}
+.cal-cell header b{display:grid;place-items:center;width:25px;height:25px;font-size:14px;font-weight:400;border-radius:50%}
+.cal-cell>div{overflow-y:auto;scrollbar-width:none}
+.cal-chip{background:color-mix(in srgb,var(--color) 16%,var(--paper));color:color-mix(in srgb,var(--color) 68%,var(--ink));display:flex;justify-content:start;width:100%;min-width:0;text-align:left;font-size:var(--cal-size,12px);gap:4px;padding:1px 5px;border-radius:5px;margin-bottom:2px;line-height:1.5;font-weight:500;overflow:hidden}
+.cal-chip span,.cal-chip time{overflow:hidden;text-overflow:ellipsis;min-width:0;pointer-events:none}
+.cal-chip time{margin-left:auto;font-size:11px;font-weight:400}
+.cal-chip:hover,.cal-chip:focus-visible{background:color-mix(in srgb,var(--color) 33%,var(--paper))}
+.cal-chip:not(.duration).timed:not(:has(i)):before{content:"";width:7px;height:7px;display:inline-block;background:var(--color);border-radius:50%;flex:none}
+.cal-chip i{display:flex;align-items:center;flex:none;color:var(--color)}
+.cal-chip.done span{text-decoration:line-through;color:var(--sub)}
+.timeline{display:flex;flex-direction:column;flex:1;min-height:0}
+.day-head,.all-day,.hour-grid{display:grid;grid-template-columns:52px repeat(var(--days),minmax(0,1fr))}
+.day-head,.all-day{padding-right:9px;border-bottom:1px solid var(--stroke)}
+.day-head button{height:37px;gap:3px;font-size:13px;border-radius:9px}
+.day-head button:hover{background:var(--soft)}
+.day-head b{border-radius:50%;width:26px;height:26px;display:grid;place-items:center;font-weight:500;font-size:16px}
+.all-day{max-height:106px;overflow-y:auto;flex:none;min-height:32px}
+.all-day small{margin:6px auto}
+.all-day>div{min-height:30px;border-left:1px solid var(--stroke);padding:4px}
+.hour-grid{height:1440px}
+.day-scroll{scrollbar-gutter:stable}
+.hour-track{position:relative;height:1440px;border-left:1px solid var(--stroke);background-image:repeating-linear-gradient(to bottom,transparent 0 59px,var(--stroke) 59px 60px);cursor:crosshair}
+.hour-track .duration{position:absolute;z-index:2;flex-direction:column;align-items:start;gap:0;border-left:3px solid var(--color);padding:3px 5px;margin:0;cursor:grab}
+.duration span,.duration time{width:100%;flex:none;white-space:nowrap}
+.duration time{margin-left:0}
+.duration:has([data-do^="check:"]){flex-direction:row;align-items:center}
+.duration:has([data-do^="check:"]) span{flex:1}
+.duration:has([data-do^="check:"]) time{display:none}
+.duration .event-end{position:absolute;height:7px;bottom:0;width:100%;left:0;cursor:ns-resize}
+.duration:hover .event-end:after{content:"";width:20px;height:3px;background:var(--color);border-radius:3px;margin:auto}
+.hour-labels time{display:block;height:60px;text-align:right;padding-right:9px;font-size:11px;color:var(--sub);transform:translateY(-7px);font-variant-numeric:tabular-nums}
+.hour-labels time:first-child{visibility:hidden}
+.now-marker{position:absolute;height:1px;background:#ff4237;left:0;right:0;z-index:3;pointer-events:none}
+.now-marker:before{content:"";border-radius:50%;position:absolute;left:-4px;top:-3px;width:7px;height:7px;background:#ff4237}
+.cal-drop{background-color:color-mix(in srgb,var(--blue) 10%,transparent)!important;box-shadow:inset 0 0 0 2px var(--blue)}
+.drop-hour{position:absolute;z-index:4;border-top:2px solid var(--blue);color:white;right:0;left:0;pointer-events:none;background:var(--blue);font-size:11px;padding:0 4px}
+
+.reminders .split>aside{width:218px}
+.task-sidebar .searchbox{width:calc(100% - 10px);margin:0 5px 14px;border-radius:19px;flex:none}
+.task-sidebar nav{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:0 2px 11px}
+.smart-list{display:grid;grid-template-columns:1fr auto;gap:5px 2px;padding:8px 10px;border-radius:15px;background:var(--soft);min-width:0;text-align:left}
+.smart-list i,.task-sidebar .side i{border-radius:50%;background:var(--color);display:grid;place-items:center;color:white;width:25px;height:25px;flex:none}
+.smart-list b{font-size:19px;font-weight:600;line-height:1}
+.smart-list span{font-size:13px;font-weight:600;color:var(--sub);grid-column:1/-1}
+.smart-list.current{background:var(--color);color:white}
+.smart-list:hover:not(.current){background:var(--stroke)}
+.smart-list.current i{background:white;color:var(--color)}
+.smart-list.current span{color:inherit}
+.task-sidebar .side small{margin-left:auto}
+.task-sidebar .new-list{font-weight:500;font-size:13px}
+.task-heading{display:flex;align-items:center;line-height:1.24;justify-content:space-between;padding:1px 24px 11px;color:var(--list-color)}
+.task-heading h2,.task-heading b{font-weight:650;font-size:30px}
+.task-heading h2{max-width:86%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.task-heading b{font-weight:400}
+.completed-count{display:flex;justify-content:space-between;align-items:center;padding:0 24px 9px}
+.completed-count small,.completed-count button{font-size:13px}
+.completed-count button{color:var(--list-color)}
+.task-scroll{padding:0 17px 8px 21px}
+.task-scroll h4{margin:12px 0 4px 6px;font-size:17px}
+.task{display:flex;align-items:center;min-height:46px;gap:3px}
+.task-body{flex:1;min-width:0;flex-direction:column;gap:1px;align-items:stretch;white-space:normal;overflow-wrap:anywhere;text-align:left;border-bottom:1px solid var(--stroke);padding:12px 4px;font-size:14px;line-height:1.42;border-radius:0}
+.task-body em{font-weight:650;color:var(--color);font-style:normal}
+.task-body .late{color:#ee4137}
+.task.completed{color:var(--sub)}
+.task.picked{background:color-mix(in srgb,var(--color) 13%,transparent);border-radius:10px}
+.task.picked .task-body{outline:none}
+.task.picked .tool{opacity:1}
+.cal-chip.picked{color:white;background:var(--color);outline:none}
+.cal-chip.picked i{color:white}
+.cal-chip.duration{container-type:inline-size}
+@container (max-width:80px){
+  .duration time{white-space:normal}
+}
+.task .task-circle{width:24px;height:24px;color:color-mix(in srgb,var(--ink) 32%,transparent);flex:none}
+.task .task-circle .ic{width:21px;height:21px;stroke-width:1.65}
+.task .task-circle:hover,.task.completed .task-circle{color:var(--color)}
+.task:not(.deleted) .tool{color:var(--sub);opacity:0;min-width:21px;padding:0 3px;width:23px;border-radius:20px;flex:none}
+.task .tool .ic{width:16px}
+.task:hover .tool,.task:focus-within .tool,.task.deleted .tool,.touch-controls .task .tool{opacity:1}
+.task:not(:hover,:focus-within,.picked,.deleted) .tool:not(.flagged){opacity:0}
+.task .tool.flagged{color:#ff9500;opacity:1}
+.task .flagged .ic{fill:currentColor}
+.task.deleted span{flex:1}
+.task.deleted .tool{color:var(--hot)}
+.add-task{display:flex;align-items:center;margin:6px 20px 14px;gap:8px;min-height:34px;color:var(--list-color);font-weight:500}
+.add-task .addline{font-size:14px;flex:1;padding:7px 0;outline:none;color:var(--ink)}
+.add-task .addline::placeholder{color:var(--list-color)}
+.plan-sheet{width:min(372px,94vw);padding:9px 18px 16px;max-height:calc(100vh - 52px);overflow:auto}
+.plan-sheet header{height:40px;display:grid;grid-template-columns:28px 1fr 28px;gap:12px;text-align:center;padding:0}
+.plan-sheet header .segments{align-self:center;border-radius:16px;justify-self:center;flex-wrap:nowrap}
+.plan-sheet .segments button{padding-inline:14px;border-radius:15px}
+.plan-sheet [name=subject]{width:100%;font-size:20px;line-height:1.4;font-weight:600;padding-block:12px 7px;outline:none}
+.plan-sheet select,.plan-sheet input,.plan-sheet textarea{font:inherit;color:var(--ink);background:none;border:none;outline:none}
+.plan-sheet input[type=checkbox]{width:16px;height:16px;accent-color:var(--blue)}
+.plan-sheet input[type=text],.plan-sheet select{max-width:70%;text-align:right}
+.plan-group-choice{display:flex;align-items:center;gap:4px;margin:1px 0 12px}
+.plan-group-choice i{flex:none;border-radius:50%;width:12px;height:12px}
+.plan-group-choice select{text-align:left;font-size:13px}
+.plan-fields label,.plan-scope,.plan-sheet .details-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:36px;gap:9px;padding:4px 2px;border-top:1px solid var(--stroke);font-size:13px;border-radius:0}
+.details-toggle span{flex:1;text-align:left}
+.details-toggle>.ic{color:var(--sub)}
+.plan-fields textarea{width:100%;border-top:1px solid var(--stroke);padding:11px 3px;resize:vertical;min-height:52px;max-height:130px;font-size:13px}
+.plan-sheet footer{display:flex;align-items:center;gap:8px;position:sticky;bottom:-16px;background:var(--surface);padding:10px 18px 14px;margin:3px -18px -16px;border-top:1px solid var(--stroke)}
+.plan-sheet footer button{border-radius:20px;font-size:13px;height:31px}
+.plan-sheet .danger,.plan-sheet p{color:#f04438}
+.plan-sheet input:focus-visible,.plan-sheet select:focus-visible,.plan-sheet textarea:focus-visible{box-shadow:0 2px var(--blue)}
+.plan-sheet [name=subject]:focus{box-shadow:none}
+.plan-swatches{display:flex;justify-content:center;gap:10px;margin:3px 0 17px}
+.plan-swatches button{background:var(--color);border-radius:50%;width:23px;height:23px}
+.plan-swatches button[aria-pressed=true]{outline:2px solid var(--color);outline-offset:2px}
+.schedule-search article{padding:14px;width:min(470px,90vw)}
+.schedule-search .searchbox{width:100%;margin:0;height:40px;border-radius:20px;padding:0 13px}
+.plan-results{max-height:52vh;overflow:auto;padding-top:10px}
+.plan-results button{display:flex;justify-content:start;text-align:left;width:100%;gap:11px;padding:7px 10px;border-radius:10px}
+.plan-results button span{flex:1;overflow:hidden;text-overflow:ellipsis}
+.plan-results button small{overflow:hidden;text-overflow:ellipsis;max-width:50%}
+.plan-results button.current{color:white;background:var(--blue)}
+.plan-results .current small{color:inherit}
+#plan-banner{position:fixed;z-index:87;right:15px;top:40px;width:min(345px,90vw);padding:11px 12px 11px 16px;display:flex;align-items:center;gap:6px;border-radius:23px;animation:show-banner .32s ease-out}
+#plan-banner>button:first-child{flex:1;min-width:0;justify-content:flex-start;gap:12px;text-align:left}
+#plan-banner span:not(.art){min-width:0;overflow:hidden}
+#plan-banner strong,#plan-banner small{display:block;text-overflow:ellipsis;overflow:hidden}
+#plan-banner>div{display:grid;gap:4px}
+#plan-banner>div .tool{height:24px;padding-inline:10px;font-size:12px;background:var(--soft);border-radius:13px}
+#plan-banner>div .tool:hover{background:var(--stroke)}
+#plan-banner>[data-do=clearBanner]{position:absolute;left:-4px;top:-6px;min-width:22px;height:22px;padding:0;background:var(--paper);border-radius:50%;box-shadow:0 1px 5px #0002;opacity:0}
+#plan-banner:hover>[data-do=clearBanner],#plan-banner:focus-within>[data-do=clearBanner]{opacity:1}
+#plan-banner>[data-do=clearBanner] .ic{width:14px}
+body:has(#shade:not([hidden])) #plan-banner,.capturing #plan-banner{visibility:hidden}
+@keyframes show-banner{from{opacity:0;translate:100% 0}}
+@container work-area (max-width:750px){
+  .cal-tabs button{width:38px;padding:0}
+  .year-view{grid-template-columns:repeat(3,1fr)}
+  .cal-chip,.cal-chip time{font-size:11px}
+}
+@container work-area (max-width:565px){
+  .year-view{grid-template-columns:repeat(2,1fr)}
+  .calendar .split>section .titlebar{gap:2px;padding-inline:8px}
+  .cal-tabs button{width:31px}
+  .cal-cell{padding:2px}
+  .cal-cell header button{width:16px}
+  .cal-cell header b{font-size:12px;width:21px;height:21px}
+  .cal-caption{padding-inline:10px}
+  .cal-chip:not(.duration) time,.duration time{display:none}
+  .day-head button{font-size:11px;gap:0;flex-direction:column;height:44px}
+  .task-heading h2,.task-heading b{font-size:24px}
+  .task-scroll{padding-inline:12px 6px}
+}
+@container (max-width:680px){
+  .calendar .split>aside,.reminders .split>aside{width:155px}
+  .task-sidebar nav{grid-template-columns:1fr}
+  .task-sidebar .smart-list{display:flex;align-items:center;gap:8px;padding:5px 8px}
+  .smart-list b{order:3;font-size:12px;margin-left:auto}
+  .task-sidebar .smart-list span{font-size:12px}
+  .calendar-side .side{padding-inline:5px;font-size:12px;gap:4px}
+  .calendar-side .tiny-dates{display:none}
+}
+@container work-area (max-width:408px){
+  .calendar .cal-tabs button{width:22px;font-size:12px}
+  .calendar .titlebar .chrome-group .tool,.calendar .titlebar>.tool{min-width:20px;width:20px;padding:0}
+  .cal-caption{flex-wrap:wrap;font-size:12px;gap:4px}
+  .cal-caption .chrome-group .tool{height:23px;min-width:22px;padding-inline:5px}
+  .cal-cell header button{width:9px}
+  .month-days span{text-align:center;font-size:10px;padding:0}
+  .month-grid{min-width:340px}
+  .month-scroll,.timeline{overflow:auto}
+  .day-head,.all-day,.hour-grid{min-width:360px}
+  .year-view{grid-template-columns:1fr;padding-inline:15%}
+  .task:not(.deleted) .tool:not(.flagged){width:16px;min-width:16px;padding:0}
+}
+
+
+body:has(#coach:not([hidden],.compact)) #shade:is(.plan-editor,.schedule-search){padding-right:min(318px,33vw)}
+body:has(#coach:not([hidden],.compact)) #shade.schedule-search article{width:min(470px,62vw)}
+@media (max-height:650px){
+  .plan-sheet{padding-top:3px;max-height:calc(100vh - 39px)}
+  .plan-sheet header{height:35px}
+  .plan-sheet [name=subject]{font-size:18px;padding:4px 0 3px}
+  .plan-group-choice{margin-bottom:6px}
+  .plan-fields label,.plan-scope,.plan-sheet .details-toggle{min-height:29px;padding-block:2px}
+  .plan-fields textarea{min-height:35px;height:36px;padding-block:6px}
+  .plan-sheet footer{padding-block:7px}
+}
+

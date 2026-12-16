@@ -1,0 +1,132 @@
+.win.safari{container-type:size}
+.safari .titlebar>.tool[data-do=bookmarks]{display:inline-flex}
+.safari .browser-body>.scroll,.safari .web-scroll{position:relative}
+.safari-side .bookmark-branch>button span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.safari-side .bookmark-branch>button{gap:4px}
+.safari-side .bookmark-branch .bookmark-row{padding-left:11px}
+.safari-side .bookmark-tree .side:focus-visible,.web-download-row button.selected{background:var(--blue);color:white;outline:none}
+.safari-side .bookmark-tree .side:focus-visible .ic,.web-download-row button.selected small{color:white}
+.safari-side .bookmark-branch .drop-target{box-shadow:inset 0 0 0 2px var(--blue);background:color-mix(in srgb,var(--blue) 11%,transparent)}
+.safari .web-pane{position:absolute;inset:0;overflow:hidden;background:var(--paper)}
+.web-pane>img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;z-index:1}
+.safari .web-notice{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center;gap:13px}
+.web-notice h2{font-size:20px;overflow-wrap:anywhere}
+.web-notice p{max-width:380px;color:var(--sub);line-height:1.75;overflow-wrap:anywhere}
+.web-notice>.ic{color:var(--sub)}
+.safari .address-wrap{position:relative}
+.safari .address-wrap.loading::after{content:"";position:absolute;bottom:-1px;left:12px;height:2px;border-radius:2px;background:var(--hot);width:calc(100% - 24px);transform-origin:left;animation:loading-site 18s cubic-bezier(.02,.74,.18,.94) both}
+@keyframes loading-site{from{transform:scaleX(.04)}to{transform:scaleX(.93)}}
+.safari .browser-body>aside.safari-side{width:clamp(153px,31%,224px);flex:none;background:color-mix(in srgb,var(--paper) 66%,var(--soft));padding:10px}
+.safari-side header,.browser-downloads header{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.safari-side header{padding-left:8px;color:var(--sub);font-size:12px}
+.safari-side .side{min-width:0;width:100%;text-align:left;justify-content:start;padding-inline:8px;font-size:13px}
+.safari-side .web-group span,.safari-side .bookmark-row .side span,.address-choices button span,.safari .sites span,.safari .reading span,.safari .overview b{min-width:0;max-width:100%;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.safari-side .web-group small{margin-left:auto}
+.safari-side .web-group .ic,.safari-side .side>.ic{color:var(--hot)}
+.safari-side .side.selected,.safari-side .side.current{background:color-mix(in srgb,var(--ink) 9%,transparent);color:var(--ink)}
+.safari-side .side.current>.ic{color:var(--hot)}
+.safari-side .bookmark-row{display:flex;align-items:center;gap:1px;min-width:0}
+.safari-side .bookmark-row .side{flex:1}
+.safari-side .bookmark-row .tool{opacity:1;flex:none;padding:0;width:20px;min-width:20px;color:var(--sub)}
+.safari-side .bookmark-row .tool .ic{width:14px}
+.safari-side .bookmark-row [data-do^="forget:"]{opacity:0}
+.safari-side .bookmark-row:hover [data-do^="forget:"],.safari-side .bookmark-row:focus-within .tool{opacity:1}
+.safari-side .was-read span{color:var(--sub)}
+.safari-side .reading-filter{font-size:12px;color:var(--hot);margin:4px 8px 6px}
+.safari .tabs{overflow-x:auto;scrollbar-width:none;flex:none}
+.safari .tabs [data-tab]{min-width:104px;flex:1 0 104px;padding:0 20px}
+.safari .tabs [data-tab].pinned{flex:0 0 36px;padding:0;color:var(--hot);min-width:36px}
+.safari .tabs .pinned b{display:none}
+.safari .browser-body .safari-start{position:relative;justify-content:center;padding:clamp(32px,6cqw,65px) clamp(24px,11cqw,102px) 58px}
+.safari .safari-start .sites{gap:20px 17px;margin-bottom:32px}
+.safari-start .sites button{width:78px}
+.safari .safari-start h2{font-size:19px;margin:0 0 17px}
+.safari .safari-start .reading{margin-bottom:23px}
+.safari-start .reading button{gap:8px}
+.safari .safari-start .reading button img{aspect-ratio:2;box-shadow:0 1px 3px #0815351f}
+.safari .safari-start .reading span{padding-inline:4px}
+.safari .safari-start.has-photo{isolation:isolate;color:white;text-shadow:0 1px 4px #0009}
+.safari-start.has-photo::before{content:"";position:absolute;inset:0;z-index:-1;background:#071f3b43}
+.safari-start.has-photo button{color:white;text-shadow:0 1px 4px #0009}
+.safari-start .start-adjust{position:sticky;bottom:13px;align-self:flex-end;margin:-28px -7cqw -36px 0;flex:none;height:29px;width:39px;border-radius:17px;background:var(--soft)}
+.safari .safari-start .reading:last-of-type{margin-bottom:14px}
+.safari-start.has-photo .start-adjust{background:#13213460;backdrop-filter:blur(16px)}
+.start-adjust:hover{background:var(--stroke)}
+#pop.start-options{width:239px;border-radius:19px;padding:13px}
+.start-options label{display:flex;align-items:center;gap:10px;padding:6px}
+.start-options input{accent-color:var(--blue)}
+.start-options hr{height:1px;background:var(--stroke);border:0;margin:8px 0}
+.start-options b{font-size:12px;color:var(--sub);margin:6px}
+.start-options div{margin-top:8px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.start-options button{aspect-ratio:1.55;border:1px solid var(--stroke)}
+.start-options [aria-pressed=true]{outline:2px solid var(--blue);outline-offset:1px}
+#pop.address-choices{padding:8px;border-radius:17px}
+.address-choices button{width:100%;height:34px;padding:0 9px;justify-content:start;gap:10px}
+.address-choices button small{margin-left:auto;max-width:46%;overflow:hidden;text-overflow:ellipsis}
+.address-choices button.current,.address-choices button:hover{color:white;background:var(--blue)}
+.address-choices button:is(.current,:hover) small{color:#fffd}
+#pop.browser-downloads{width:min(353px,90vw);padding:10px;border-radius:20px;max-height:68vh}
+.browser-downloads header{padding:0 5px 8px;border-bottom:1px solid var(--stroke)}
+.browser-downloads header button{height:26px;font-size:12px;border-radius:13px}
+.browser-downloads p{color:var(--sub);text-align:center;padding:17px}
+.web-download-row{display:flex;align-items:center;gap:4px;margin-top:5px}
+.web-download-row button:first-child{flex:1;min-width:0;gap:10px;padding:6px;text-align:left;justify-content:start}
+.web-download-row button:first-child>span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.web-download-row button:first-child:hover{background:var(--soft)}
+.web-download-row small{display:block;margin-top:2px}
+.web-download-row .tool{color:var(--sub);padding:0;min-width:23px}
+.web-download-row .tool .ic{width:15px}
+.browser-settings .sheet{width:min(410px,90vw)}
+.browser-settings .sheet p{font-size:13px;color:var(--sub);text-align:left}
+@container (max-width:680px){
+  .safari .browser-body .safari-start{padding-inline:7cqw}
+  .safari .safari-start .sites{gap:13px}
+  .safari .safari-start .sites button{width:65px}
+  .safari .safari-start .sites i{width:54px;height:54px;border-radius:13px}
+  .safari .titlebar:has([data-do=browserDownloads]:not([hidden])) .address-wrap{margin-inline:0}
+}
+@container (max-width:490px){
+  .safari .browser-body .safari-start{padding-inline:5cqw}
+  .safari .browser-body>aside.safari-side{width:145px;padding:6px}
+  .safari .safari-start .reading{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .safari .safari-side+.scroll .reading{grid-template-columns:1fr}
+  .safari .titlebar{padding-inline:6px;gap:2px}
+  .safari .titlebar [data-do=bookmarks]{display:inline-flex}
+  .safari .titlebar .chrome-group .tool{min-width:19px;padding-inline:2px}
+  .safari .titlebar>.tool{min-width:21px;padding:1px}
+  .safari .titlebar .address-wrap{margin-inline:0}
+}
+@container (max-width:400px){
+  .safari .titlebar .chrome-group [data-do=overview],.safari .titlebar .chrome-group [data-do=bookmark]{display:none}
+}
+
+.safari .address-wrap .reader-aa{font-size:14px;letter-spacing:-.7px;border-radius:18px}
+.reader-paper{min-height:100%;overflow-wrap:anywhere}
+.reader-paper.cream,.reader-papers button.cream{background:#f7eed9;color:#463623}
+.reader-paper.white,.reader-papers button.white{background:#fff;color:#252527}
+.reader-paper.gray,.reader-papers button.gray{background:#4d4e50;color:#f2f1ed}
+.reader-paper.night,.reader-papers button.night{background:#131315;color:#e9e9ed}
+.reader-papers button.system{background:linear-gradient(115deg,#fdfdfd 50%,#212124 50%);color:#1688fb}
+.reader-paper .reader-view.sans{font-family:inherit}
+.reader-paper .reader-view small{color:inherit;opacity:.65}
+.reader-paper .reader-view p{white-space:pre-line;font-size:var(--reader-font)}
+.reader-paper .reader-view h1{font-size:calc(1.57 * var(--reader-font))}
+#pop.reader-options{width:238px;padding:10px;border-radius:17px}
+.reader-options .reader-sizes,.reader-options .reader-papers{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:4px}
+.reader-options .reader-papers{padding:12px 5px 14px}
+.reader-options .reader-sizes button{flex:1;height:34px;background:var(--soft)}
+.reader-options .reader-sizes button:last-child{font-size:23px}
+.reader-options .reader-papers button{width:32px;height:32px;border-radius:50%;border:1px solid var(--stroke)}
+.reader-options [aria-pressed=true]{outline:2px solid var(--blue);outline-offset:2px}
+.reader-options>button{width:100%;height:30px;justify-content:start;padding-inline:8px;gap:10px}
+.reader-options>button:hover{background:var(--soft)}
+.reader-options [data-do^="readerFont:"] .ic{margin-left:auto}
+.reader-options hr{border:0;border-top:1px solid var(--stroke)}
+.safari-side .bookmark-row.offline-saved .side .ic{color:#16a36f}
+@container (max-height:450px){
+  .safari .browser-body .safari-start{padding-block:22px 38px}
+  .safari .safari-start h2{font-size:17px;margin-bottom:12px}
+  .safari .safari-start .sites{margin-bottom:17px}
+  .safari .safari-start .reading button img{max-height:85px}
+}
+

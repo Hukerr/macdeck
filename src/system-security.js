@@ -19,7 +19,7 @@ const _secPro = (() => {
     class: 124e6, store: 118e6, messages: 112e6, settings: 96e6, preview: 94e6,
     calendar: 88e6, phone: 86e6, shortcuts: 82e6, notes: 76e6, reminders: 64e6,
     sketch: 58e6, sounds: 48e6, terminal: 44e6, contacts: 42e6, activity: 38e6,
-    clock: 36e6, text: 34e6, units: 32e6, calculator: 28e6, shot: 22e6, time: 26e6
+    clock: 36e6, text: 34e6, units: 32e6, calculator: 28e6, weather: 54e6, shot: 22e6, time: 26e6
   };
 
   const STORAGE_CATS = [
@@ -418,7 +418,8 @@ const _secPro = (() => {
 
       <div class="sec-storage-footer">
         ${button("bin", "打开废纸篓", "trash-2", "废纸篓　" + childrenOf("trash").length + " 项", "side")}
-      </div>`;
+      </div>
+      ${typeof storageHostDiskCard === "function" ? storageHostDiskCard() : ""}`;
   }
 
   function openStorageSheet(catId) {

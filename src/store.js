@@ -20,13 +20,14 @@ function storeView(w){
       ${button(action,label,owned&&!installed?"cloud-download":"",label,"get-app "+(s.confirm===app?"confirming":""))}</div>`;
   }).join("");
   const featured=list[0],hero=catalog[featured];
+  const waSection=typeof webAppStoreSection==="function"?webAppStoreSection(w):"";
   return `<div class="split"><aside>
     <div class="titlebar">${traffic()}</div>
     <label class="searchbox">${icon("search",15)}<input data-input="products" placeholder="搜索" aria-label="搜索 App"></label>${sidebar}
     <small>练习账户 · 本地模拟商店</small></aside><section>${titlebar(sections.find(([k])=>k===s.page)?.[1]||"发现")}
     <div class="scroll products">${hero?`<article style="background-image:linear-gradient(80deg,#0009,transparent),url(assets/${hero[2]}.webp)">
       <small>${hero[0]}</small><h2>${hero[3]}</h2><b>${nameOf(featured)}</b></article>
-      ${cards}`:""}<div class="no-product" ${cards?"hidden":""}>${blank("search","没有找到应用","在「发现」中搜索换算、画板或节拍器。")}</div></div>
+      ${cards}`:""}${waSection}<div class="no-product" ${cards||waSection?"hidden":""}>${blank("search","没有找到应用","在「发现」中搜索换算、画板或节拍器。")}</div></div>
     </section></div>`;
 }
 function acquire(w,app){
@@ -139,9 +140,11 @@ document.addEventListener("input",e=>{
       el.hidden=!(app+nameOf(app)+catalog[app].join("")).includes(val.trim().toLowerCase());
       return !el.hidden;
     });
+    if(typeof webAppsInput==="function")webAppsInput("products",val,w);
+    const visibleWa=$$(".wa-card[data-wa-id]:not([hidden])",w.el).length;
     const hero=$(".products article",w.el);
     if(hero)hero.hidden=!!val;
-    $(".no-product",w.el).hidden=visible.length>0;
+    $(".no-product",w.el).hidden=visible.length>0||visibleWa>0;
   }
   if(key==="tempo"){
     w.state.bpm=Number(val);$("output",w.el).textContent=val+" BPM";

@@ -91,6 +91,7 @@ const _actPro = (() => {
     music: { pid: 506, cpu: 1.2, mem: 188, threads: 15, ports: 326, diskR: 44, diskW: 10, net: 22, bundle: "/System/Applications/Music.app/Contents/MacOS/Music" },
     settings: { pid: 519, cpu: 1.0, mem: 124, threads: 11, ports: 256, diskR: 22, diskW: 9, net: 3, bundle: "/System/Applications/System Settings.app/Contents/MacOS/System Settings" },
     calculator: { pid: 537, cpu: 0.4, mem: 54, threads: 5, ports: 112, diskR: 4, diskW: 1, net: 0, bundle: "/System/Applications/Calculator.app/Contents/MacOS/Calculator" },
+    weather: { pid: 542, cpu: 0.7, mem: 94, threads: 8, ports: 164, diskR: 9, diskW: 4, net: 16, bundle: "/System/Applications/Weather.app/Contents/MacOS/Weather" },
     shortcuts: { pid: 548, cpu: 0.6, mem: 88, threads: 8, ports: 175, diskR: 12, diskW: 6, net: 4, bundle: "/System/Applications/Shortcuts.app/Contents/MacOS/Shortcuts" },
     contacts: { pid: 556, cpu: 0.3, mem: 68, threads: 6, ports: 148, diskR: 7, diskW: 3, net: 2, bundle: "/System/Applications/Contacts.app/Contents/MacOS/Contacts" },
     store: { pid: 569, cpu: 1.4, mem: 196, threads: 14, ports: 294, diskR: 34, diskW: 18, net: 42, bundle: "/System/Applications/App Store.app/Contents/MacOS/App Store" },
@@ -1031,6 +1032,16 @@ const _actPro = (() => {
 
   function renderView(w) {
     const s = initWindowState(w);
+    const inLesson = (typeof training !== "undefined" && !!training) || (typeof challengeActive === "function" && challengeActive());
+    const hostToggle = typeof activityHostToggleBar === "function" ? activityHostToggleBar(w) : "";
+    if (s.hostMode && !inLesson && typeof activityHostTelemetryView === "function") {
+      return `<header class="titlebar act-titlebar">
+          ${traffic()}
+          ${hostToggle}
+          <span class="grow"></span>
+        </header>
+        ${activityHostTelemetryView(w)}`;
+    }
     const snap = ensureTelemetry(false);
     const rows = visibleProcesses(w, snap);
     if (s.selected && !snap.byId.has(s.selected)) s.selected = null;
@@ -1055,6 +1066,7 @@ const _actPro = (() => {
           <button type="button" class="tool act-scope-btn" data-do="actScopeMenu" title="切换显示范围" aria-label="显示范围：${esc(scopeShortLabel(s.scope))}">${icon("list-filter", 15)}<span>${esc(scopeShortLabel(s.scope))}</span>${icon("chevron-down", 13)}</button>
         </div>
         <nav class="segments act-tabs" role="tablist" aria-label="监视器标签">${tabButtons}</nav>
+        ${hostToggle}
         <label class="searchbox act-search">${icon("search", 14)}<input placeholder="搜索" aria-label="搜索进程" data-input="appSearch" value="${esc(s.filter || "")}" autocomplete="off" spellcheck="false"></label>
       </header>
       <div class="act-head" data-tab="${s.tab}">${columnHeaderMarkup(w)}</div>

@@ -61,6 +61,7 @@ const _termPro = (() => {
     sketch: "sketch", "随行画板": "sketch",
     units: "units", "随行换算": "units",
     sounds: "sounds", "随行节拍器": "sounds",
+    weather: "weather", "天气": "weather",
     class: "class", "mac课堂": "class", "mac 课堂": "class"
   };
 
@@ -777,6 +778,7 @@ const _termPro = (() => {
           { k: "spans", s: [["t-dir", "增删与整理  "], ["", "mkdir [-p]  touch  cp [-r]  mv  rm [-rf]  rmdir  zip  unzip"]] },
           { k: "spans", s: [["t-dir", "文本与管道  "], ["", "cat [-n]  echo  grep [-inr]  head  tail  wc  sort  uniq  seq"]] },
           { k: "spans", s: [["t-exec", "macOS 专属  "], ["", "open [-a App|-R]  pbcopy  pbpaste  defaults  sw_vers  ps  killall"]] },
+          ...(typeof terminalLiveHelp === "function" ? [{ k: "spans", s: [["t-info", "实时联网    "], ["", Object.keys(terminalLiveHelp()).join("  ")]] }] : []),
           { k: "spans", s: [["t-warn", "Shell 环境  "], ["", "alias  unalias  export  env  unset  history  which  man  cal  date  clear"]] },
           { k: "spans", s: [["t-dim", "语法与热键  "], ["", "支持管道 | 、重定向 > / >> 、串联 && / ; 、变量 $PWD"]] },
           { k: "spans", s: [["t-dim", "            "], ["", "Tab 补全 · ↑↓ 历史 · ⌃R 搜索历史 · ⌃C 取消 · ⌃L 清屏 · ⌘+/⌘- 缩放"]] },
@@ -815,13 +817,13 @@ const _termPro = (() => {
           "ProductName:\t\tmacOS",
           "ProductVersion:\t\t26.0",
           "BuildVersion:\t\t26A340",
-          "MacDeck:\t\t13.0 (Tahoe)"
+          "MacDeck:\t\t14.0 (Tahoe)"
         ];
         const rich = [
           { k: "spans", s: [["t-dim", "ProductName:     "], ["t-bold", "macOS"]] },
           { k: "spans", s: [["t-dim", "ProductVersion:  "], ["t-info", "26.0"]] },
           { k: "spans", s: [["t-dim", "BuildVersion:    "], ["", "26A340"]] },
-          { k: "spans", s: [["t-dim", "MacDeck:         "], ["t-exec", "13.0 (Tahoe)"]] }
+          { k: "spans", s: [["t-dim", "MacDeck:         "], ["t-exec", "14.0 (Tahoe)"]] }
         ];
         return ok(lines.join("\n"), rich);
       }
@@ -1031,7 +1033,7 @@ const _termPro = (() => {
             out.push(`${cmd}: aliased to ${map[cmd]}`);
           } else if (BUILTINS.has(cmd)) {
             out.push(`${cmd}: shell built-in command`);
-          } else if (BIN_COMMANDS.has(cmd)) {
+          } else if (BIN_COMMANDS.has(cmd) || (typeof terminalLiveMatch === "function" && terminalLiveMatch(cmd))) {
             const prefix = ["ls", "cat", "cp", "mv", "rm", "mkdir", "rmdir", "ps", "date", "hostname"].includes(cmd) ? "/bin/" : "/usr/bin/";
             out.push(prefix + cmd);
           } else {
@@ -1045,7 +1047,7 @@ const _termPro = (() => {
       case "man": {
         const target = args.find(a => !a.startsWith("-"));
         if (!target) return fail("man: 请指定命令名，例如 man grep 或 man defaults。");
-        const page = MAN_PAGES[target];
+        const page = MAN_PAGES[target] || (typeof terminalLiveHelp === "function" ? terminalLiveHelp()[target] : null);
         if (!page) return fail(`No manual entry for ${target}\n提示：输入 help 查看所有内置命令。`);
         const [syn, desc, body] = page;
         const rich = [
@@ -2419,6 +2421,45 @@ const _termPro = (() => {
           }
         }
 
+        // Delegate live network commands (curl, ping, nslookup, dig, whois, myip, speedtest)
+        if (typeof terminalLiveMatch === "function" && terminalLiveMatch(cmd) && typeof terminalRunLive === "function") {
+          if (outputLines.length) {
+            pushLines(t, outputLines);
+            outputLines.length = 0;
+          }
+          const restStages = seq.stages.slice(si + 1).map(st => {
+            const words = st.words.map(tok => expandWord(tok, t, tempEnv).value);
+            return { cmd: words[0] || "", args: words.slice(1) };
+          }).filter(st => st.cmd);
+          const finalStage = seq.stages[stageCount - 1];
+          const redir = finalStage?.redirect
+            ? { target: expandWord(finalStage.redirect.targetToken, t, tempEnv).value, append: finalStage.redirect.append }
+            : null;
+          const runPipe = restStages.length
+            ? initialText => {
+                let pipeIn = String(initialText ?? "");
+                let pipeRes = ok(pipeIn);
+                for (let pi = 0; pi < restStages.length; pi++) {
+                  const pStage = restStages[pi];
+                  const pipedNext = pi < restStages.length - 1 || !!redir;
+                  pipeRes = runCommand(t, w, pStage.cmd, pStage.args, pipeIn, pipedNext);
+                  pipeIn = pipeRes.stdout || "";
+                }
+                return pipeRes;
+              }
+            : null;
+          terminalRunLive(cmd, finalArgs, {
+            t,
+            w,
+            writeFile: (targetName, content, append) => writeTextToVfs(targetName, t.cwd, content, append),
+            pipeRest: restStages.length ? restStages : null,
+            runPipe,
+            redirect: redir,
+            redraw: () => draw(w)
+          });
+          return [];
+        }
+
         // Apply temporary inline env during execution
         const savedEnv = { ...t.env };
         Object.assign(t.env, tempEnv);
@@ -2515,7 +2556,8 @@ const _termPro = (() => {
     let isFolderMap = new Map();
 
     if (isCommandPos && !unescaped.includes("/")) {
-      const candidates = [...new Set([...ALL_COMMANDS, ...Object.keys(aliasesMap())])].sort();
+      const liveCmds = typeof terminalLiveHelp === "function" ? Object.keys(terminalLiveHelp()) : [];
+      const candidates = [...new Set([...ALL_COMMANDS, ...liveCmds, ...Object.keys(aliasesMap())])].sort();
       matches = candidates.filter(c => c.toLowerCase().startsWith(unescaped.toLowerCase()));
     } else if (isAppPos) {
       const apps = [...new Set([...availableApps().map(a => nameOf(a)), ...Object.keys(APP_ALIASES).filter(k => /^[a-z ]+$/.test(k))])];
@@ -2631,6 +2673,8 @@ const _termPro = (() => {
     const cwdBefore = t.cwd;
     t.draft = "";
     t.savedDraft = "";
+    const inp = $(".prompt-input", w.el);
+    if (inp) inp.value = "";
     pushLines(t, [promptSpans(cwdBefore, raw)]);
     if (raw) {
       t.history.push(raw);

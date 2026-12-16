@@ -1470,6 +1470,11 @@ const _calcPro = (() => {
     let out;
     if (cat.convert) {
       out = cat.convert(raw, from, to);
+    } else if (s.calcConvCat === "currency" && typeof weatherLiveRates === "function") {
+      const lr = weatherLiveRates();
+      out = lr?.live && lr.rates?.[from] > 0 && lr.rates?.[to] > 0
+        ? raw * (lr.rates[to] / lr.rates[from])
+        : raw * cat.units[from].factor / cat.units[to].factor;
     } else {
       out = raw * cat.units[from].factor / cat.units[to].factor;
     }
@@ -1585,6 +1590,10 @@ const _calcPro = (() => {
       .map(([id, u]) => `<option value="${id}" ${id === selected ? "selected" : ""}>${esc(u.name)}</option>`)
       .join("");
     const converted = computeConversion(s);
+    const fx = s.calcConvCat === "currency" && typeof weatherLiveRates === "function" ? weatherLiveRates() : null;
+    const fxTag = fx?.live
+      ? ` · 实时汇率${fx.updatedAt ? " " + new Date(fx.updatedAt).toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" }) : ""}`
+      : "";
     return `
       <div class="calc-conv-bar" aria-label="单位换算">
         <div class="calc-conv-top">
@@ -1594,7 +1603,7 @@ const _calcPro = (() => {
           <select class="calc-conv-select" data-input="calcConvTo" aria-label="目标单位">${unitOpts(s.calcConvTo)}</select>
         </div>
         <div class="calc-conv-out">
-          <small>${esc(cat.units[s.calcConvTo]?.name || "")}</small>
+          <small>${esc((cat.units[s.calcConvTo]?.name || "") + fxTag)}</small>
           <button type="button" class="calc-conv-val" data-do="calcConvCopy" title="点击拷贝换算结果">${esc(converted)}</button>
         </div>
       </div>`;
@@ -1974,6 +1983,7 @@ const _calcPro = (() => {
           s.calcMode = "basic";
         }
         s.calcConvert = !s.calcConvert;
+        if (s.calcConvert && s.calcConvCat === "currency" && typeof refreshLiveRates === "function") refreshLiveRates(false);
         syncWinSize(win);
         draw(win);
         signal("calcConvert", s.calcConvert ? s.calcConvCat : "off");
@@ -1988,6 +1998,7 @@ const _calcPro = (() => {
         s.calcConvCat = arg;
         s.calcConvFrom = CONV_CATS[arg].defaultFrom;
         s.calcConvTo = CONV_CATS[arg].defaultTo;
+        if (arg === "currency" && typeof refreshLiveRates === "function") refreshLiveRates(false);
         syncWinSize(win);
         draw(win);
         signal("calcConvert", arg);
@@ -2228,6 +2239,7 @@ const _calcPro = (() => {
         s.calcConvCat = val;
         s.calcConvFrom = CONV_CATS[val].defaultFrom;
         s.calcConvTo = CONV_CATS[val].defaultTo;
+        if (val === "currency" && typeof refreshLiveRates === "function") refreshLiveRates(false);
         draw(win);
         signal("calcConvert", val);
         return true;

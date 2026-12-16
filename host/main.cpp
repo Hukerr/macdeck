@@ -1,6 +1,11 @@
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
+#include <winsock2.h>
+#include <ws2tcpip.h>
 #include <windows.h>
+#include <iphlpapi.h>
+#include <icmpapi.h>
+#include <windns.h>
 #include <shlobj.h>
 #include <shlwapi.h>
 #include <shellapi.h>
@@ -160,6 +165,8 @@ void capture() {
 
 #include "browser.h"
 #include "updater.h"
+#include "live-bridge.h"
+#include "telemetry.h"
 
 HRESULT onMessage(ICoreWebView2* sender, ICoreWebView2WebMessageReceivedEventArgs* args) {
     LPWSTR source = nullptr;
@@ -171,6 +178,8 @@ HRESULT onMessage(ICoreWebView2* sender, ICoreWebView2WebMessageReceivedEventArg
     CoTaskMemFree(raw);
     if (!closing && message.rfind(L"web|",0) == 0) browser::receive(message);
     if (!closing && message.rfind(L"update|",0) == 0) updater::receive(message);
+    if (!closing && message.rfind(L"live|", 0) == 0) livebridge::receive(message);
+    if (!closing && (message.rfind(L"telemetry|", 0) == 0 || message.rfind(L"clip|", 0) == 0)) telemetry::receive(message);
     if (!closing && message.rfind(L"desktopScale|", 0) == 0) {
         const auto value = message.substr(13);
         for (int scale : {80, 90, 100, 110, 125}) {
@@ -244,6 +253,12 @@ LRESULT CALLBACK onWindow(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
         case updater::dispatchMsg:
             updater::flushMessages();
             return 0;
+        case livebridge::dispatchMsg:
+            livebridge::flushMessages();
+            return 0;
+        case telemetry::dispatchMsg:
+            telemetry::flushMessages();
+            return 0;
         case WM_SIZE:
             for (auto& entry:browser::tabs) browser::position(*entry.second);
             if (controller) controller->put_IsVisible(wParam != SIZE_MINIMIZED);
@@ -295,6 +310,8 @@ LRESULT CALLBACK onWindow(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
                 DestroyWindow(hwnd);
             return 0;
         case WM_DESTROY:
+            livebridge::shutdown();
+            telemetry::shutdown();
             updater::shutdown();
             browser::shutdown();
             if (controller) controller->Close();

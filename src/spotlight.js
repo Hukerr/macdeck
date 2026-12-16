@@ -16,6 +16,7 @@ function recordClip(item){
     return x.text!==item.text||!!x.ids!==!!item.ids;
   };
   clipboardHistory=[item,...clipboardHistory.filter(keep)].slice(0,30);
+  if(!item.fromHost&&!item.ids&&!item.attachment&&typeof pushHostClipboard==="function")pushHostClipboard(item.text);
 }
 function captureSelection(e){
   const sel=getSelection();
@@ -307,12 +308,15 @@ function showResults(value){
       result+=spotRow("recall:"+i,picture,entry.text,entry.attachment?"图像":entry.ids?"文件":entry.rich?"富文本":"文本");
     });
   }
+  const liveSection=!scope&&!spotFilter&&typeof spotLiveWebSection==="function"?spotLiveWebSection(value):"";
+  const combined=result+liveSection;
   const el=$(".results",shade);
   el.classList.toggle("grid",grid);
   el.hidden=!scope&&!query&&!spotFilter;
   const empty=scope===4&&!query?blank("clipboard","还没有拷贝过内容","此处只记录这次练习中拷贝的文件和文本。"):blank("search","没有找到匹配项","试试应用名称、文件名或 84 × 2");
-  el.innerHTML=result||empty;
+  el.innerHTML=combined||empty;
   $("button",el)?.classList.add("current");
+  if(typeof scheduleSpotLiveSuggest==="function")scheduleSpotLiveSuggest(liveSection?value:"",el);
   clipDetails();
   if(training&&spotFilter?.folder==="documents"&&filter.text==="溪边休息"&&findPdfText(data.files.weekendGuide,filter)===1){
     signal("spotContent","weekendGuide");
@@ -320,7 +324,7 @@ function showResults(value){
   if(training)save();
   const footer=$("footer",shade);
   delete footer.dataset.help;
-  footer.hidden=el.hidden||!result;
+  footer.hidden=el.hidden||!combined;
   footer.textContent=scope===4?"⌘C　拷贝　　↩　重新使用　　Esc　关闭":scope===2?"⌘R　在访达中显示　　空格　快速查看　　↩　打开":"↑ ↓　选择　　↩　打开　　Esc　关闭";
 }
 function spotPath(show){

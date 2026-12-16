@@ -67,7 +67,9 @@ function runWorkflow(index){
 function siteIcon(key,info,size){
   const page=siteDetails(info.page);
   const active=[...wins.values()].some(win=>win.state.webApp===key);
-  const glyph=`<i class="web-symbol" style="background:${page.color};width:${size}px;height:${size}px">${icon(page.glyph,size*.57)}</i>`;
+  const bg=info.gradient||info.color||page?.color||"#4487cf";
+  const sym=info.glyph||page?.glyph||"globe";
+  const glyph=`<i class="web-symbol" style="background:${bg};width:${size}px;height:${size}px">${icon(sym,size*.57)}</i>`;
   return dockItem("web","webOpen:"+key,info.title,active,size,glyph);
 }
 function normalBrowser(key){
@@ -165,7 +167,12 @@ function workflowAction(action,arg,w){
   switch(action){
     case "webApp":saveWebsite(w);return true;
     case "webOpen":{
-      const page=data.webApps[arg].page;
+      const entry=data.webApps?.[arg];
+      if(!entry)return true;
+      if(webUrl(entry.page)&&!onlineWeb&&!(typeof liveAllowed==="function"&&liveAllowed())&&typeof webAppsCommand==="function"){
+        return webAppsCommand("waOpenKey",arg,w);
+      }
+      const page=entry.page;
       const open=[...wins.values()].find(win=>win.state.webApp===arg);
       if(open)restoreWindow(open.id);
       else launch("safari",{another:true,webApp:arg,browser:[safariTab(page)],slot:0,closed:[]});

@@ -1,0 +1,1116 @@
+/* Weather App, Desktop/Notification Center Weather Widget & Spotlight Live Suggestions — macOS Tahoe 26 */
+
+/* ---------- Shared Dynamic Sky Gradients ---------- */
+
+.sky-clear-day,
+.win.weather .wx-main.sky-clear-day,
+.win.weather .wx-city-card.sky-clear-day,
+.wx-w.sky-clear-day {
+  background:
+    radial-gradient(ellipse 80% 55% at 82% 8%, rgba(255, 240, 179, .36), transparent 64%),
+    linear-gradient(168deg, #1b65cc 0%, #3b93ec 48%, #6bbcf8 100%);
+}
+
+.sky-sunset,
+.win.weather .wx-main.sky-sunset,
+.win.weather .wx-city-card.sky-sunset,
+.wx-w.sky-sunset {
+  background:
+    radial-gradient(ellipse 75% 55% at 78% 18%, rgba(255, 198, 128, .44), transparent 65%),
+    linear-gradient(168deg, #273f7d 0%, #8e5684 48%, #e88c5c 100%);
+}
+
+.sky-cloudy-day,
+.win.weather .wx-main.sky-cloudy-day,
+.win.weather .wx-city-card.sky-cloudy-day,
+.wx-w.sky-cloudy-day {
+  background:
+    radial-gradient(ellipse 70% 50% at 22% 10%, rgba(255, 255, 255, .2), transparent 65%),
+    linear-gradient(168deg, #4b6784 0%, #6d89a5 52%, #8fa8c0 100%);
+}
+
+.sky-rain,
+.win.weather .wx-main.sky-rain,
+.win.weather .wx-city-card.sky-rain,
+.wx-w.sky-rain {
+  background:
+    radial-gradient(ellipse 80% 50% at 30% 0%, rgba(164, 198, 232, .16), transparent 65%),
+    linear-gradient(168deg, #243449 0%, #374d67 52%, #4f6680 100%);
+}
+
+.sky-snow,
+.win.weather .wx-main.sky-snow,
+.win.weather .wx-city-card.sky-snow,
+.wx-w.sky-snow {
+  background:
+    radial-gradient(ellipse 80% 60% at 65% 8%, rgba(255, 255, 255, .34), transparent 66%),
+    linear-gradient(168deg, #4c6f93 0%, #7498bc 50%, #a2bed9 100%);
+}
+
+.sky-storm,
+.win.weather .wx-main.sky-storm,
+.win.weather .wx-city-card.sky-storm,
+.wx-w.sky-storm {
+  background:
+    radial-gradient(ellipse 65% 45% at 72% 14%, rgba(250, 204, 21, .16), transparent 60%),
+    linear-gradient(168deg, #161f36 0%, #273554 52%, #3d4d70 100%);
+}
+
+.sky-night,
+.win.weather .wx-main.sky-night,
+.win.weather .wx-city-card.sky-night,
+.wx-w.sky-night {
+  background:
+    radial-gradient(1.3px 1.3px at 14% 16%, rgba(255, 255, 255, .82), transparent),
+    radial-gradient(1.1px 1.1px at 31% 24%, rgba(255, 255, 255, .62), transparent),
+    radial-gradient(1.4px 1.4px at 56% 12%, rgba(255, 255, 255, .75), transparent),
+    radial-gradient(1px 1px at 74% 21%, rgba(255, 255, 255, .58), transparent),
+    radial-gradient(1.3px 1.3px at 87% 14%, rgba(255, 255, 255, .72), transparent),
+    radial-gradient(1px 1px at 42% 33%, rgba(255, 255, 255, .45), transparent),
+    radial-gradient(ellipse 70% 50% at 84% 10%, rgba(114, 162, 245, .24), transparent 62%),
+    linear-gradient(168deg, #091126 0%, #152447 52%, #233a68 100%);
+}
+
+.sky-night-cloudy,
+.win.weather .wx-main.sky-night-cloudy,
+.win.weather .wx-city-card.sky-night-cloudy,
+.wx-w.sky-night-cloudy {
+  background:
+    radial-gradient(ellipse 70% 50% at 50% 6%, rgba(139, 165, 207, .16), transparent 62%),
+    linear-gradient(168deg, #131c30 0%, #212e47 52%, #314260 100%);
+}
+
+/* ---------- Weather Window Shell ---------- */
+
+.win.weather {
+  background: var(--veil);
+  color: var(--ink);
+  overflow: hidden;
+}
+
+.win.weather .wx-split {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  overflow: hidden;
+}
+
+.win.weather .wx-split.no-side > .wx-aside {
+  display: none;
+}
+
+.win.weather .wx-split.no-side > .wx-main .traffic {
+  display: flex;
+}
+
+/* Sidebar */
+.win.weather .wx-aside {
+  width: 232px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  padding: 0 10px 10px;
+  background: rgba(242, 245, 252, .76);
+  border-right: 1px solid var(--stroke);
+  backdrop-filter: blur(32px) saturate(155%);
+  overflow: hidden;
+}
+
+body.dark .win.weather .wx-aside {
+  background: rgba(24, 26, 34, .82);
+}
+
+body.opaque .win.weather .wx-aside {
+  background: var(--surface);
+  backdrop-filter: none;
+}
+
+.win.weather .wx-aside .wx-side-bar {
+  height: 46px;
+  padding: 0 4px;
+  background: transparent;
+  border: 0;
+  gap: 4px;
+}
+
+.wx-side-bar b {
+  font-size: 14px;
+  padding-left: 4px;
+}
+
+.wx-city-count {
+  font-size: 11px;
+  color: var(--sub);
+  padding-right: 4px;
+}
+
+/* Search Box & Dropdown Results */
+.wx-search-wrap {
+  position: relative;
+  flex: none;
+  margin: 0 0 10px;
+}
+
+.win.weather .wx-searchbox {
+  width: 100%;
+  margin: 0;
+  height: 31px;
+  border-radius: 10px;
+  padding: 0 8px;
+  background: var(--soft);
+  border: 1px solid var(--stroke);
+}
+
+.win.weather .wx-searchbox input {
+  font-size: 12.5px;
+  flex: 1;
+  min-width: 0;
+}
+
+.wx-search-clear {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--stroke);
+  color: var(--sub);
+  flex: none;
+}
+
+.wx-search-clear:hover {
+  background: var(--sub);
+  color: var(--paper);
+}
+
+.wx-search-results {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 5px);
+  z-index: 12;
+  background: var(--frost);
+  border: 1px solid var(--stroke);
+  border-radius: 12px;
+  box-shadow: 0 10px 28px rgba(10, 18, 38, .22);
+  backdrop-filter: blur(28px) saturate(160%);
+  padding: 4px;
+  max-height: 224px;
+  overflow: auto;
+}
+
+body.opaque .wx-search-results {
+  background: var(--paper);
+  backdrop-filter: none;
+}
+
+.wx-sr-row {
+  width: 100%;
+  justify-content: space-between;
+  padding: 7px 9px;
+  border-radius: 8px;
+  text-align: left;
+  gap: 8px;
+  min-width: 0;
+}
+
+.wx-sr-row:hover {
+  background: var(--blue);
+  color: #fff;
+}
+
+.wx-sr-row:hover small,
+.wx-sr-row:hover .wx-sr-tag {
+  color: rgba(255, 255, 255, .92);
+}
+
+.wx-sr-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+  line-height: 1.3;
+}
+
+.wx-sr-main b {
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wx-sr-main small {
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wx-sr-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--hot);
+  flex: none;
+}
+
+.wx-sr-tag.added {
+  color: var(--sub);
+}
+
+.wx-sr-hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 10px;
+  font-size: 12px;
+  color: var(--sub);
+}
+
+/* Sidebar City Cards */
+.wx-city-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 2px 1px 6px;
+  overflow-x: hidden;
+}
+
+.wx-city-wrap {
+  position: relative;
+  border-radius: 13px;
+  min-width: 0;
+}
+
+.wx-city-card {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 7px;
+  padding: 10px 12px;
+  border-radius: 13px;
+  color: #fff;
+  text-align: left;
+  border: 1px solid rgba(255, 255, 255, .24);
+  box-shadow: 0 3px 10px rgba(8, 20, 44, .16), inset 0 1px 0 rgba(255, 255, 255, .25);
+  transition: transform .14s ease, box-shadow .14s ease, filter .14s ease;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .2);
+}
+
+.wx-city-card:hover {
+  filter: brightness(1.06);
+}
+
+.wx-city-card.current {
+  box-shadow: 0 0 0 2px var(--blue), 0 6px 16px rgba(8, 24, 58, .28);
+}
+
+.wx-city-top,
+.wx-city-bot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+
+.wx-city-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.wx-city-meta b {
+  font-size: 14px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wx-city-meta small {
+  font-size: 11px;
+  color: rgba(255, 255, 255, .82);
+  font-variant-numeric: tabular-nums;
+}
+
+.wx-city-temp {
+  font-size: 27px;
+  font-weight: 300;
+  letter-spacing: -.03em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.wx-city-cond {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  color: rgba(255, 255, 255, .92);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wx-city-bot small {
+  font-size: 11px;
+  color: rgba(255, 255, 255, .84);
+  font-variant-numeric: tabular-nums;
+  flex: none;
+}
+
+.wx-city-del {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  background: rgba(12, 18, 32, .56);
+  color: #fff;
+  opacity: 0;
+  transition: opacity .14s ease, background .14s ease;
+}
+
+.wx-city-wrap:hover .wx-city-del,
+.wx-city-del:focus-visible {
+  opacity: 1;
+}
+
+.wx-city-del:hover {
+  background: #e5484d;
+}
+
+/* ---------- Main Sky Canvas ---------- */
+
+.win.weather .wx-main {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  color: #fff;
+  position: relative;
+  overflow: hidden;
+  text-shadow: 0 1px 2px rgba(0, 12, 32, .22);
+}
+
+.win.weather .wx-main .wx-main-bar {
+  height: 46px;
+  padding: 0 14px;
+  background: linear-gradient(180deg, rgba(10, 22, 48, .22), transparent);
+  border: 0;
+  gap: 8px;
+  flex: none;
+  min-width: 0;
+}
+
+.win.weather .wx-main-bar .wx-tb-btn {
+  color: rgba(255, 255, 255, .92);
+  height: 28px;
+  min-width: 28px;
+  border-radius: 9px;
+}
+
+.win.weather .wx-main-bar .wx-tb-btn:hover {
+  background: rgba(255, 255, 255, .18);
+  color: #fff;
+}
+
+.wx-tb-btn.spinning .ic {
+  animation: wx-spin .85s linear infinite;
+}
+
+@keyframes wx-spin {
+  to { transform: rotate(360deg); }
+}
+
+body.reduce .wx-tb-btn.spinning .ic {
+  animation: none;
+}
+
+.wx-source-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, .94);
+  background: rgba(255, 255, 255, .15);
+  border: 1px solid rgba(255, 255, 255, .22);
+  backdrop-filter: blur(14px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 210px;
+}
+
+.wx-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: none;
+  background: #ffd166;
+}
+
+.wx-source-pill.live .wx-dot {
+  background: #4ade80;
+  box-shadow: 0 0 6px rgba(74, 222, 128, .85);
+}
+
+.wx-unit-seg {
+  display: inline-flex;
+  padding: 2px;
+  gap: 2px;
+  border-radius: 9px;
+  background: rgba(0, 0, 0, .18);
+  border: 1px solid rgba(255, 255, 255, .2);
+  flex: none;
+}
+
+.wx-unit-seg button {
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, .78);
+}
+
+.wx-unit-seg button.on {
+  background: rgba(255, 255, 255, .28);
+  color: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .18);
+}
+
+/* Scrollable Weather Canvas */
+.wx-scroll {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 6px 20px 22px;
+}
+
+.wx-inner {
+  max-width: 720px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+/* Hero Section */
+.wx-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 6px 8px 10px;
+  gap: 2px;
+}
+
+.wx-hero-loc {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 23px;
+  font-weight: 600;
+  letter-spacing: -.01em;
+}
+
+.wx-hero-loc small {
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, .76);
+  background: rgba(255, 255, 255, .14);
+  padding: 1px 7px;
+  border-radius: 999px;
+}
+
+.wx-hero-temp {
+  font-size: clamp(56px, 9cqw, 78px);
+  font-weight: 200;
+  line-height: 1.04;
+  letter-spacing: -.04em;
+  font-variant-numeric: tabular-nums;
+  padding-left: .12em;
+}
+
+.wx-hero-cond {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 16px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, .95);
+}
+
+.wx-hero-hl {
+  display: inline-flex;
+  gap: 12px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, .88);
+  font-variant-numeric: tabular-nums;
+  margin-top: 2px;
+}
+
+/* Frosted Glass Cards */
+.wx-card,
+.wx-tile {
+  background: rgba(255, 255, 255, .14);
+  border: 1px solid rgba(255, 255, 255, .22);
+  border-radius: 16px;
+  backdrop-filter: blur(22px) saturate(155%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .24), 0 6px 20px rgba(8, 18, 42, .12);
+  min-width: 0;
+}
+
+body.opaque .wx-card,
+body.opaque .wx-tile {
+  background: rgba(18, 28, 48, .72);
+  backdrop-filter: none;
+}
+
+body.contrast .wx-card,
+body.contrast .wx-tile {
+  border-color: rgba(255, 255, 255, .52);
+  background: rgba(12, 20, 38, .48);
+}
+
+.wx-card {
+  padding: 11px 14px 13px;
+}
+
+.wx-card-hd,
+.wx-tile-hd {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: .02em;
+  color: rgba(255, 255, 255, .76);
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, .14);
+  margin-bottom: 10px;
+}
+
+/* 24-Hour Horizontal Strip */
+.wx-hourly-strip {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+  padding-bottom: 4px;
+  scrollbar-width: thin;
+}
+
+.wx-hour-item {
+  flex: 0 0 56px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 4px;
+  border-radius: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.wx-hour-item.now {
+  background: rgba(255, 255, 255, .16);
+}
+
+.wx-hour-t {
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, .86);
+}
+
+.wx-hour-ic {
+  display: grid;
+  place-items: center;
+  height: 26px;
+}
+
+.wx-hour-pop {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #bae6fd;
+  min-height: 14px;
+  line-height: 14px;
+}
+
+.wx-hour-v {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* 7-Day Forecast List & Temperature Range Bars */
+.wx-daily-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.wx-day-row {
+  display: grid;
+  grid-template-columns: 44px 30px 36px minmax(64px, 1fr) 36px;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.wx-day-row + .wx-day-row {
+  border-top: 1px solid rgba(255, 255, 255, .13);
+}
+
+.wx-day-name {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.wx-day-ic {
+  display: grid;
+  place-items: center;
+}
+
+.wx-day-lo {
+  font-size: 13px;
+  color: rgba(255, 255, 255, .74);
+  text-align: right;
+}
+
+.wx-day-hi {
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: right;
+}
+
+.wx-bar-track {
+  position: relative;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(0, 12, 32, .24);
+  overflow: visible;
+}
+
+.wx-bar-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #56ccf2 0%, #8be28a 42%, #ffd166 72%, #ff7b3b 100%);
+  box-shadow: 0 0 6px rgba(255, 198, 92, .35);
+}
+
+.wx-bar-dot {
+  position: absolute;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #fff;
+  border: 1.5px solid rgba(18, 42, 86, .45);
+  box-shadow: 0 0 6px rgba(255, 255, 255, .95);
+  transform: translate(-50%, -50%);
+}
+
+/* 2x3 Detail Tiles Grid */
+.wx-tiles-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 11px;
+}
+
+.wx-tile {
+  padding: 11px 13px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.wx-tile-hd {
+  border-bottom: 0;
+  padding-bottom: 0;
+  margin-bottom: 2px;
+}
+
+.wx-tile-val {
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.wx-tile-val small {
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, .82);
+}
+
+.wx-sun-val {
+  font-size: 22px;
+}
+
+.wx-tile-sub {
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, .82);
+  margin-top: auto;
+}
+
+.wx-uv-bar,
+.wx-pres-bar,
+.wx-sun-bar {
+  position: relative;
+  height: 5px;
+  border-radius: 999px;
+  margin: 4px 0 2px;
+}
+
+.wx-uv-bar {
+  background: linear-gradient(90deg, #4ade80, #facc15 35%, #fb923c 65%, #f43f5e 85%, #a855f7);
+}
+
+.wx-pres-bar {
+  background: linear-gradient(90deg, rgba(147, 197, 253, .5), rgba(255, 255, 255, .72), rgba(253, 186, 116, .6));
+}
+
+.wx-sun-bar {
+  background: rgba(0, 12, 32, .26);
+  overflow: visible;
+}
+
+.wx-sun-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #fbbf24, #fde68a);
+}
+
+.wx-uv-bar > i,
+.wx-pres-bar > i,
+.wx-sun-bar > i {
+  position: absolute;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #fff;
+  border: 1.5px solid rgba(15, 23, 42, .45);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .3);
+  transform: translate(-50%, -50%);
+}
+
+.wx-foot {
+  text-align: center;
+  font-size: 11.5px;
+  color: rgba(255, 255, 255, .72);
+  padding: 2px 6px 4px;
+}
+
+.wx-glyph {
+  flex: none;
+  display: inline-block;
+  vertical-align: middle;
+  filter: drop-shadow(0 1px 2px rgba(0, 12, 32, .18));
+}
+
+/* Responsive Container Queries (zero overflow at 816px & narrow windows) */
+@container (max-width: 690px) {
+  .win.weather .wx-aside {
+    width: 192px;
+    padding: 0 7px 8px;
+  }
+  .wx-tiles-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .wx-scroll {
+    padding: 6px 14px 18px;
+  }
+}
+
+@container (max-width: 520px) {
+  .win.weather .wx-aside {
+    width: 158px;
+  }
+  .wx-city-card {
+    padding: 8px 9px;
+  }
+  .wx-city-temp {
+    font-size: 22px;
+  }
+  .wx-source-pill span {
+    max-width: 96px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .wx-tiles-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- Desktop & Notification Center Weather Widget ---------- */
+
+.widget.w-weather {
+  padding: 0;
+  border-color: rgba(255, 255, 255, .36);
+  color: #fff;
+}
+
+.wx-w {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: calc(var(--widget) * .088);
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 14, 38, .22);
+  overflow: hidden;
+  min-width: 0;
+}
+
+.wx-w-city {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: calc(var(--widget) * .096);
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wx-w-live {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 5px rgba(74, 222, 128, .9);
+  flex: none;
+}
+
+.wx-w-temp {
+  display: block;
+  font-size: calc(var(--widget) * .28);
+  font-weight: 300;
+  line-height: 1.02;
+  letter-spacing: -.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.wx-w-top,
+.wx-w-bot {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.wx-w-bot {
+  gap: 1px;
+}
+
+.wx-w-ic {
+  display: inline-flex;
+  align-items: center;
+}
+
+.wx-w-cond {
+  font-size: calc(var(--widget) * .082);
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wx-w-hl {
+  font-size: calc(var(--widget) * .076);
+  color: rgba(255, 255, 255, .88);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Medium & Large Header */
+.wx-w-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.wx-w-head-l,
+.wx-w-head-r {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.wx-w-head-r {
+  align-items: flex-end;
+  text-align: right;
+  gap: 1px;
+}
+
+.wx-w-medium .wx-w-temp,
+.wx-w-large .wx-w-temp {
+  font-size: calc(var(--widget) * .25);
+}
+
+/* Hourly Strip inside Medium & Large Widgets */
+.wx-w-hours {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, .18);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.wx-w-hr {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+
+.wx-w-hr small {
+  font-size: calc(var(--widget) * .068);
+  color: rgba(255, 255, 255, .82);
+  line-height: 1.1;
+}
+
+.wx-w-hr b {
+  font-size: calc(var(--widget) * .082);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+/* 4-Day Forecast inside Large Widget */
+.wx-w-days {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-top: 7px;
+  border-top: 1px solid rgba(255, 255, 255, .18);
+  font-variant-numeric: tabular-nums;
+}
+
+.wx-w-day {
+  display: grid;
+  grid-template-columns: 36px 20px 28px minmax(40px, 1fr) 28px;
+  align-items: center;
+  gap: 6px;
+  font-size: calc(var(--widget) * .078);
+}
+
+.wx-w-dname {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.wx-w-dlo {
+  color: rgba(255, 255, 255, .78);
+  text-align: right;
+  font-size: inherit;
+}
+
+.wx-w-dhi {
+  font-weight: 600;
+  text-align: right;
+}
+
+.wx-w-dbar {
+  position: relative;
+  display: block;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(0, 10, 28, .28);
+}
+
+.wx-w-dbar > i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #56ccf2, #ffd166 65%, #ff7b3b);
+}
+
+/* Respect Tahoe Clear/Tint/Inactive Widget Modes */
+:is(.inactive-widgets, [data-tone=clear], [data-tone=tint]) #widgets .w-weather .wx-w {
+  background: transparent;
+}
+
+body.opaque .w-weather .wx-w {
+  text-shadow: none;
+}
+
+/* ---------- Spotlight Live Web Suggestions ---------- */
+
+.spot-live-section {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--stroke);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.spot-live-head {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 10px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--sub);
+  letter-spacing: .02em;
+}
+
+.spot-live-ic {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  background: color-mix(in srgb, var(--blue) 14%, transparent);
+  color: var(--blue);
+}
+
+.spot .results button:hover .spot-live-ic,
+.spot .results button.current .spot-live-ic {
+  background: rgba(255, 255, 255, .22);
+  color: #fff;
+}
+
+.spot-live-box {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.spot-live-box:empty {
+  display: none;
+}

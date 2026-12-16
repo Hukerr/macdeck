@@ -35,6 +35,7 @@ const appInfo = {
   mail:["邮件",830,520,"Mail 电子邮箱"], photos:["照片",800,530,"Photos 相册 图片"],
   calendar:["日历",944,618,"Calendar 日程"], notes:["备忘录",880,528,"Notes 笔记 便签"],
   reminders:["提醒事项",788,526,"Reminders 待办 清单"], calculator:["计算器",306,448,"Calculator 计算"],
+  weather:["天气",720,520,"Weather 气象 预报 温度 空气"],
   settings:["系统设置",745,526,"Settings 控制面板 偏好设置"], text:["文本编辑",635,447,"TextEdit 记事本 文本"],
   preview:["预览",746,506,"Preview 图片 查看器"], shot:["截屏",0,0,"截图 Screenshot"],
   shortcuts:["快捷指令",802,526,"自动化 shortcuts 快捷方式"],music:["音乐",807,515,"Music 播放器 歌曲"],
@@ -67,7 +68,8 @@ const defaultPrefs = {
   widgetDim:"auto",hideWidgets:false,hideStageWidgets:false,
   sameWall:false,wallFit:"cover",
   terminalProfile:"basic",terminalFontSize:13,
-  autoEmptyTrash:false,gatekeeper:"identified",fileVault:false,firewall:true
+  autoEmptyTrash:false,gatekeeper:"identified",fileVault:false,firewall:true,
+  liveNetwork:false,realTelemetry:false,realClipboard:false,liveSpotSearch:true,safariLiveDefault:true,searchEngine:"bing",tempUnit:"C"
 };
 const photoData = {mount:"碧湖泛舟",sea:"海边日落",peaks:"雪山峡谷",lake:"湖畔木屋",trees:"森林小径",desert:"荒漠公路"};
 function freshData() {
@@ -102,7 +104,7 @@ let saved=readSmallSnapshot();
 let data,progress,pausedLesson,lessonsOnHold,challengeSaves,challengeRecords;
 function useSnapshot(snapshot){
   data=snapshot?.space??freshData();
-  data.prefs={...defaultPrefs,...data.prefs};
+  data.prefs={...defaultPrefs,...(typeof liveDefaultPrefs==="object"?liveDefaultPrefs:{}),...data.prefs};
   data.dock??=[...pinned];
   data.widgets??=["calendar","time","class"];
   data.widgetPositions??={};
@@ -114,6 +116,7 @@ function useSnapshot(snapshot){
   const last=snapshot?.resume;
   pausedLesson=Number.isInteger(last?.index)?last:lessonsOnHold[snapshot?.lastLesson]||null;
   if(pausedLesson)lessonsOnHold[pausedLesson.index]=pausedLesson;
+  if(typeof syncHostBridge==="function")syncHostBridge();
 }
 useSnapshot(saved);
 let training = null;
@@ -470,6 +473,7 @@ function draw(w) {
     case "terminal":html=terminalProView(w);break;
     case "activity":html=activityProView(w);break;
     case "calculator":html=calculatorProView(w);break;
+    case "weather":html=weatherView(w);break;
     case "store":html=storeView(w);break;
     case "shortcuts":html=shortcutView(w);break;
     case "music":html=musicView(w);break;
@@ -496,6 +500,7 @@ function draw(w) {
   if(w.app==="text")synchronizeLock(w);
   if(w.app==="notes"&&w.state.noteQuery)filterNotes(w,w.state.noteQuery);
   if(w.app==="activity")prepareActivityPro(w);
+  if(w.app==="weather")prepareWeather(w);
   if(w.state.edit&&["photos","preview"].includes(w.app))setupPicture(w);
   if($(".imageview",w.el))fitPhoto(w);
 }

@@ -297,6 +297,7 @@ function route(command,w=front,el) {
     return;
   }
   if(securitySettingsCommand(action,arg,w,el)||terminalProCommand(action,arg,w,el)||activityProCommand(action,arg,w,el)||calculatorProCommand(action,arg,w,el))return;
+  if(liveSettingsCommand(action,arg,w,el)||weatherCommand(action,arg,w,el)||webAppsCommand(action,arg,w,el)||activityLiveCommand(action,arg,w,el))return;
   if(["undo","redo","cut","copy","paste","selectall"].includes(action)&&(w?.app!=="finder"&&w||oldPop==="text-context")){
     const field=focusedField(w);
     if(field){
@@ -973,6 +974,9 @@ function startDesktop(){
   loadShots();
   restoreLogin();
   drawWidgets();
+  if(typeof liveAllowed==="function"&&liveAllowed())onlineWeb=true;
+  if(typeof syncHostBridge==="function")syncHostBridge();
+  if(typeof maybeShowSetupAssistant==="function")maybeShowSetupAssistant();
   saved=null;
 }
 if(saved?.large)restoreLargeSnapshot(saved);

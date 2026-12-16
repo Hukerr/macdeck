@@ -1,0 +1,731 @@
+/* Live Tools — Terminal Network Helpers, Activity Monitor Real-Host Telemetry & Storage Host Disk Card (macOS Tahoe 26) */
+
+/* =====================================================================
+   Activity Monitor Toolbar Mode Pill (模拟进程 | 本机真机)
+   ===================================================================== */
+.win.activity .act-mode-pill {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  padding: 2px;
+  gap: 1px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  min-width: 0;
+}
+
+.win.activity .act-mode-pill button {
+  height: 24px;
+  padding: 0 8px;
+  font-size: 11.5px;
+  font-weight: 500;
+  border-radius: 7px;
+  color: var(--sub);
+  white-space: nowrap;
+}
+
+.win.activity .act-mode-pill button:hover {
+  color: var(--ink);
+}
+
+.win.activity .act-mode-pill button.selected {
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 1px 3px #0000001a, inset 0 0 0 0.5px var(--stroke);
+}
+
+/* =====================================================================
+   Activity Monitor Real-Host Telemetry Dashboard
+   ===================================================================== */
+.lt-host-wrap {
+  --lt-red: #ff3b30;
+  --lt-blue: #0a84ff;
+  --lt-green: #22ae62;
+  --lt-yellow: #d99b00;
+  --lt-grid: color-mix(in srgb, var(--ink) 8%, transparent);
+  --lt-chart-bg: color-mix(in srgb, var(--surface) 74%, var(--paper));
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  max-width: 100%;
+  background: var(--surface);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+body.dark .lt-host-wrap {
+  --lt-red: #ff5b52;
+  --lt-blue: #46a3ff;
+  --lt-green: #32d74b;
+  --lt-yellow: #ffd60a;
+  --lt-grid: #ffffff14;
+  --lt-chart-bg: #18191e;
+}
+
+.lt-host-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 16px;
+}
+
+.lt-optin-card {
+  width: min(440px, 100%);
+  padding: 22px 22px 20px;
+  border-radius: 18px;
+  background: var(--paper);
+  border: 1px solid var(--stroke);
+  box-shadow: 0 10px 30px #0000000d;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+body.dark .lt-optin-card {
+  box-shadow: 0 12px 32px #00000044;
+}
+
+.lt-optin-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--blue) 20%, transparent), color-mix(in srgb, var(--blue) 8%, transparent));
+  color: var(--blue);
+  border: 1px solid color-mix(in srgb, var(--blue) 28%, transparent);
+}
+
+.lt-optin-card h3 {
+  font-size: 16px;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.lt-optin-card p {
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--sub);
+  max-width: 38ch;
+}
+
+.lt-optin-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.lt-optin-actions button {
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 10px;
+  font-size: 12.5px;
+}
+
+.lt-optin-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 4px;
+  font-size: 11.5px;
+  color: var(--sub);
+  line-height: 1.45;
+  text-align: left;
+}
+
+/* Dashboard Main Area */
+.lt-host-dash {
+  padding: 10px 13px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lt-host-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 6px 11px;
+  border-radius: 11px;
+  background: var(--paper);
+  border: 1px solid var(--stroke);
+  min-width: 0;
+}
+
+.lt-live-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  flex-wrap: wrap;
+  font-size: 12px;
+}
+
+.lt-live-tag b {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.lt-live-tag small {
+  font-size: 11px;
+  color: var(--sub);
+}
+
+.lt-pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--lt-green);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--lt-green) 24%, transparent);
+  flex: none;
+  animation: lt-pulse 2.2s ease-in-out infinite;
+}
+
+@keyframes lt-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: .65; transform: scale(.88); }
+}
+
+.lt-banner-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+
+.lt-mini-btn {
+  height: 24px !important;
+  min-width: 24px !important;
+  padding: 0 8px !important;
+  border-radius: 7px !important;
+  font-size: 11.5px;
+  color: var(--sub);
+  background: var(--soft);
+  gap: 4px;
+}
+
+.lt-mini-btn:hover {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+}
+
+/* 2x2 Responsive Hardware Cards Grid */
+.lt-host-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  min-width: 0;
+  width: 100%;
+}
+
+.lt-host-pair {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.lt-host-card {
+  background: var(--paper);
+  border: 1px solid var(--stroke);
+  border-radius: 13px;
+  padding: 10px 12px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.lt-host-pair .lt-host-card {
+  flex: 1;
+  justify-content: space-between;
+}
+
+.lt-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+
+.lt-card-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 12.5px;
+  color: var(--ink);
+}
+
+.lt-card-title .ic {
+  color: var(--hot);
+  flex: none;
+}
+
+.lt-card-title b {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lt-pill {
+  flex: none;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  padding: 1.5px 7px;
+  border-radius: 99px;
+  white-space: nowrap;
+}
+
+.lt-pill-muted {
+  background: var(--soft);
+  color: var(--sub);
+}
+
+.lt-pill-green {
+  background: color-mix(in srgb, var(--lt-green) 16%, transparent);
+  color: #158043;
+}
+
+body.dark .lt-pill-green {
+  color: #5be091;
+}
+
+.lt-pill-yellow {
+  background: color-mix(in srgb, var(--lt-yellow) 18%, transparent);
+  color: #9e6b00;
+}
+
+body.dark .lt-pill-yellow {
+  color: #ffd60a;
+}
+
+.lt-pill-red {
+  background: color-mix(in srgb, var(--lt-red) 16%, transparent);
+  color: #c8251d;
+}
+
+body.dark .lt-pill-red {
+  color: #ff7a72;
+}
+
+.lt-hero-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.lt-big-num {
+  font-size: 21px;
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -.02em;
+  color: var(--ink);
+}
+
+.lt-med-num {
+  font-size: 15px;
+  line-height: 1.25;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.lt-sub-stat {
+  font-size: 11.5px;
+  color: var(--sub);
+  white-space: nowrap;
+}
+
+.lt-legend-inline {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: 11px;
+  color: var(--sub);
+}
+
+.lt-legend-inline span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.lt-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+  flex: none;
+}
+
+.lt-dot-red { background: var(--lt-red); }
+.lt-dot-blue { background: var(--lt-blue); }
+.lt-dot-muted { background: color-mix(in srgb, var(--sub) 55%, transparent); }
+
+/* Horizontal Progress Bars (Memory Pressure / Battery / Disk) */
+.lt-bar-track {
+  width: 100%;
+  height: 7px;
+  border-radius: 99px;
+  background: var(--soft);
+  overflow: hidden;
+  box-shadow: inset 0 0 0 0.5px var(--stroke);
+}
+
+.lt-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  transition: width .35s ease;
+}
+
+.lt-bar-green { background: linear-gradient(90deg, #1ea355, #32d74b); }
+.lt-bar-blue { background: linear-gradient(90deg, #007aff, #38a3ff); }
+.lt-bar-yellow { background: linear-gradient(90deg, #e09800, #f5b700); }
+.lt-bar-red { background: linear-gradient(90deg, #dc2626, #ff5b52); }
+
+/* 40-Point Scrolling SVG Charts */
+.lt-chart-wrap {
+  border-radius: 9px;
+  padding: 5px 6px;
+  background: var(--lt-chart-bg);
+  border: 1px solid var(--stroke);
+  min-width: 0;
+}
+
+.lt-graph {
+  width: 100%;
+  height: 58px;
+  display: block;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.lt-card-mem .lt-graph {
+  height: 50px;
+}
+
+.lt-grid {
+  stroke: var(--lt-grid);
+  stroke-width: 1;
+}
+
+.lt-fill-blue { fill: color-mix(in srgb, var(--lt-blue) 26%, transparent); }
+.lt-stroke-blue { fill: none; stroke: var(--lt-blue); stroke-width: 1.7; stroke-linejoin: round; }
+
+.lt-fill-red { fill: color-mix(in srgb, var(--lt-red) 30%, transparent); }
+.lt-stroke-red { fill: none; stroke: var(--lt-red); stroke-width: 1.7; stroke-linejoin: round; }
+
+.lt-tone-green .lt-fill-tone { fill: color-mix(in srgb, var(--lt-green) 28%, transparent); }
+.lt-tone-green .lt-stroke-tone { fill: none; stroke: var(--lt-green); stroke-width: 1.8; stroke-linejoin: round; }
+
+.lt-tone-yellow .lt-fill-tone { fill: color-mix(in srgb, var(--lt-yellow) 30%, transparent); }
+.lt-tone-yellow .lt-stroke-tone { fill: none; stroke: var(--lt-yellow); stroke-width: 1.8; stroke-linejoin: round; }
+
+.lt-tone-red .lt-fill-tone { fill: color-mix(in srgb, var(--lt-red) 32%, transparent); }
+.lt-tone-red .lt-stroke-tone { fill: none; stroke: var(--lt-red); stroke-width: 1.8; stroke-linejoin: round; }
+
+/* Network Card KPIs */
+.lt-net-rates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.lt-net-kpi {
+  padding: 6px 8px;
+  border-radius: 9px;
+  background: var(--surface);
+  border: 1px solid var(--stroke);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.lt-net-kpi span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--sub);
+}
+
+.lt-net-kpi b {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lt-net-kpi small {
+  font-size: 10.5px;
+  color: var(--sub);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Power & Disk Compact Metrics */
+.lt-compact-metric {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.lt-compact-metric small {
+  font-size: 11.5px;
+  color: var(--sub);
+}
+
+.lt-desktop-ac {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 2px;
+}
+
+.lt-ac-badge {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: color-mix(in srgb, var(--lt-green) 16%, transparent);
+  color: var(--lt-green);
+}
+
+.lt-desktop-ac > div {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.35;
+}
+
+.lt-desktop-ac b {
+  font-size: 12.5px;
+  color: var(--ink);
+}
+
+.lt-desktop-ac small {
+  font-size: 11px;
+  color: var(--sub);
+}
+
+.lt-muted-note {
+  font-size: 12px;
+  color: var(--sub);
+}
+
+/* =====================================================================
+   Storage Manager — 本机 Windows 磁盘总览 Card (Read-Only Tahoe Glass)
+   ===================================================================== */
+.lt-host-disk-card {
+  background: var(--paper);
+  border: 1px solid var(--stroke);
+  border-radius: 14px;
+  padding: 13px 15px 12px;
+  margin: 0 0 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-variant-numeric: tabular-nums;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.lt-disk-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.lt-disk-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 200px;
+}
+
+.lt-disk-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: linear-gradient(155deg, #2589ec, #0c5fb8);
+  color: #fff;
+  box-shadow: inset 0 1px #ffffff44, 0 1px 3px #00000024;
+}
+
+.lt-disk-title > div {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.35;
+}
+
+.lt-disk-title b {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 13.5px;
+  color: var(--ink);
+}
+
+.lt-disk-title small {
+  font-size: 12px;
+  color: var(--sub);
+}
+
+.lt-ro-badge {
+  font-style: normal;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  padding: 1px 7px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--blue) 14%, transparent);
+  color: var(--blue);
+  white-space: nowrap;
+}
+
+body.dark .lt-ro-badge {
+  background: #46a3ff26;
+  color: #7cc0ff;
+}
+
+.lt-disk-cap {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--sub);
+  white-space: nowrap;
+  flex: none;
+}
+
+.lt-disk-bar {
+  width: 100%;
+  height: 12px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--gray);
+  box-shadow: inset 0 0 0 1px var(--stroke);
+}
+
+.lt-disk-fill {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+  transition: width .35s ease;
+}
+
+.lt-disk-foot {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 14px;
+  font-size: 11.5px;
+  color: var(--sub);
+}
+
+.lt-disk-foot b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.lt-disk-ro-note {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--sub);
+}
+
+.lt-disk-ro-note .ic {
+  color: #22ae62;
+}
+
+body.dark .lt-disk-ro-note .ic {
+  color: #32d74b;
+}
+
+/* =====================================================================
+   Responsive Container Queries (Zero horizontal overflow at 816px & 1536px)
+   ===================================================================== */
+@container (max-width: 720px) {
+  .win.activity .act-mode-pill button {
+    padding: 0 6px;
+    font-size: 11px;
+  }
+}
+
+@container (max-width: 610px) {
+  .lt-host-disk-card {
+    padding: 11px 11px 10px;
+  }
+
+  .lt-disk-ro-note {
+    margin-left: 0;
+  }
+}
+
+@container (max-width: 560px) {
+  .lt-host-dash {
+    padding: 8px 9px 12px;
+    gap: 8px;
+  }
+
+  .lt-host-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .win.activity .act-mode-pill button {
+    padding: 0 5px;
+    font-size: 10.5px;
+  }
+}
+
+@container (max-width: 440px) {
+  .lt-disk-icon {
+    display: none;
+  }
+
+  .lt-net-rates {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lt-mini-btn span {
+    display: none;
+  }
+}

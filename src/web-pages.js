@@ -335,7 +335,8 @@ function webCommand(w,action,arg){
   if(action==="shome"){browse(w,"home");return true;}
   if(action==="searchOnline"&&!training){
     const term=$(".address",w.el).value.trim();
-    if(term)browse(w,"https://www.bing.com/search?q="+encodeURIComponent(term));
+    const target=typeof webAppSearchUrl==="function"?webAppSearchUrl(term):"https://www.bing.com/search?q="+encodeURIComponent(term);
+    if(term)browse(w,target);
     return true;
   }
   const session=activeWeb(w);

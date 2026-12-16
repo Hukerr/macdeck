@@ -39,6 +39,7 @@ function safariStart(s,home,current){
   return `<div class="startpage safari-start ${art?"has-photo":""}"${art}>
     ${s.privateWindow?`<div class="private-info">${icon("glasses",22)}<span>无痕浏览<small>此窗口的访问不会添加到模拟历史记录。</small></span></div>`:""}
     ${!prefs.noFavorites?`<h2>个人收藏</h2>${siteTiles(favoriteSites())}`:""}
+    ${typeof safariLiveStartSection==="function"?safariLiveStartSection():""}
     ${!prefs.noRecent?cards(recent.length?"最近访问":"为你推荐",recent.length?recent:["trip","photo","guide"]):""}
     ${!prefs.noReading?cards("阅读列表",reading):""}
     ${button("startControls","编辑起始页","sliders-horizontal","","start-adjust")}

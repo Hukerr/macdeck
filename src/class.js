@@ -1172,6 +1172,7 @@ function beginLesson(index,snapshot,challenge) {
   if(!training)freeWorkspace=parkWindows();
   clearWindows();
   training={index,challenge,step:0,free,compact:false,targets:{}};
+  if(typeof syncHostBridge==="function")syncHostBridge();
   data=snapshot?.data||freshData();
   preparePlans();startSpaces();
   data.prefs={...defaultPrefs,...data.prefs};
@@ -1197,6 +1198,8 @@ function leaveLesson(page) {
   desktop.innerHTML=fileList(null);
   placeDesktopItems();
   applySettings();
+  if(typeof liveAllowed==="function"&&liveAllowed())onlineWeb=true;
+  if(typeof syncHostBridge==="function")syncHostBridge();
   if(page)launch("class",{page});
   else if(!wins.size)toast("点击程序坞里的蓝色学士帽，随时回到 Mac 课堂。");
 }

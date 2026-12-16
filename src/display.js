@@ -93,8 +93,12 @@ function nightPanel(record){
 }
 function batterySettings(){
   const p=data.prefs;
-  return `<div class="power-display">${icon(p.unplugged?"battery":"battery-full",55)}<strong>100%</strong>
-    <small>${p.unplugged?"电池供电":"已充满 · 电源适配器"}</small></div>
+  const hb=typeof liveHostBattery==="function"?liveHostBattery():null;
+  const pct=hb?hb.percent:100;
+  const unplugged=hb?!hb.acOnline:p.unplugged;
+  const statusText=hb?(hb.charging?"正在充电 · 本机真实电池":hb.acOnline?"电源适配器供电 · 本机真实电池":"电池供电 · 本机真实电池"):(p.unplugged?"电池供电":"已充满 · 电源适配器");
+  return `<div class="power-display">${icon(unplugged?"battery":"battery-full",55)}<strong>${pct}%</strong>
+    <small>${statusText}</small></div>
     <label class="setting-line">低电量模式<select data-input="lowPower">${optionsMarkup([["never","永不"],["always","始终"],["battery","仅使用电池时"]],p.lowPower||"never")}</select></label>
     ${switcher("unplugged","模拟拔掉电源适配器","低电量模式开启时，练习桌面会稍微调低屏幕亮度。")}
     ${switcher("batteryNumber","在菜单栏显示百分比")}${button("page:display","显示器设置","","显示器设置…","soft")}`;

@@ -5,17 +5,17 @@
 # MacDeck
 
 **Master macOS on Windows before you ever buy a Mac.**  
-在 Windows 上提前练熟 macOS 的 **7.93 MB** 单文件液态玻璃交互桌面与实战舱
+在 Windows 上提前练熟 macOS 的 **8.37 MB** 单文件液态玻璃交互桌面与实战舱
 
-[![Release](https://img.shields.io/badge/Release-v13.0.0-087df5?style=flat-square)](https://github.com/Hukerr/macdeck/releases/latest)
+[![Release](https://img.shields.io/badge/Release-v14.0.0-087df5?style=flat-square)](https://github.com/Hukerr/macdeck/releases/latest)
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-0078d4?style=flat-square&logo=windows)](https://github.com/Hukerr/macdeck/releases/latest)
-[![Size](https://img.shields.io/badge/Single%20EXE-7.93%20MB-22ae62?style=flat-square)](https://github.com/Hukerr/macdeck/releases/latest)
+[![Size](https://img.shields.io/badge/Single%20EXE-8.37%20MB-22ae62?style=flat-square)](https://github.com/Hukerr/macdeck/releases/latest)
 [![Curriculum](https://img.shields.io/badge/Curriculum-18%20Chapters%20·%20168%20Lessons%20·%201%2C262%20Steps-7c56d0?style=flat-square)](#18-章完整课程地图)
 [![Challenges](https://img.shields.io/badge/Challenges-16%20Scenarios-f48420?style=flat-square)](#18-章完整课程地图)
 [![Runtime](https://img.shields.io/badge/Engine-C%2B%2B17%20%2B%20WebView2-1f2937?style=flat-square)](#从源码编译)
 
 <p align="center">
-  <a href="https://github.com/Hukerr/macdeck/releases/latest"><strong>立即下载 v13.0.0</strong></a> ·
+  <a href="https://github.com/Hukerr/macdeck/releases/latest"><strong>立即下载 v14.0.0</strong></a> ·
   <a href="#视觉一览">视觉一览</a> ·
   <a href="#核心能力">核心能力</a> ·
   <a href="#18-章完整课程地图">课程地图</a> ·
@@ -35,13 +35,14 @@
 
 从 Windows 换到 Mac，最卡手的往往不是性能，而是肌肉记忆：红点关窗应用还在、回车是改名而不是打开、文件搬家不是 `Ctrl+X`、菜单栏会跟着前景窗口变、空格键能直接偷看一切……
 
-**MacDeck** 把一整套参考 **macOS Tahoe 26** 设计的液态玻璃桌面、**20+ 仿真系统应用**、**168 节手把手实操互动课** 与 **内置一键软件更新** 塞进了一个 **7.93 MB 的绿色单文件 EXE**（`MacDeck.exe`）里——无需虚拟机、无需配置环境、双击即练，而且自带真实本地文件、Word（`.docx`）、离线 PDF 引擎、专业级终端/活动监视器/计算器与可选 WebView2 在线浏览沙盒。
+**MacDeck** 把一整套参考 **macOS Tahoe 26** 设计的液态玻璃桌面、**21 款仿真系统应用**、**168 节手把手实操互动课** 与 **内置一键软件更新** 塞进了一个 **8.37 MB 的绿色单文件 EXE**（`MacDeck.exe`）里——无需虚拟机、无需配置环境、双击即练，而且自带真实本地文件、Word（`.docx`）、离线 PDF 引擎、专业级终端/活动监视器/计算器、原生「天气」与网页应用市场，以及按需开启的安全公网桥接与 Windows 本机只读硬件遥测。
 
 | 特性 | 说明 |
 |---|---|
-| **极致轻量 · 单文件绿色版** | 纯 C++17 + WebView2 静态链接，198 个前端/课程/素材资源全量内嵌于单一 `7.93 MB` EXE，免安装、无后台常驻、不改系统设置 |
+| **极致轻量 · 单文件绿色版** | 纯 C++17 + WebView2 静态链接，209 个前端/课程/素材资源全量内嵌于单一 `8.37 MB` EXE，免安装、无后台常驻、不改系统设置 |
 | **真动作判定的互动课堂** | 18 章 168 课 1,262 步 + 16 场不限顺序独立实战；每一步监听真实桌面事件、自动定位高亮气泡、支持暂停续学与错误纠正 |
 | **Windows 转岗肌肉记忆专训** | 36 道 Windows 对照、150 组快捷键速查、36 道交互式 Mac 键帽跟练、11 项触控板手势练习；支持用“控制面板”“Win+V”等词反查课程 |
+| **联网仿真 + 真机遥测（可选）** | 通过 C++ 安全公网桥接（内置 SSRF 防护）按需解锁真实天气、实时汇率、网页应用市场、Safari 直连、终端 `curl/ping/dns/whois/speedtest` 与只读本机 CPU/内存/电池/网络/磁盘遥测及双向剪贴板；进入课堂自动切回 100% 离线沙盒 |
 | **不止是玩具 · 支持真实文档** | 自由桌面支持导入/导出电脑真实文件与真 ZIP，读写编辑 `.txt` / `.rtf` / `.docx` / `.html`，内置离线 PDF 引擎与打印另存可检索 PDF |
 | **原生「软件更新」一键升级** | 在 **系统设置 → 通用 → 软件更新** 中按需检查 GitHub Releases（零后台联网），支持下载进度、SHA-256 校验、自动保存进度后原子替换并重启 |
 
@@ -107,7 +108,27 @@
     </td>
     <td width="50%">
       <img src="docs/screenshots/calculator-pro.png" alt="计算器 Pro 编程器 64 位与数学笔记" />
-      <p align="center"><strong>计算器 Pro（深色双窗）</strong> — 科学计算、64 位二进制位翻转编程器、实时变量数学笔记、单位换算与历史纸带</p>
+      <p align="center"><strong>计算器 Pro（深色双窗）</strong> — 科学计算、64 位二进制位翻转编程器、实时变量数学笔记、实时汇率与历史纸带</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="docs/screenshots/setup-assistant.png" alt="MacDeck 首次启动设置助理" />
+      <p align="center"><strong>macOS 设置助理（v14 新增）</strong> — 首次启动四步引导，一键在「联网仿真体验」与「纯离线练习模式」间自由选择</p>
+    </td>
+    <td width="50%">
+      <img src="docs/screenshots/weather-app.png" alt="原生天气应用与桌面天气小组件" />
+      <p align="center"><strong>天气应用与桌面小组件（v14 新增）</strong> — Open-Meteo 实时全球天气、动态天空渐变、24 小时/7 日预报与 S/M/L 桌面小组件</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="docs/screenshots/webapps-store.png" alt="App Store 网页应用市场" />
+      <p align="center"><strong>网页应用市场（v14 新增）</strong> — 一键将 GitHub、Bilibili、Notion、ChatGPT 等真实 HTTPS 网站安装到程序坞独立运行</p>
+    </td>
+    <td width="50%">
+      <img src="docs/screenshots/live-telemetry-term.png" alt="本机真机硬件遥测与终端实时公网命令" />
+      <p align="center"><strong>本机真机只读遥测 + 终端公网命令（v14 新增）</strong> — 活动监视器实时监测 Windows 硬件状态，终端直连 <code>ping</code>/<code>curl</code>/<code>nslookup</code>/<code>dig</code>/<code>whois</code>/<code>speedtest</code></p>
     </td>
   </tr>
 </table>
@@ -130,11 +151,11 @@
   - **显示器 & 电池**：**80%–125% 五档真实 WebView2 界面缩放**（含窄屏自动防裁切夹紧与课内外独立恢复）、亮度、原彩显示、跨午夜定时夜览与色温、低电量模式与模拟电池供电。
   - **专注模式 & 通知**：勿扰/工作/个人与自定义专注模式、1 小时/直到晚上/按星期跨午夜定时、按 App 允许通知；按 App 控制预览隐藏、消息分组、单条清除与临时/持续提醒横幅。
 
-### 3. 20+ 内置仿真应用与真实文档能力
+### 3. 21 款内置仿真应用与真实文档能力
 - **访达（Finder）**：多标签页、多视图、侧边栏定制、空格快速查看与幻灯片、文件锁定、彩色自定义标签、批量改名、重名冲突合并、嵌套多条件高级搜索与智能文件夹、模拟 SMB 局域网共享；**自由桌面支持导入/导出本机真实文件、文件夹与真 ZIP 归档**。
 - **文稿、PDF 与打印**：文本编辑（字体、标尺、段落、查找替换、链接、插图、版本复原、标准存储面板）支持读写导出 **TXT / RTF / DOCX / HTML**；预览内置离线 PDF 引擎支持正文搜索、选字高亮、页面旋转/重排/删插/合并；全应用通用打印并另存为**可检索 PDF**。
 - **Safari 浏览器**：本地练习站、阅读器、离线阅读列表、书签文件夹、标签页组、固定标签页、下载记录与程序坞 Web App；**自由桌面可选开启独立 WebView2 访问真实 HTTPS 网站**（含无痕窗口、页内查找、下载拦截与网站数据清除）。
-- **日常效率套件**：备忘录（核对清单、表格、`#标签`、`>>` 笔记双链、附件）、邮件、日历、提醒事项、信息、通讯录、照片（浏览/收藏/裁剪/快速操作）、截屏与录屏、音乐、计算器、快捷指令、终端、活动监视器、时间机器、iPhone 镜像与隔空投送模拟、内置拼音输入法、App Store（随行时钟/画板/换算/节拍器）。
+- **日常效率套件**：天气（实时/离线预报与桌面小组件）、备忘录（核对清单、表格、`#标签`、`>>` 笔记双链、附件）、邮件、日历、提醒事项、信息、通讯录、照片（浏览/收藏/裁剪/快速操作）、截屏与录屏、音乐、计算器、快捷指令、终端、活动监视器、时间机器、iPhone 镜像与隔空投送模拟、内置拼音输入法、App Store（随行时钟/画板/换算/节拍器 + 网页应用市场）。
 
 ### 4. 原生「软件更新」（v12.1.0 新增）
 - **macOS 风格入口**：支持通过 **系统设置 → 通用 → 软件更新**、**关于本机 → 软件更新…**、系统设置搜索（`⌘F`）或 **Spotlight**（`/设置 软件更新`）一键直达。
@@ -152,6 +173,15 @@
   - **隐私与安全性**：TCC 分项权限（完全磁盘访问权限、辅助功能、录屏、相机、麦克风等，关闭终端的完全磁盘访问权限会立即触发 `Operation not permitted`）、Gatekeeper 应用来源策略与未公证 App「仍要打开」放行、文件保险箱（FileVault）加密与防火墙开关。
   - **登录项与扩展**：自定义登录时自动打开的应用列表（模拟重启/退出登录解锁后自动启动）与后台允许扩展开关（实时同步至活动监视器进程表）。
 - **计算器 Pro（四模式 + 换算 + 历史）**：内置 **基本 / 科学 / 编程器 / 数学笔记** 四大模式：科学模式含 `2ⁿᵈ` 切换、三角函数、对数幂根与角度/弧度；编程器模式支持 64/32/16/8 位 `BigInt` 有/无符号运算、HEX/DEC/OCT/BIN 同屏联动、ASCII/Unicode 与可点击 64 位二进制位翻转器；数学笔记支持中文变量赋值、内置预算/折扣/存储模板与实时行内求值；另配多类别单位与汇率换算（`⌥⌘C`）及可回填历史记录侧栏（`⌥⌘S`）。
+
+### 6. 联网仿真、天气、网页应用与真机遥测（v14.0.0 新增）
+- **C++ 原生异步公网桥接与 SSRF 防护（`host/live-bridge.h`）**：基于 WinHTTP、Winsock2、ICMP、WinDNS 的原生 C++17 异步通道（最多 6 并发、大小封顶与手动重定向核验），严格阻断本机回环（`127.0.0.0/8` / `::1`）、内网私网、链路本地与 CGNAT 等非公网地址及恶意跳转，确保所有联网请求仅面向安全公网。
+- **macOS 风格「设置助理」与「实时联网与硬件」设置页**：首次启动展示四步 Setup Assistant（多语言欢迎、联网仿真 vs 纯离线模式选择、本机硬件遥测与双向剪贴板按需授权、确认就绪）；旧版用户升级静默继承数据不弹窗；所有联网、遥测与剪贴板开关均可在 **系统设置 → 实时联网与硬件** 中随时切换并执行公网连通性自检；进入「Mac 课堂」或「独立实战」时自动隔离回 100% 确定性离线沙盒。
+- **原生「天气」应用与桌面小组件（S / M / L）**：参考 Apple Weather 打造的动态天空视觉与多城市侧栏，支持全球城市实时检索、Open-Meteo 实时天气（当前实况、24 小时逐时曲线、7 日温差色条、体感/湿度/风速/气压/能见度/紫外线六维卡片）与 °C/°F 切换；桌面与通知中心支持小/中/大三尺寸天气小组件，离线时平滑回退至内置 28 城模型。
+- **实时汇率与 Spotlight 实时搜索建议**：计算器单位换算支持通过安全公网桥接自动同步 8 种主流货币最新汇率（带本地缓存与离线兜底）；Spotlight 聚焦搜索新增维基百科实时摘要与在线网页搜索建议，支持自定义必应 / DuckDuckGo / 百度 / Google 默认引擎。
+- **App Store「网页应用市场」与 Safari 实时浏览增强**：在 App Store 中内置精选 12 款常用网页应用（GitHub、哔哩哔哩、Notion、ChatGPT、Gemini、YouTube、Figma、Excalidraw、MDN、维基百科等）并支持添加任意自定义 HTTPS 网址，一键安装为程序坞图标并以独立无框 WebView2 窗口运行；Safari 支持开启默认直连真实网页与在线搜索。
+- **终端 Pro 实时公网诊断命令**：自由桌面开启实时联网后，终端可直接运行真实 `curl`（支持 `-I` / `-s` / `-L` / `-o` 保存练习文件及后置 `| grep` / `| head` / `| tail` / `| wc` / `| sort` / `| uniq` 管道）、`ping`（`-c 1..4` ICMP 延迟统计）、`nslookup` / `dig`（A/AAAA/CNAME/MX/TXT/NS）、`whois`、`myip` 与 `speedtest` 带宽测速。
+- **Windows 本机只读硬件遥测与双向剪贴板（`host/telemetry.h`）**：默认关闭、零后台线程，由用户按需开启；开启后在活动监视器新增「本机真机」视图，以只读方式实时展示宿主机真实 CPU（内核/用户曲线）、物理内存与压力、活跃网卡吞吐曲线、电池电量/充电状态（同步至顶部菜单栏电池图标）与系统盘（`C:\`）只读容量（同步至「储存空间」卡片）；开启「双向剪贴板互通」后，Mac 桌面复制粘贴与 Windows 系统剪贴板实时双向同步。
 
 ---
 
@@ -214,15 +244,15 @@
 
 ## 下载与快速开始
 
-1. 前往 [**Releases 页面**](https://github.com/Hukerr/macdeck/releases/latest) 直接下载单文件 `MacDeck.exe`（约 `7.93 MB`，免解压、免安装，双击即可运行）。
+1. 前往 [**Releases 页面**](https://github.com/Hukerr/macdeck/releases/latest) 直接下载单文件 `MacDeck.exe`（约 `8.37 MB`，免解压、免安装，双击即可运行）。
 2. 系统要求：**Windows 10 / 11（64 位 x64）** + **Microsoft Edge WebView2 运行时**（Win11 及大多数 Win10 已自带）。
 3. 首次运行若 Windows SmartScreen 弹出“未知发布者”提示，点击 **更多信息 → 仍要运行** 即可（本地自编译，无商业签名证书）。
 4. 后续升级可直接在程序内打开 **系统设置 → 通用 → 软件更新** 检查并一键更新，旧版练习进度与自由桌面自动延续。
 
 ```text
-版本：v13.0.0 (Windows x64)
-EXE 大小：8,313,856 bytes (7.93 MiB)
-SHA-256：4FD31E7CA5A0D64A67FE7E44DA696F36EE5808F6B2194A4440AD00E12807204A
+版本：v14.0.0 (Windows x64)
+EXE 大小：8,781,312 bytes (8.37 MiB)
+SHA-256：BE1044B0FDB28B093BC9AF1DF6C2901D025DF18A684602E07180581E9806B22B
 ```
 
 ---
@@ -251,15 +281,18 @@ python -B -X utf8 .\host\build.py
 .
 ├── host/
 │   ├── main.cpp           # Win32 + WebView2 原生宿主、资源映射、DPI 缩放、截屏
+│   ├── live-bridge.h      # C++17 异步公网桥接（HTTP/ICMP/DNS/WHOIS/测速与 SSRF 防护）
+│   ├── telemetry.h        # 按需开启的 Windows 本机只读硬件遥测与双向剪贴板桥接
 │   ├── updater.h          # 原生 WinHTTP GitHub Releases 检查、SHA-256 校验与原子更新
 │   ├── browser.h          # 独立 Profile 在线 WebView2 浏览标签页与键位转发
 │   ├── web-downloads.h    # 在线浏览下载拦截与沙盒管理
 │   ├── build.py           # 单文件静态链接与资源打包构建脚本
 │   └── app.ico            # 应用程序图标
 ├── src/
-│   ├── index.html         # 模拟桌面主入口（90 JS / 18 CSS / 素材共 198 文件）
+│   ├── index.html         # 模拟桌面主入口（94 JS / 22 CSS / 素材共 209 文件）
 │   ├── core.js / shell.js # 窗口管理、命令路由、快捷键与存储协同
 │   ├── updater.js         # 「软件更新」前端状态机与系统设置界面
+│   ├── live-services.js / weather.js / webapps.js / live-tools.js      # v14 实时联网、天气、网页应用与真机遥测
 │   ├── terminal.js / activity.js / system-security.js / calculator.js  # v13 进阶工具与系统安全
 │   ├── class.js / *-lessons.js / power-lessons.js / challenges.js      # 168 节互动课与 16 场实战
 │   ├── system-controls.js / devices.js / networks.js / display.js / focus-modes.js
@@ -273,8 +306,8 @@ python -B -X utf8 .\host\build.py
 ## 隐私说明与模拟边界
 
 - **本地数据存储**：练习进度、自由桌面状态与导入媒体均保存在本机 `%LOCALAPPDATA%\MacPracticeRoom`（`localStorage` + `IndexedDB`），从旧版升级到 `MacDeck.exe` 自动无缝继承数据，不上传任何个人数据。
-- **按需联网**：软件更新绝不在后台自动联网；仅当用户主动点击「检查更新」时才会访问 `github.com/Hukerr/macdeck` Releases 接口与下载校验包。
-- **沙盒安全边界**：蓝牙、Wi-Fi、个人热点、电源低电量、夜览/原彩、iPhone 镜像、隔空投送、邮件与信息等均作用于练习环境，不会修改你的真实 Windows 系统设置；音频试听使用本机扬声器，麦克风电平为程序模拟。
+- **按需联网与 SSRF 防护**：实时联网仿真、本机硬件遥测、双向剪贴板同步均为显式按需授权（旧版升级默认保持关闭，软件更新绝不在后台自动联网）；所有 C++ 公网桥接请求严格阻止内网、回环及保留 IP 跳转；进入「Mac 课堂」与「独立实战」后自动暂停一切实时联网、遥测与剪贴板桥接。
+- **沙盒安全边界**：蓝牙、Wi-Fi、个人热点、电源低电量、夜览/原彩、iPhone 镜像、隔空投送、邮件与信息等均作用于练习环境，不会修改你的真实 Windows 系统设置；本机硬件遥测严格为**只读**采集；音频试听使用本机扬声器，麦克风电平为程序模拟。
 - **文档兼容性边界**：DOCX 支持常用文字格式、基础表格、部分内嵌 PNG/JPEG 与 HTTPS 链接；复杂版式、批注、嵌入对象以及 RTF 中的插图与链接在编辑后重新导出时可能丢失。
 
 ---

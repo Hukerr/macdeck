@@ -77,6 +77,13 @@ function siteId(url){
   const local=Object.keys(pages).find(k=>[k,k+".mac",pages[k].title].includes(raw.toLowerCase()));
   if(local)return local;
   if(webUrl(url))return url;
+  if(typeof safariResolveInput==="function"){
+    const resolved=safariResolveInput(url);
+    if(resolved){
+      const site=externalSite(resolved);
+      if(site)return site;
+    }
+  }
   if(/^(?:https?:\/\/|(?:[^\s./]+\.)+[^\s./]{2,}(?:[/:?#]|$))/i.test(url.trim())){
     const site=externalSite("https://"+url.trim().replace(/^https?:\/\//i,""));
     if(site)return site;

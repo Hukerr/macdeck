@@ -16,10 +16,13 @@ function menuTitles(){
   return {...names,window:"窗口",help:"帮助"};
 }
 function statusItems(p){
+  const hb=typeof liveHostBattery==="function"?liveHostBattery():null;
+  const batPct=hb?hb.percent:100;
+  const batLabel=hb?`电池 ${batPct}%${hb.charging?"（正在充电）":""}`:"电池";
   const buttons={
     backupMenu:button("backupMenu","时间机器","history","","backup-icon"),
     "learn:catalog":button("learn:catalog","Mac 课堂 · 课程目录","graduation-cap","","small-status"),
-    keyboard:sourceButton(),battery:button("battery","电池","",`${p.batteryNumber?"100%":""}<i class="battery-level"></i>`,"small-status"),
+    keyboard:sourceButton(),battery:button("battery",batLabel,"",`${p.batteryNumber?batPct+"%":""}<i class="battery-level"${hb?` style="--bat:${batPct}%"`:""}></i>`,"small-status"),
     wifi:button("wifi","无线局域网",practiceOnline()?"wifi":"wifi-off"),
     "statusPane:sound":button("statusPane:sound","声音",volumeGlyph()),
     "statusPane:display":button("statusPane:display","显示器","monitor"),
@@ -109,8 +112,12 @@ function recentItemRows(){
   return [["","应用程序","",true],...apps,null,["","文稿","",true],...docs,null,["clearRecent","清除菜单"]];
 }
 function batteryMenu(){
-  menuAt(innerWidth-303,35,`<header><b>电池</b><small>100%</small></header>
-    <p>电源　${data.prefs.unplugged?"电池":"电源适配器"}</p><p>状态　已充满（模拟）</p><hr>
+  const hb=typeof liveHostBattery==="function"?liveHostBattery():null;
+  const pct=hb?hb.percent:100;
+  const source=hb?(hb.acOnline?"电源适配器（本机）":"电池（本机）"):(data.prefs.unplugged?"电池":"电源适配器");
+  const state=hb?(hb.charging?"正在充电（本机真实电池）":hb.acOnline?"已接通电源（本机真实电池）":"正在使用电池（本机真实电池）"):"已充满（模拟）";
+  menuAt(innerWidth-303,35,`<header><b>电池</b><small>${pct}%</small></header>
+    <p>电源　${source}</p><p>状态　${state}</p><hr>
     ${switcher("batteryNumber","显示百分比")}${button("ccSettings:battery","电池设置","battery","电池设置…","side")}${button("pageDisplay","显示器设置","monitor","显示器设置…","side")}`,"status-card");
   signal("batteryPanel");
 }

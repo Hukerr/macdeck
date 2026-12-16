@@ -45,8 +45,8 @@ def make_resources(build):
     shutil.copyfile(ROOT / "host/app.ico", build / "app.ico")
     rc = ['101 ICON "app.ico"', r"""
 1 VERSIONINFO
- FILEVERSION 13,0,0,0
- PRODUCTVERSION 13,0,0,0
+ FILEVERSION 14,0,0,0
+ PRODUCTVERSION 14,0,0,0
  FILEOS 0x40004
  FILETYPE 0x1
 BEGIN
@@ -55,9 +55,9 @@ BEGIN
     BLOCK "080404B0"
     BEGIN
       VALUE "FileDescription", "MacDeck"
-      VALUE "FileVersion", "13.0.0"
+      VALUE "FileVersion", "14.0.0"
       VALUE "ProductName", "MacDeck"
-      VALUE "ProductVersion", "13.0.0"
+      VALUE "ProductVersion", "14.0.0"
       VALUE "OriginalFilename", "MacDeck.exe"
     END
   END
@@ -119,7 +119,8 @@ def compile_app(build):
            "/DUNICODE", "/D_UNICODE", ROOT / "host/main.cpp", "resources.res",
            "/Fe:Practice.exe", "/link", "/SUBSYSTEM:WINDOWS", "/OPT:REF", "/OPT:ICF",
            "WebView2LoaderStatic.lib", "user32.lib", "gdi32.lib", "ole32.lib", "shell32.lib",
-           "shlwapi.lib", "crypt32.lib", "advapi32.lib", "version.lib", "oleaut32.lib", "uuid.lib", "winhttp.lib"]
+           "shlwapi.lib", "crypt32.lib", "advapi32.lib", "version.lib", "oleaut32.lib", "uuid.lib", "winhttp.lib",
+           "ws2_32.lib", "iphlpapi.lib", "dnsapi.lib"]
     subprocess.run(cmd, check=True, cwd=build, env=env)
     with tempfile.NamedTemporaryFile(dir=ROOT, suffix=".tmp", delete=False) as target:
         staging = Path(target.name)

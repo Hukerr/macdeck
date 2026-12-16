@@ -1,8 +1,8 @@
 "use strict";
 
 const widgets=byId("widgets"),stage=byId("stage");
-const widgetTitles={calendar:"日历",time:"时钟",class:"Mac 课堂",photos:"照片",reminders:"提醒事项",notes:"备忘录"};
-const widgetOpen={calendar:"dock:calendar",time:"worldclock",photos:"dock:photos",notes:"dock:notes",reminders:"dock:reminders",class:"dock:class"};
+const widgetTitles={calendar:"日历",time:"时钟",weather:"天气",class:"Mac 课堂",photos:"照片",reminders:"提醒事项",notes:"备忘录"};
+const widgetOpen={calendar:"dock:calendar",time:"worldclock",weather:"dock:weather",photos:"dock:photos",notes:"dock:notes",reminders:"dock:reminders",class:"dock:class"};
 function calendarWidget(now){
   const y=now.getFullYear(),m=now.getMonth();
   const first=(new Date(y,m,1).getDay()+6)%7;
@@ -31,6 +31,7 @@ function refreshClocks(){
 function widgetBody(id,size="small"){
   if(id==="calendar")return widgetAppointments(size);
   if(id==="time")return cityClock(size);
+  if(id==="weather")return typeof weatherWidgetMarkup==="function"?weatherWidgetMarkup(size):"";
   if(id==="photos")return widgetPhoto();
   if(id==="notes")return widgetNote();
   if(id==="reminders")return widgetTasks(size);

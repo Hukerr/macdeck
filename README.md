@@ -1,21 +1,21 @@
 <div align="center">
 
-<img src="src/assets/class.png" width="92" height="92" alt="MacDojo Icon" />
+<img src="src/assets/class.png" width="92" height="92" alt="MacDeck Icon" />
 
-# MacDojo
+# MacDeck
 
 **Master macOS on Windows before you ever buy a Mac.**  
-在 Windows 上提前练熟 macOS 的 **7.28 MB** 单文件液态玻璃交互桌面与实战道场
+在 Windows 上提前练熟 macOS 的 **7.28 MB** 单文件液态玻璃交互桌面与实战舱
 
-[![Release](https://img.shields.io/badge/Release-v12.0.0-087df5?style=flat-square)](https://github.com/Hukerr/macdojo/releases/latest)
-[![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-0078d4?style=flat-square&logo=windows)](https://github.com/Hukerr/macdojo/releases/latest)
-[![Size](https://img.shields.io/badge/Single%20EXE-7.28%20MB-22ae62?style=flat-square)](https://github.com/Hukerr/macdojo/releases/latest)
+[![Release](https://img.shields.io/badge/Release-v12.0.0-087df5?style=flat-square)](https://github.com/Hukerr/macdeck/releases/latest)
+[![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-0078d4?style=flat-square&logo=windows)](https://github.com/Hukerr/macdeck/releases/latest)
+[![Size](https://img.shields.io/badge/Single%20EXE-7.28%20MB-22ae62?style=flat-square)](https://github.com/Hukerr/macdeck/releases/latest)
 [![Curriculum](https://img.shields.io/badge/Curriculum-158%20Lessons%20·%201%2C192%20Steps-7c56d0?style=flat-square)](#17-章完整课程地图)
 [![Challenges](https://img.shields.io/badge/Challenges-14%20Scenarios-f48420?style=flat-square)](#17-章完整课程地图)
 [![Runtime](https://img.shields.io/badge/Engine-C%2B%2B17%20%2B%20WebView2-1f2937?style=flat-square)](#从源码编译)
 
 <p align="center">
-  <a href="https://github.com/Hukerr/macdojo/releases/latest"><strong>立即下载 v12.0.0</strong></a> ·
+  <a href="https://github.com/Hukerr/macdeck/releases/latest"><strong>立即下载 v12.0.0</strong></a> ·
   <a href="#视觉一览">视觉一览</a> ·
   <a href="#核心能力">核心能力</a> ·
   <a href="#17-章完整课程地图">课程地图</a> ·
@@ -25,17 +25,17 @@
 
 <br />
 
-<img src="docs/screenshots/hero-desktop.png" alt="MacDojo 液态玻璃桌面与控制中心" width="100%" />
+<img src="docs/screenshots/hero-desktop.png" alt="MacDeck 液态玻璃桌面与控制中心" width="100%" />
 
 </div>
 
 ---
 
-## 为什么做 MacDojo？
+## 为什么做 MacDeck？
 
 从 Windows 换到 Mac，最卡手的往往不是性能，而是肌肉记忆：红点关窗应用还在、回车是改名而不是打开、文件搬家不是 `Ctrl+X`、菜单栏会跟着前景窗口变、空格键能直接偷看一切……
 
-**MacDojo**（程序内中文名：**Mac 练习室**）把一整套参考 **macOS Tahoe 26** 设计的液态玻璃桌面、**20+ 仿真系统应用**与 **158 节手把手实操互动课** 塞进了一个 **7.28 MB 的绿色单文件 EXE** 里——无需虚拟机、无需配置环境、双击即练，而且自带真实本地文件、Word（`.docx`）、离线 PDF 引擎与可选 WebView2 在线浏览沙盒。
+**MacDeck**（程序内中文名：**Mac 练习室**）把一整套参考 **macOS Tahoe 26** 设计的液态玻璃桌面、**20+ 仿真系统应用**与 **158 节手把手实操互动课** 塞进了一个 **7.28 MB 的绿色单文件 EXE** 里——无需虚拟机、无需配置环境、双击即练，而且自带真实本地文件、Word（`.docx`）、离线 PDF 引擎与可选 WebView2 在线浏览沙盒。
 
 | 特性 | 说明 |
 |---|---|
@@ -175,7 +175,7 @@
 
 ## 下载与快速开始
 
-1. 前往 [**Releases 页面**](https://github.com/Hukerr/macdojo/releases/latest) 下载 `MacDojo-v12.0.0-win-x64.zip`（解压后为单文件 `Mac练习室.exe`，约 `7.28 MB`）。
+1. 前往 [**Releases 页面**](https://github.com/Hukerr/macdeck/releases/latest) 下载 `MacDeck-v12.0.0-win-x64.zip`（解压后为单文件 `Mac练习室.exe`，约 `7.28 MB`）。
 2. 系统要求：**Windows 10 / 11（64 位 x64）** + **Microsoft Edge WebView2 运行时**（Win11 及大多数 Win10 已自带）。
 3. 首次运行若 Windows SmartScreen 弹出“未知发布者”提示，点击 **更多信息 → 仍要运行** 即可（本地自编译，无商业签名证书）。
 

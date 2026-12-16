@@ -116,7 +116,7 @@ function softwareUpdateSettings(){
     actions=button("cancelUpdate","取消下载","x","取消下载","soft");
   }else if(s.status==="verifying"){
     badge=`<span class="update-pill checking spin">${icon("rotate-cw",14)}正在校验完整性…</span>`;
-    detail="正在校验 SHA-256 哈希并解包验证 Windows 可执行文件…";
+    detail="正在校验 SHA-256 哈希并验证 Windows 可执行文件…";
     extra=`<div class="update-progress"><div style="width:100%"></div></div>`;
   }else if(s.status==="downloaded"){
     badge=`<span class="update-pill ok">${icon("circle-check",14)}已就绪 · 已通过 SHA-256 校验</span>`;

@@ -18,9 +18,10 @@ struct ReleaseInfo {
     wstring htmlUrl;
     wstring publishedAt;
     wstring notes;
-    wstring zipName;
-    wstring zipUrl;
-    uint64_t zipSize = 0;
+    wstring assetName;
+    wstring assetUrl;
+    uint64_t assetSize = 0;
+    bool assetIsZip = false;
     wstring sumsUrl;
 };
 
@@ -248,9 +249,25 @@ bool parseAssetsArray(const string& src, size_t& pos, ReleaseInfo& info) {
     skipJsonWhitespace(src, pos);
     if (pos >= src.size() || src[pos] != '[') return false;
     ++pos;
+    wstring exeName, exeUrl, zipName, zipUrl;
+    uint64_t exeSize = 0, zipSize = 0;
     while (pos < src.size()) {
         skipJsonWhitespace(src, pos);
-        if (pos < src.size() && src[pos] == ']') { ++pos; return true; }
+        if (pos < src.size() && src[pos] == ']') {
+            ++pos;
+            if (!exeUrl.empty()) {
+                info.assetName = exeName;
+                info.assetUrl = exeUrl;
+                info.assetSize = exeSize;
+                info.assetIsZip = false;
+            } else if (!zipUrl.empty()) {
+                info.assetName = zipName;
+                info.assetUrl = zipUrl;
+                info.assetSize = zipSize;
+                info.assetIsZip = true;
+            }
+            return true;
+        }
         if (pos >= src.size() || src[pos] != '{') {
             if (!skipJsonValue(src, pos)) return false;
         } else {
@@ -287,11 +304,18 @@ bool parseAssetsArray(const string& src, size_t& pos, ReleaseInfo& info) {
                 std::transform(lowerName.begin(), lowerName.end(), lowerName.begin(), towlower);
                 if (lowerName == L"sha256sums.txt") {
                     info.sumsUrl = downloadUrl;
+                } else if (lowerName.size() > 4 && lowerName.rfind(L".exe") == lowerName.size() - 4) {
+                    if (exeUrl.empty() || lowerName == L"macdeck.exe" ||
+                        (exeName != L"MacDeck.exe" && lowerName.find(L"macdeck") != wstring::npos)) {
+                        exeName = name;
+                        exeUrl = downloadUrl;
+                        exeSize = size;
+                    }
                 } else if (lowerName.size() > 4 && lowerName.rfind(L".zip") == lowerName.size() - 4) {
-                    if (info.zipUrl.empty() || lowerName.find(L"win-x64") != wstring::npos) {
-                        info.zipName = name;
-                        info.zipUrl = downloadUrl;
-                        info.zipSize = size;
+                    if (zipUrl.empty() || lowerName.find(L"win-x64") != wstring::npos) {
+                        zipName = name;
+                        zipUrl = downloadUrl;
+                        zipSize = size;
                     }
                 }
             }
@@ -641,9 +665,9 @@ void startCheck() {
         json += L",\"url\":\"" + jsonEscape(info.htmlUrl) + L"\"";
         json += L",\"publishedAt\":\"" + jsonEscape(info.publishedAt) + L"\"";
         json += L",\"notes\":\"" + jsonEscape(info.notes) + L"\"";
-        json += L",\"assetName\":\"" + jsonEscape(info.zipName) + L"\"";
-        json += L",\"assetSize\":" + std::to_wstring(info.zipSize);
-        json += L",\"canDownload\":" + wstring((!info.zipUrl.empty() && !info.sumsUrl.empty()) ? L"true" : L"false");
+        json += L",\"assetName\":\"" + jsonEscape(info.assetName) + L"\"";
+        json += L",\"assetSize\":" + std::to_wstring(info.assetSize);
+        json += L",\"canDownload\":" + wstring((!info.assetUrl.empty() && !info.sumsUrl.empty()) ? L"true" : L"false");
         json += L"}";
         enqueue(L"ready", json);
         busy.store(false);
@@ -656,14 +680,14 @@ void startDownload() {
         std::lock_guard<std::mutex> lock(stateMutex);
         info = latestInfo;
     }
-    if (info.zipUrl.empty() || !validRepoUrl(info.zipUrl, allowedDownloadPrefix)) {
-        enqueue(L"error", L"download|未找到可下载的 Windows 更新包，请打开发布页手动下载。");
+    if (info.assetUrl.empty() || !validRepoUrl(info.assetUrl, allowedDownloadPrefix)) {
+        enqueue(L"error", L"download|未找到可下载的 Windows 更新文件，请打开发布页手动下载。");
         return;
     }
     if (busy.exchange(true)) return;
     cancelled.store(false);
     if (worker.joinable()) worker.join();
-    enqueue(L"progress", L"0|0|" + std::to_wstring(info.zipSize));
+    enqueue(L"progress", L"0|0|" + std::to_wstring(info.assetSize));
     worker = std::thread([info] {
         wchar_t tempBuf[MAX_PATH]{};
         if (!GetTempPathW(static_cast<DWORD>(std::size(tempBuf)), tempBuf)) {
@@ -675,12 +699,12 @@ void startDownload() {
         const fs::path baseDir = fs::path(tempBuf) / L"MacDeckUpdate";
         fs::remove_all(baseDir, ec);
         fs::create_directories(baseDir, ec);
-        const fs::path zipFile = baseDir / L"package.zip";
-        const fs::path extractDir = baseDir / L"extract";
-        fs::create_directories(extractDir, ec);
+        wstring safeName = fs::path(info.assetName).filename().wstring();
+        if (safeName.empty() || safeName == L"." || safeName == L"..") safeName = L"MacDeck.exe";
+        const fs::path downloadFile = info.assetIsZip ? (baseDir / L"package.zip") : (baseDir / safeName);
 
         wstring error;
-        if (!httpGet(info.zipUrl, L"application/octet-stream", nullptr, &zipFile, info.zipSize, true, error)) {
+        if (!httpGet(info.assetUrl, L"application/octet-stream", nullptr, &downloadFile, info.assetSize, true, error)) {
             fs::remove_all(baseDir, ec);
             if (cancelled.load()) enqueue(L"cancelled");
             else enqueue(L"error", L"download|" + error);
@@ -708,51 +732,59 @@ void startDownload() {
             }
             expectedSums = parseSha256Sums(sumsBody);
         }
-        const wstring zipHash = sha256File(zipFile);
-        if (zipHash.empty()) {
-            fs::remove_all(baseDir, ec);
-            enqueue(L"error", L"verify|无法计算更新包 SHA-256 校验值。");
-            busy.store(false);
-            return;
-        }
+
         bool verifiedHash = false;
-        wstring lowerZip = info.zipName;
-        std::transform(lowerZip.begin(), lowerZip.end(), lowerZip.begin(), towlower);
-        if (auto it = expectedSums.find(lowerZip); it != expectedSums.end()) {
-            if (it->second != zipHash) {
+        fs::path foundExe;
+        if (info.assetIsZip) {
+            const wstring zipHash = sha256File(downloadFile);
+            if (zipHash.empty()) {
                 fs::remove_all(baseDir, ec);
-                enqueue(L"error", L"verify|更新包 SHA-256 校验不匹配，已中止安装。");
+                enqueue(L"error", L"verify|无法计算更新包 SHA-256 校验值。");
                 busy.store(false);
                 return;
             }
-            verifiedHash = true;
-        }
-
-        const fs::path unzipPs1 = baseDir / L"extract.ps1";
-        const wstring unzipScript =
-            L"$ErrorActionPreference='Stop'\r\n"
-            L"Expand-Archive -LiteralPath '" + escapePsSingle(zipFile.wstring()) +
-            L"' -DestinationPath '" + escapePsSingle(extractDir.wstring()) + L"' -Force\r\n";
-        if (!writeUtf8BomFile(unzipPs1, unzipScript) || !runHiddenPowerShell(unzipPs1.wstring(), true)) {
-            fs::remove_all(baseDir, ec);
-            enqueue(L"error", L"verify|解压更新包失败，请重试或从发布页手动下载。");
-            busy.store(false);
-            return;
-        }
-
-        fs::path foundExe;
-        for (const auto& entry : fs::recursive_directory_iterator(extractDir, ec)) {
-            if (!entry.is_regular_file()) continue;
-            wstring ext = entry.path().extension().wstring();
-            std::transform(ext.begin(), ext.end(), ext.begin(), towlower);
-            if (ext == L".exe") {
-                foundExe = entry.path();
-                break;
+            wstring lowerZip = info.assetName;
+            std::transform(lowerZip.begin(), lowerZip.end(), lowerZip.begin(), towlower);
+            if (auto it = expectedSums.find(lowerZip); it != expectedSums.end()) {
+                if (it->second != zipHash) {
+                    fs::remove_all(baseDir, ec);
+                    enqueue(L"error", L"verify|更新包 SHA-256 校验不匹配，已中止安装。");
+                    busy.store(false);
+                    return;
+                }
+                verifiedHash = true;
             }
+
+            const fs::path extractDir = baseDir / L"extract";
+            fs::create_directories(extractDir, ec);
+            const fs::path unzipPs1 = baseDir / L"extract.ps1";
+            const wstring unzipScript =
+                L"$ErrorActionPreference='Stop'\r\n"
+                L"Expand-Archive -LiteralPath '" + escapePsSingle(downloadFile.wstring()) +
+                L"' -DestinationPath '" + escapePsSingle(extractDir.wstring()) + L"' -Force\r\n";
+            if (!writeUtf8BomFile(unzipPs1, unzipScript) || !runHiddenPowerShell(unzipPs1.wstring(), true)) {
+                fs::remove_all(baseDir, ec);
+                enqueue(L"error", L"verify|解压更新包失败，请重试或从发布页手动下载。");
+                busy.store(false);
+                return;
+            }
+
+            for (const auto& entry : fs::recursive_directory_iterator(extractDir, ec)) {
+                if (!entry.is_regular_file()) continue;
+                wstring ext = entry.path().extension().wstring();
+                std::transform(ext.begin(), ext.end(), ext.begin(), towlower);
+                if (ext == L".exe") {
+                    foundExe = entry.path();
+                    break;
+                }
+            }
+        } else {
+            foundExe = downloadFile;
         }
+
         if (foundExe.empty() || !isValidPeExe(foundExe)) {
             fs::remove_all(baseDir, ec);
-            enqueue(L"error", L"verify|更新包内未发现有效的 Windows 可执行文件。");
+            enqueue(L"error", L"verify|下载的文件不是有效的 Windows 可执行文件。");
             busy.store(false);
             return;
         }
@@ -777,7 +809,7 @@ void startDownload() {
         }
         if (!verifiedHash) {
             fs::remove_all(baseDir, ec);
-            enqueue(L"error", L"verify|校验清单中未找到此更新包的哈希记录，已中止安装。");
+            enqueue(L"error", L"verify|校验清单中未找到此更新文件的哈希记录，已中止安装。");
             busy.store(false);
             return;
         }

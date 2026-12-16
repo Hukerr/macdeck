@@ -118,7 +118,7 @@
 
 ### 4. 原生「软件更新」（v12.1.0 新增）
 - **macOS 风格入口**：支持通过 **系统设置 → 通用 → 软件更新**、**关于本机 → 软件更新…**、系统设置搜索（`⌘F`）或 **Spotlight**（`/设置 软件更新`）一键直达。
-- **零后台联网 · 完整校验**：仅在用户手动点击「检查更新」时，由 C++ 原生 WinHTTP 查询 `Hukerr/macdeck` 的 GitHub Releases；下载更新包时显示实时进度与取消按钮，自动校验 `SHA256SUMS.txt` 与 PE 文件头；确认安装前先安全保存所有练习进度，再原子替换单文件 EXE 并重启，同时保留「打开发布页」手动下载通道。
+- **零后台联网 · 完整校验**：仅在用户手动点击「检查更新」时，由 C++ 原生 WinHTTP 查询 `Hukerr/macdeck` 的 GitHub Releases；优先直接下载新版 `MacDeck.exe`（同时兼容 `.zip`），实时显示进度并支持取消，强制校验 `SHA256SUMS.txt` 与 PE 文件头；确认安装前先安全保存所有练习进度，再原子替换单文件 EXE 并重启，同时保留「打开发布页」手动下载通道。
 
 <p align="center">
   <img src="docs/screenshots/software-update.png" alt="MacDeck 系统设置软件更新界面" width="88%" />
@@ -184,15 +184,15 @@
 
 ## 下载与快速开始
 
-1. 前往 [**Releases 页面**](https://github.com/Hukerr/macdeck/releases/latest) 下载 `MacDeck-v12.1.0-win-x64.zip`（解压后为单文件 `MacDeck.exe`，约 `7.52 MB`）。
+1. 前往 [**Releases 页面**](https://github.com/Hukerr/macdeck/releases/latest) 直接下载单文件 `MacDeck.exe`（约 `7.52 MB`，免解压、免安装，双击即可运行）。
 2. 系统要求：**Windows 10 / 11（64 位 x64）** + **Microsoft Edge WebView2 运行时**（Win11 及大多数 Win10 已自带）。
 3. 首次运行若 Windows SmartScreen 弹出“未知发布者”提示，点击 **更多信息 → 仍要运行** 即可（本地自编译，无商业签名证书）。
 4. 后续升级可直接在程序内打开 **系统设置 → 通用 → 软件更新** 检查并一键更新，旧版练习进度与自由桌面自动延续。
 
 ```text
 版本：v12.1.0 (Windows x64)
-EXE 大小：7,883,776 bytes (7.52 MiB)
-SHA-256：30834A28176B69F8B9BA54085702E2F696222C55065A5066F55CC1D80AF95D78
+EXE 大小：7,884,288 bytes (7.52 MiB)
+SHA-256：302B4E8989E62FEFC3968A2AF7A9EE6099D39DC91625F2B9A3F566FEA3BF3BE5
 ```
 
 ---
